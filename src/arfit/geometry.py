@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+from shapely import affinity
+from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
+
+from .model import Door, Product
+
+SWEEP_STEP = 2.0
+AREA_EPS = 1.0
+
+
+def door_at(door: Door, product: Product, angle: float) -> Polygon:
+    if door.hinge == "left":
+        leaf = box(0, -door.thickness, door.length, 0)
+        return affinity.translate(affinity.rotate(leaf, angle, origin=(0, 0)), 0, door.axis_y)
+    leaf = box(-door.length, -door.thickness, 0, 0)
+    return affinity.translate(affinity.rotate(leaf, -angle, origin=(0, 0)), product.width, door.axis_y)
+
+
+def door_sweep(door: Door, product: Product, upto: float):
+    angles = []
+    a = 0.0
+    while a < upto:
+        angles.append(a)
+        a += SWEEP_STEP
+    angles.append(upto)
+    return unary_union([door_at(door, product, x) for x in angles])
+
+
+def body(product: Product) -> Polygon:
+    return box(0, 0, product.width, product.depth_total)
+
+
+def clearance_zone(product: Product) -> Polygon:
+    left = product.side
+    right = product.side
+    if product.side_hinge_extra:
+        if any(d.hinge == "left" for d in product.doors):
+            left = max(left, product.side_hinge_extra)
+        if any(d.hinge == "right" for d in product.doors):
+            right = max(right, product.side_hinge_extra)
+    return box(-left, -product.rear, product.width + right, product.depth_total)
+
+
+def drawer_zone(product: Product, pullout: float) -> Polygon:
+    return box(0, product.depth_front, product.width, product.depth_total + pullout)
+
+
+def place(geom, x: float, y: float, rotation: int):
+    if rotation not in (0, 90, 180, 270):
+        raise ValueError("rotation 은 0, 90, 180, 270 중 하나여야 합니다")
+    return affinity.translate(affinity.rotate(geom, rotation, origin=(0, 0)), x, y)
+
+
+def collides(geom, room: Polygon, obstacles: list[Polygon]) -> bool:
+    if geom.difference(room).area > AREA_EPS:
+        return True
+    return any(geom.intersection(o).area > AREA_EPS for o in obstacles)
+
+
+def clearance_to(geom, room: Polygon, obstacles: list[Polygon]) -> float:
+    ds = [room.exterior.distance(geom)] + [o.distance(geom) for o in obstacles]
+    return min(ds)
+
+
+def coords(geom) -> list:
+    if geom.is_empty:
+        return []
+    if geom.geom_type == "Polygon":
+        return [[round(x, 1), round(y, 1)] for x, y in geom.exterior.coords]
+    return [coords(g) for g in geom.geoms]

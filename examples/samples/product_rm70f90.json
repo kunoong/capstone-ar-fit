@@ -1,0 +1,14 @@
+{
+  "model": "RM70F90M2D",
+  "maker": "삼성",
+  "body": {"width": 912, "depth_total": 922, "depth_without_door": 809, "height": 1830},
+  "doors": [
+    {"name": "냉장실 왼쪽", "hinge": "left", "width": null, "thickness": null, "max_angle": 125},
+    {"name": "냉장실 오른쪽", "hinge": "right", "width": null, "thickness": null, "max_angle": 125}
+  ],
+  "drawers": [],
+  "result_values": {"depth_open90": 1292, "width_open_max": 1498, "door_side_protrusion_max": 295, "side_clearance_open90": 50},
+  "clearance": {"rear": 50, "side": null, "top": null},
+  "provenance": {"source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm70f90_d_v4.jpg",
+                 "extracted_by": "사람이 도면에서 옮김", "human_checked": false, "defaults_used": []}
+}

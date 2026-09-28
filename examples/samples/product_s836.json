@@ -1,0 +1,14 @@
+{
+  "model": "S836",
+  "maker": "LG",
+  "body": {"width": 913, "depth_total": 913, "depth_without_door": null, "height": 1790},
+  "doors": [
+    {"name": "왼쪽", "hinge": "left", "width": null, "thickness": 111, "max_angle": 143},
+    {"name": "오른쪽", "hinge": "right", "width": null, "thickness": 111, "max_angle": 144}
+  ],
+  "drawers": [],
+  "result_values": {},
+  "clearance": {"rear": 50, "side": 50, "top": 20},
+  "provenance": {"source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_01.png",
+                 "extracted_by": "추출 시험 2026-09-28", "human_checked": false, "defaults_used": []}
+}

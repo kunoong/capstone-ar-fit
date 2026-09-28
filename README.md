@@ -15,7 +15,8 @@ SpaceCheck은 스스로 "측정 도구가 아니라 시각화 도구"라고 말�
 
 ```
 extraction/     1. 추출기 — 도면 → 제품 치수·문 정보 (시험 도구와 정답표)
-src/arfit/      2. 판정기 — 제품 + 방 + 배치 → 판정과 이유 (예정)
+src/arfit/      2. 판정기 — 제품 + 방 + 배치 → 판정과 이유 (첫 버전)
+examples/       판정기 사용 예와 판정 결과 샘플
 web/            3. 웹 화면 — 방 평면에 놓고 결과 보기 (예정)
 ar/             4. AR — 같은 판정을 실제 공간 위에 (예정)
 docs/           설계, 역할 분담, 로그
@@ -32,6 +33,16 @@ cd extraction
 python fetch.py                                  # 도면 5장을 fixtures/raw/ 에 내려받기
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
+
+판정기 2D 첫 버전도 있다. 본체·설치 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 테스트 16개가 통과한다.
+
+```bash
+uv venv --python 3.11 && uv pip install -e ".[dev]"
+uv run pytest
+uv run python examples/run_example.py            # 4가지 상황의 판정 결과(JSON)와 평면도(SVG)
+```
+
+`examples/out/verdict_*.json` 이 화면 쪽에서 그대로 쓸 수 있는 판정 결과 샘플이다.
 
 ## 문서
 
