@@ -28,6 +28,8 @@ def to_mm(x, unit):
         return None
     if isinstance(x, list):
         return tuple(x)
+    if isinstance(x, dict):
+        return tuple(x.values())
     if isinstance(x, (int, float)):
         v = float(x)
     else:
@@ -57,7 +59,11 @@ def score(run: dict, gold: dict) -> dict:
         ok = total = misplaced = 0
         errors = []
         for doc, g in gold.items():
+            if doc.startswith("_"):
+                continue
             r = run.get(doc, {})
+            disputed = {d["field"] if isinstance(d, dict) else d.split(":")[0]
+                        for d in g.get("disputed", [])}
             unit = g["unit"]
             for f in fields:
                 gv, rv = to_mm(g.get(f), unit), to_mm(r.get(f), unit)
@@ -71,7 +77,8 @@ def score(run: dict, gold: dict) -> dict:
                 if same(gv, rv):
                     ok += 1
                 else:
-                    errors.append(f"{doc}.{f}: 정답 {gv} / 추출 {rv}")
+                    mark = " (정답 불확실)" if f in disputed else ""
+                    errors.append(f"{doc}.{f}: 정답 {gv} / 추출 {rv}{mark}")
         result[group] = {
             "맞음": ok,
             "정답칸": total,

@@ -1,0 +1,25 @@
+{
+  "doc": "lg_M516",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 835,
+  "height": 1860,
+  "depth_total": 675,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    110
+  ],
+  "door_thickness": 66,
+  "door_side_protrusion_max": 122,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 25,
+  "top_clearance": 15,
+  "side_clearance": 4,
+  "drawer_pullout": null,
+  "note": "675는 윗면도에서 뒷면~문 앞면까지 깊이(손잡이 별도 표시 없음)라 depth_total 에 넣음. 373은 문 90° 열렸을 때 본체 앞면에서 문 끝까지 튀어나온 길이로 보이나 해당 칸이 없어 기록 안 함. 122는 110° 열 때 '측면 최소 필요 거리'라 door_side_protrusion_max 로 넣음. 110°는 한 번만 표시되어 문별 구분 불가. 설치 공간 843(폭)·1875(높이)·700 이상(깊이)은 칸 없음. 42/860은 문 사이 간격·하부 높이."
+}

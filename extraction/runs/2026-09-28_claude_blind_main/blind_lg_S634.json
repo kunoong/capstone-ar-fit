@@ -1,0 +1,26 @@
+{
+  "doc": "lg_S634",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 913,
+  "height": 1790,
+  "depth_total": 735,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    143,
+    144
+  ],
+  "door_thickness": 111,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": 20,
+  "side_clearance": 50,
+  "drawer_pullout": null,
+  "note": "735는 뒷면~문 앞면 깊이(손잡이 별도 표시 없음)라 depth_total 에 넣음. 열림 각도는 좌측 도어 143°, 우측 도어 144° 순서. 도어 두께 111로 적혀 있으나 그림상 문 두께보다 커 보여 확신 낮음. 30/845는 문 사이 간격·하부 높이."
+}

@@ -1,0 +1,25 @@
+{
+  "doc": "lg_G646",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 911,
+  "height": 1860,
+  "depth_total": 698,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    110
+  ],
+  "door_thickness": 66,
+  "door_side_protrusion_max": 135,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 2,
+  "top_clearance": 9,
+  "side_clearance": 4,
+  "drawer_pullout": null,
+  "note": "911은 '도어부 너비'로 표기. 698은 뒷면~문 앞면 깊이라 depth_total. 135는 110° 열 때 '측면 최소 필요 거리'라 door_side_protrusion_max 로 넣음. 442는 문 90° 상태에서 본체 앞면으로부터 문이 튀어나온 길이로 보이나 맞는 칸이 없어 기록 안 함. 뒷면 여유 2는 작은 글씨라 확신 중간. 설치 공간 919·1869·700 이상은 칸 없음."
+}

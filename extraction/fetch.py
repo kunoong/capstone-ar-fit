@@ -1,4 +1,6 @@
+import argparse
 import csv
+import re
 import pathlib
 import time
 import urllib.request
@@ -10,8 +12,9 @@ LG_REFERER = "https://www.lge.co.kr/story/setup-guide/refrigerator-installation-
 
 
 def expand(url: str) -> list[str]:
-    if "{01..04}" in url:
-        return [url.replace("{01..04}", f"{i:02d}") for i in range(1, 5)]
+    m = re.search(r"\{01\.\.(\d+)\}", url)
+    if m:
+        return [url.replace(m.group(0), f"{i:02d}") for i in range(1, int(m.group(1)) + 1)]
     return [url]
 
 
@@ -25,12 +28,18 @@ def get(url: str, dest: pathlib.Path) -> None:
 
 
 def main() -> None:
-    RAW.mkdir(parents=True, exist_ok=True)
-    with open(ROOT / "fixtures" / "sources.csv", encoding="utf-8") as f:
+    ap = argparse.ArgumentParser(description="시험용 도면을 fixtures/raw/ 에 내려받는다")
+    ap.add_argument("--set", default="pilot", choices=["pilot", "main"],
+                    help="pilot: 1주차 5장(sources.csv), main: 본 시험 20장(sources_main.csv)")
+    a = ap.parse_args()
+    csv_name = "sources.csv" if a.set == "pilot" else "sources_main.csv"
+    raw = RAW if a.set == "pilot" else RAW / "main"
+    raw.mkdir(parents=True, exist_ok=True)
+    with open(ROOT / "fixtures" / csv_name, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             names = row["files"].split(";")
             for url, name in zip(expand(row["url"]), names):
-                dest = RAW / name
+                dest = raw / name
                 if dest.exists():
                     continue
                 get(url, dest)
