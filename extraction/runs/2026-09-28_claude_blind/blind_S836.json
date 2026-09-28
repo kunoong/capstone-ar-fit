@@ -1,0 +1,6 @@
+{"doc":"lg_S836","maker":"LG","form":"재료형","unit":"mm",
+ "width":913,"height":1790,"depth_total":913,"depth_body":null,"depth_without_door":null,
+ "depth_open90":null,"open_angle_max":[143,144],"width_open_max":null,
+ "door_side_protrusion_max":null,"side_clearance_open90":null,"rear_clearance":50,
+ "door_thickness":111,"top_clearance":20,"side_clearance":50,"drawer_pullout":null,
+ "note":"좌측 도어 143도, 우측 도어 144도. 앞면의 30과 845는 판정에 안 쓰는 값으로 봄(도어 사이 간격·손잡이 높이 추정)"}

@@ -1,0 +1,6 @@
+{"doc":"ss_rf85","maker":"삼성","form":"결과형","unit":"mm",
+ "width":912,"height":1853,"depth_total":930,"depth_body":916,"depth_without_door":809,
+ "depth_open90":1292,"open_angle_max":[125,125],"width_open_max":1498,
+ "door_side_protrusion_max":295,"side_clearance_open90":50,"rear_clearance":50,
+ "door_thickness":null,"top_clearance":null,"side_clearance":null,"drawer_pullout":null,
+ "note":"809는 90도 그림의 본체(문 제외) 깊이로 해석. 확신 낮음"}

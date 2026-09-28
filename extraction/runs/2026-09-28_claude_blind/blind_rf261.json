@@ -1,0 +1,6 @@
+{"doc":"us_rf261","maker":"삼성","form":"결과형","unit":"in",
+ "width":"35 3/4","height":"70","depth_total":"35 5/8","depth_body":"33 1/4","depth_without_door":"29 1/4",
+ "depth_open90":"48","open_angle_max":[140,140],"width_open_max":"63 3/4",
+ "door_side_protrusion_max":null,"side_clearance_open90":"3.75","rear_clearance":"2",
+ "door_thickness":null,"top_clearance":"3/8","side_clearance":"3/8","drawer_pullout":null,
+ "note":"depth_total=손잡이까지 깊이, depth_body=손잡이 뺀 깊이. 높이는 경첩 포함"}

@@ -1,0 +1,6 @@
+{"doc":"us_lfxs","maker":"LG","form":"표형","unit":"in",
+ "width":"35 3/4","height":"69 3/4","depth_total":"34 7/8","depth_body":"32 3/8","depth_without_door":"27 3/4",
+ "depth_open90":"36 7/8","open_angle_max":null,"width_open_max":null,"width_open90":"44 1/4",
+ "door_side_protrusion_max":null,"side_clearance_open90":"4 1/2","rear_clearance":"2",
+ "door_thickness":null,"top_clearance":"1","side_clearance":"1/8","drawer_pullout":null,
+ "note":"depth_open90은 'Depth (Total with Door Open)' 값. 각도 명시 없음. Door Edge Clearance without Handle은 '1 1/3'으로 읽었으나 글자가 작아 확신 낮음. 높이는 경첩 상단 기준"}

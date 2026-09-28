@@ -1,0 +1,6 @@
+{"doc":"lg_T875","maker":"LG","form":"재료형","unit":"mm",
+ "width":914,"height":1787,"depth_total":918,"depth_body":null,"depth_without_door":null,
+ "depth_open90":null,"open_angle_max":[135,145],"width_open_max":null,
+ "door_side_protrusion_max":null,"side_clearance_open90":null,"rear_clearance":50,
+ "door_thickness":111,"top_clearance":20,"side_clearance":50,"drawer_pullout":null,
+ "note":"상단(냉장실) 135도, 하단(냉동실) 145도"}
