@@ -11,11 +11,12 @@ AREA_EPS = 1.0
 
 
 def door_at(door: Door, product: Product, angle: float) -> Polygon:
+    a = door.inset
     if door.hinge == "left":
-        leaf = box(0, -door.thickness, door.length, 0)
-        return affinity.translate(affinity.rotate(leaf, angle, origin=(0, 0)), 0, door.axis_y)
-    leaf = box(-door.length, -door.thickness, 0, 0)
-    return affinity.translate(affinity.rotate(leaf, -angle, origin=(0, 0)), product.width, door.axis_y)
+        leaf = box(-a, 0, door.length - a, door.thickness)
+        return affinity.translate(affinity.rotate(leaf, angle, origin=(0, 0)), a, door.axis_y)
+    leaf = box(-(door.length - a), 0, a, door.thickness)
+    return affinity.translate(affinity.rotate(leaf, -angle, origin=(0, 0)), product.width - a, door.axis_y)
 
 
 def door_sweep(door: Door, product: Product, upto: float):
