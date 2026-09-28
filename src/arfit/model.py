@@ -5,8 +5,9 @@ from dataclasses import dataclass, field
 
 DEFAULT_DOOR_THICKNESS = 60.0
 DEFAULT_MAX_ANGLE = 90.0
-THICKNESS_RANGE = (5.0, 250.0)
+THICKNESS_RANGE = (30.0, 250.0)
 INSET_RANGE = (-30.0, 150.0)
+PIVOT_TOLERANCE = 5.0
 
 
 @dataclass
@@ -18,6 +19,7 @@ class Door:
     max_angle: float
     axis_y: float
     inset: float = 0.0
+    pivot: float = 0.0
 
 
 @dataclass
@@ -51,13 +53,21 @@ def _ok(v, rng):
     return rng[0] <= v <= rng[1]
 
 
-def calibrate(door: Door, depth_total: float, depth_open90: float, protrusion: float | None) -> str | None:
+def calibrate(door: Door, depth_total: float, depth_open90: float, protrusion: float | None,
+              thickness_known: bool = False) -> str | None:
     s_sum = depth_total + door.length - depth_open90
     if protrusion is not None and door.max_angle > 90:
         th = math.radians(door.max_angle)
         c, s = -math.cos(th), math.sin(th)
         inset = (door.length * c + s_sum * s - protrusion) / (1 + c + s)
         thickness = s_sum - inset
+        # 경첩 축에서 문 앞면까지(thickness)가 도면의 문 두께보다 얇으면, 두께는 그대로 두고 축을 문 안쪽으로 옮긴다.
+        # 90° 깊이와 옆 돌출은 축에서 문 앞면까지의 거리만으로 정해지므로 두 값은 그대로 맞는다.
+        if thickness_known and -PIVOT_TOLERANCE <= thickness <= door.thickness + PIVOT_TOLERANCE and _ok(inset, INSET_RANGE):
+            door.inset, door.pivot = inset, door.thickness - thickness
+            door.axis_y = depth_total - thickness
+            return (f"90° 깊이·최대 돌출로 경첩 축을 옆에서 {inset:.0f}mm, 문 뒷면에서 {door.pivot:.0f}mm 안쪽에 둠"
+                    f" (두께 {door.thickness:.0f}mm · 문 길이 {door.length:.0f}mm 고정)")
         if _ok(thickness, THICKNESS_RANGE) and _ok(inset, INSET_RANGE):
             door.inset, door.thickness = inset, thickness
             door.axis_y = depth_total - thickness
@@ -68,6 +78,25 @@ def calibrate(door: Door, depth_total: float, depth_open90: float, protrusion: f
         return f"90° 깊이로 두께 {s_sum:.0f}mm 보정 (경첩 안쪽 0 가정)"
     door.length = depth_open90 - door.axis_y
     return f"도면 값이 서로 맞지 않아 문 길이를 {door.length:.0f}mm 로 보정 (경첩 모델과 어긋남 — 도면 확인 필요)"
+
+
+def calibrate_at_angle(door: Door, depth_total: float, angle: float, depth: float) -> str:
+    # 90° 보다 크게 연 상태의 전체 깊이 하나로 경첩 축의 앞뒤 위치(pivot)를 푼다. 옆 위치(inset)는 0 으로 둔다.
+    # 문 끝의 가장 앞 = 전체 깊이 − 두께 + 문 길이·sinθ + pivot·(1 − cosθ)
+    th = math.radians(angle)
+    c, s = math.cos(th), math.sin(th)
+    base = depth_total - door.thickness + door.length * s
+    pivot = (depth - base) / (1 - c)
+    if pivot < 0:
+        return f"{angle:.0f}° 열린 깊이 {depth:.0f}mm 가 모델보다 작아 보정하지 않음 (공간을 넉넉하게 잡는 쪽)"
+    if pivot > door.thickness + PIVOT_TOLERANCE:
+        door.pivot = door.thickness
+        door.axis_y = depth_total
+        door.length = (depth - depth_total + door.thickness * c) / s
+        return f"{angle:.0f}° 열린 깊이로 경첩 축을 문 앞면에 두고 문 길이를 {door.length:.0f}mm 로 늘림 (경첩 모델과 어긋남 — 도면 확인 필요)"
+    door.pivot = min(pivot, door.thickness)
+    door.axis_y = depth_total - door.thickness + door.pivot
+    return f"{angle:.0f}° 열린 깊이 {depth:.0f}mm 로 경첩 축을 문 뒷면에서 {door.pivot:.0f}mm 안쪽에 둠"
 
 
 def normalize(raw: dict) -> Product:
@@ -90,8 +119,10 @@ def normalize(raw: dict) -> Product:
     door_count = len(raw_doors)
 
     doors: list[Door] = []
+    known: dict[int, bool] = {}
     for i, d in enumerate(raw_doors):
         thickness = _num(d.get("thickness"))
+        known[i] = thickness is not None
         if thickness is None:
             if depth_wo_door is not None and _ok(depth_total - depth_wo_door, THICKNESS_RANGE):
                 thickness = depth_total - depth_wo_door
@@ -120,10 +151,16 @@ def normalize(raw: dict) -> Product:
     depth_open90 = _num(rv.get("depth_open90"))
     protrusion = _num(rv.get("door_side_protrusion_max"))
     if depth_open90 is not None:
-        for door in doors:
-            calib[door.name] = calibrate(door, depth_total, depth_open90, protrusion)
+        for i, door in enumerate(doors):
+            calib[door.name] = calibrate(door, depth_total, depth_open90, protrusion, known[i])
+    else:
+        at = rv.get("depth_open_at_angle") or {}
+        if at.get("angle") and at.get("depth") and float(at["angle"]) > 90:
+            for door in doors:
+                if door.max_angle >= float(at["angle"]):
+                    calib[door.name] = calibrate_at_angle(door, depth_total, float(at["angle"]), float(at["depth"]))
 
-    front = min(d.axis_y for d in doors)
+    front = min(d.axis_y - d.pivot for d in doors)
     if depth_wo_door is not None:
         front = min(front, depth_wo_door)
 

@@ -1,0 +1,30 @@
+{
+  "doc": "us_rf23a",
+  "maker": "삼성",
+  "unit": "in",
+  "width": "35 7/8",
+  "height": "73",
+  "depth_total": null,
+  "depth_body": "28 3/4",
+  "depth_without_door": "24",
+  "depth_open90": "43",
+  "width_open_max": "59",
+  "width_open90": null,
+  "open_angle_max": [
+    125,
+    125
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": "3 3/4",
+  "depth_open_unspecified": null,
+  "rear_clearance": "2",
+  "top_clearance": "3/8",
+  "side_clearance": "3/8",
+  "drawer_pullout": null,
+  "door_layout": "상하 좌우 4문",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "높이는 힌지 포함 73(힌지 제외 70 3/4). 'Depth to door 28 3/4'을 depth_body 로 넣음(손잡이 포함 깊이 없음). 59는 문 125° 그림 전체 폭. 문이 125° 일 때 옆으로 튀어나온 길이 숫자는 없음. | 추가: 사시도에 위아래 좌우 4문(4-Door Flex). 43은 90° 전체 깊이라 여기 칸 아님. 125° 그림엔 폭(59)만 있고 깊이 없음. 문 폭 표기 없음."
+}

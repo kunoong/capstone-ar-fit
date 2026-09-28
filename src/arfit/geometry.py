@@ -13,9 +13,9 @@ AREA_EPS = 1.0
 def door_at(door: Door, product: Product, angle: float) -> Polygon:
     a = door.inset
     if door.hinge == "left":
-        leaf = box(-a, 0, door.length - a, door.thickness)
+        leaf = box(-a, -door.pivot, door.length - a, door.thickness - door.pivot)
         return affinity.translate(affinity.rotate(leaf, angle, origin=(0, 0)), a, door.axis_y)
-    leaf = box(-(door.length - a), 0, a, door.thickness)
+    leaf = box(-(door.length - a), -door.pivot, a, door.thickness - door.pivot)
     return affinity.translate(affinity.rotate(leaf, -angle, origin=(0, 0)), product.width - a, door.axis_y)
 
 

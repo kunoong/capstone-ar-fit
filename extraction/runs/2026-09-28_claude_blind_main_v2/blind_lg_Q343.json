@@ -1,0 +1,29 @@
+{
+  "doc": "lg_Q343",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 584,
+  "height": 1860,
+  "depth_total": 676,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    108
+  ],
+  "door_thickness": 66,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 24,
+  "top_clearance": 20,
+  "side_clearance": 22,
+  "drawer_pullout": null,
+  "door_layout": "상하 1문씩 오른쪽 경첩",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "폭이 두 가지로 적힘: 정면도 584(도어부 너비), 윗면도 본체 캐비닛 595. width 는 정면도 표기 584를 넣었으나 본체 폭이 595일 가능성 있어 확신 낮음. 옆 여유도 도어 기준 22, 본체 기준 16.5 두 가지(22를 기록). 676은 뒷면~문 앞면 깊이라 depth_total. 설치 공간 628·1880·700 이상은 칸 없음. | 추가: 정면도에 위아래 1문씩, 윗면도에서 문이 오른쪽 끝을 축으로 108° 열리는 그림이라 오른쪽 경첩으로 판단(그림은 문 하나만 그려 위아래 문이 같은 방향인지는 그림상 가정). 584(도어부 너비)는 문 하나 폭이지 좌우 문 폭이 아니라 door_widths 는 null. 90° 튀어나온 길이·각도별 깊이 치수 없음."
+}
