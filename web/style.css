@@ -44,7 +44,8 @@ main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); ga
 .check { padding: 10px 12px; border-radius: 8px; border: 1px solid; }
 .check .head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
 .check .detail { margin-top: 2px; color: var(--fg); font-weight: 400; font-size: 14px; }
-.notes { font-size: 13px; color: var(--muted); }
+.notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.notes .important { color: var(--fg); font-size: 14px; }
 
 svg .room { fill: var(--room); stroke: var(--fg); stroke-width: 20; }
 svg .obstacle { fill: var(--obstacle); }
