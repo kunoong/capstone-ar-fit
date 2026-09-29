@@ -33,7 +33,8 @@ python score.py runs/2026-09-28_claude_blind_main --gold fixtures/gold_main.json
 | 묶음 | 칸 |
 |---|---|
 | 치수 | width, height, depth_total(손잡이 포함), depth_body(손잡이 제외), depth_without_door |
-| 문·개폐 | depth_open90, width_open_max, width_open90, open_angle_max(문별), door_thickness, door_side_protrusion_max, side_clearance_open90, depth_open_unspecified |
+| 문·개폐 | depth_open90, width_open_max, width_open90, open_angle_max(문별), door_thickness, door_side_protrusion_max, side_clearance_open90, depth_open_unspecified, door_front_protrusion_open90, depth_open_at_angle |
+| 문 구성 | door_layout, door_widths |
 | 여유 공간 | rear_clearance, top_clearance, side_clearance, drawer_pullout |
 
 도면에 없는 칸은 `null`. **각도가 적혀 있지 않은 "문 열린 깊이"는 `depth_open90` 이 아니라 `depth_open_unspecified` 에 넣는다.** 이번 시험에서 이걸 틀렸다(`docs/09_로그.md`).
@@ -49,10 +50,16 @@ Claude 채팅창에 도면을 올리고 아래를 붙이면 된다. 결과 JSON 
 - 각도가 적혀 있지 않은 "문 열린 깊이"는 depth_open_unspecified 에 넣고 depth_open90 은 null.
 - 문이 여러 개면 open_angle_max 는 {"문 이름": 각도} 형태로 (예: {"상단 오른쪽": 135, "하단 오른쪽": 145}).
   문 이름에 왼쪽/오른쪽, 상단/하단을 넣어. 경첩 방향과 문 구성을 이 이름으로 판단한다.
+- door_layout 은 그림을 보고 다음 중 하나로: "좌우 2문", "상하 좌우 4문", "상 좌우 2문 + 하 서랍", "양문형",
+  "1문 왼쪽 경첩", "1문 오른쪽 경첩", "상하 1문씩 왼쪽 경첩", "상하 1문씩 오른쪽 경첩". 모르면 null.
+- 문 폭이 따로 적혀 있으면 door_widths 에 [왼쪽, 오른쪽].
+- 문 90° 때 문 끝이 문 앞면보다 튀어나온 길이만 적혀 있으면 door_front_protrusion_open90 (전체 깊이는 depth_open90).
+- 90° 가 아닌 각도로 연 전체 깊이는 depth_open_at_angle 에 {"angle": 각도, "depth": 깊이}.
 - 확신이 낮은 값은 note 에 이유를 적어.
 칸: doc, maker, unit, width, height, depth_total, depth_body, depth_without_door,
 depth_open90, width_open_max, width_open90, open_angle_max, door_thickness,
 door_side_protrusion_max, side_clearance_open90, depth_open_unspecified,
+door_front_protrusion_open90, depth_open_at_angle, door_layout, door_widths,
 rear_clearance, top_clearance, side_clearance, drawer_pullout, note
 ```
 

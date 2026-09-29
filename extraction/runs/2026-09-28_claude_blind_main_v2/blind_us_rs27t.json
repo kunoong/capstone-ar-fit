@@ -1,0 +1,30 @@
+{
+  "doc": "us_rs27t",
+  "maker": "삼성",
+  "unit": "in",
+  "width": "35 7/8",
+  "height": "70 1/16",
+  "depth_total": null,
+  "depth_body": "33 1/2",
+  "depth_without_door": "28 15/16",
+  "depth_open90": "51 5/16",
+  "width_open_max": "68 1/4",
+  "width_open90": null,
+  "open_angle_max": [
+    165,
+    170
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": "3.75",
+  "depth_open_unspecified": null,
+  "rear_clearance": "2",
+  "top_clearance": "3/8",
+  "side_clearance": "3/8",
+  "drawer_pullout": null,
+  "door_layout": "양문형",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "양문형. 높이는 힌지 포함 70 1/16만 표기. 'Depth without handle 33 1/2'을 depth_body 로, 손잡이 포함 깊이는 표기 없음. 각도는 도면 순서대로 냉동실 문 165°, 냉장실 문 170°. 벽 옆 여유는 '3.75\"'로 소수 표기되어 그대로 적음. | 추가: 사시도에 세로로 긴 문 2개(Side-by-Side). 51 5/16은 90° 전체 깊이라 여기 칸 아님. 165°/170° 그림엔 폭(68 1/4)만 있고 깊이 없음. 냉동·냉장 문 폭 숫자 없음."
+}

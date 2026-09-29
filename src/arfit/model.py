@@ -5,6 +5,12 @@ from dataclasses import dataclass, field
 
 DEFAULT_DOOR_THICKNESS = 60.0
 DEFAULT_MAX_ANGLE = 90.0
+THICKNESS_RANGE = (30.0, 250.0)
+INSET_RANGE = (-30.0, 150.0)
+PIVOT_TOLERANCE = 5.0
+# 문 열린 값(90° 깊이·앞 돌출·각도별 깊이)이 없는 도면은 기본 모델을 쓰는데, 본 시험 20장에서
+# 기본 모델이 문 앞을 21~81mm 작게 잡았다(docs/09_로그.md). 그래서 이런 문은 앞으로 이만큼 더 잡는다.
+FRONT_SAFETY = 90.0
 
 
 @dataclass
@@ -15,6 +21,9 @@ class Door:
     thickness: float
     max_angle: float
     axis_y: float
+    inset: float = 0.0
+    pivot: float = 0.0
+    front_margin: float = 0.0
 
 
 @dataclass
@@ -34,6 +43,7 @@ class Product:
     drawers: list[Drawer]
     rear: float
     side: float
+    top: float
     side_hinge_extra: float
     defaults_used: list[str] = field(default_factory=list)
     calibration: dict = field(default_factory=dict)
@@ -41,6 +51,56 @@ class Product:
 
 def _num(v):
     return None if v is None else float(v)
+
+
+def _ok(v, rng):
+    return rng[0] <= v <= rng[1]
+
+
+def calibrate(door: Door, depth_total: float, depth_open90: float, protrusion: float | None,
+              thickness_known: bool = False) -> str | None:
+    s_sum = depth_total + door.length - depth_open90
+    if protrusion is not None and door.max_angle > 90:
+        th = math.radians(door.max_angle)
+        c, s = -math.cos(th), math.sin(th)
+        inset = (door.length * c + s_sum * s - protrusion) / (1 + c + s)
+        thickness = s_sum - inset
+        # 경첩 축에서 문 앞면까지(thickness)가 도면의 문 두께보다 얇으면, 두께는 그대로 두고 축을 문 안쪽으로 옮긴다.
+        # 90° 깊이와 옆 돌출은 축에서 문 앞면까지의 거리만으로 정해지므로 두 값은 그대로 맞는다.
+        if thickness_known and -PIVOT_TOLERANCE <= thickness <= door.thickness + PIVOT_TOLERANCE and _ok(inset, INSET_RANGE):
+            door.inset, door.pivot = inset, door.thickness - thickness
+            door.axis_y = depth_total - thickness
+            return (f"90° 깊이·최대 돌출로 경첩 축을 옆에서 {inset:.0f}mm, 문 뒷면에서 {door.pivot:.0f}mm 안쪽에 둠"
+                    f" (두께 {door.thickness:.0f}mm · 문 길이 {door.length:.0f}mm 고정)")
+        if _ok(thickness, THICKNESS_RANGE) and _ok(inset, INSET_RANGE):
+            door.inset, door.thickness = inset, thickness
+            door.axis_y = depth_total - thickness
+            return f"90° 깊이·최대 돌출로 두께 {thickness:.0f}mm, 경첩 안쪽 {inset:.0f}mm 보정 (문 길이 {door.length:.0f}mm 고정)"
+    if _ok(s_sum, THICKNESS_RANGE):
+        door.inset, door.thickness = 0.0, s_sum
+        door.axis_y = depth_total - s_sum
+        return f"90° 깊이로 두께 {s_sum:.0f}mm 보정 (경첩 안쪽 0 가정)"
+    door.length = depth_open90 - door.axis_y
+    return f"도면 값이 서로 맞지 않아 문 길이를 {door.length:.0f}mm 로 보정 (경첩 모델과 어긋남 — 도면 확인 필요)"
+
+
+def calibrate_at_angle(door: Door, depth_total: float, angle: float, depth: float) -> str:
+    # 90° 보다 크게 연 상태의 전체 깊이 하나로 경첩 축의 앞뒤 위치(pivot)를 푼다. 옆 위치(inset)는 0 으로 둔다.
+    # 문 끝의 가장 앞 = 전체 깊이 − 두께 + 문 길이·sinθ + pivot·(1 − cosθ)
+    th = math.radians(angle)
+    c, s = math.cos(th), math.sin(th)
+    base = depth_total - door.thickness + door.length * s
+    pivot = (depth - base) / (1 - c)
+    if pivot < 0:
+        return f"{angle:.0f}° 열린 깊이 {depth:.0f}mm 가 모델보다 작아 보정하지 않음 (공간을 넉넉하게 잡는 쪽)"
+    if pivot > door.thickness + PIVOT_TOLERANCE:
+        door.pivot = door.thickness
+        door.axis_y = depth_total
+        door.length = (depth - depth_total + door.thickness * c) / s
+        return f"{angle:.0f}° 열린 깊이로 경첩 축을 문 앞면에 두고 문 길이를 {door.length:.0f}mm 로 늘림 (경첩 모델과 어긋남 — 도면 확인 필요)"
+    door.pivot = min(pivot, door.thickness)
+    door.axis_y = depth_total - door.thickness + door.pivot
+    return f"{angle:.0f}° 열린 깊이 {depth:.0f}mm 로 경첩 축을 문 뒷면에서 {door.pivot:.0f}mm 안쪽에 둠"
 
 
 def normalize(raw: dict) -> Product:
@@ -63,10 +123,12 @@ def normalize(raw: dict) -> Product:
     door_count = len(raw_doors)
 
     doors: list[Door] = []
+    known: dict[int, bool] = {}
     for i, d in enumerate(raw_doors):
         thickness = _num(d.get("thickness"))
+        known[i] = thickness is not None
         if thickness is None:
-            if depth_wo_door is not None:
+            if depth_wo_door is not None and _ok(depth_total - depth_wo_door, THICKNESS_RANGE):
                 thickness = depth_total - depth_wo_door
                 used.append(f"doors[{i}].thickness=깊이 차이")
             else:
@@ -86,22 +148,28 @@ def normalize(raw: dict) -> Product:
             length=length,
             thickness=thickness,
             max_angle=max_angle,
-            axis_y=depth_total,
+            axis_y=depth_total - thickness,
+            inset=0.0,
         ))
 
     depth_open90 = _num(rv.get("depth_open90"))
     protrusion = _num(rv.get("door_side_protrusion_max"))
     if depth_open90 is not None:
-        for door in doors:
-            if protrusion is not None and door.max_angle > 90:
-                door.length = protrusion / -math.cos(math.radians(door.max_angle))
-                door.axis_y = depth_open90 - door.length
-                calib[door.name] = "90° 깊이와 최대 각도 돌출로 문 길이·경첩 위치 보정"
-            else:
-                door.length = depth_open90 - door.axis_y
-                calib[door.name] = "90° 깊이로 문 길이 보정"
+        for i, door in enumerate(doors):
+            calib[door.name] = calibrate(door, depth_total, depth_open90, protrusion, known[i])
+    else:
+        at = rv.get("depth_open_at_angle") or {}
+        if at.get("angle") and at.get("depth") and float(at["angle"]) > 90:
+            for door in doors:
+                if door.max_angle >= float(at["angle"]):
+                    calib[door.name] = calibrate_at_angle(door, depth_total, float(at["angle"]), float(at["depth"]))
 
-    front = min(d.axis_y - d.thickness for d in doors)
+    for i, door in enumerate(doors):
+        if door.name not in calib:
+            door.front_margin = FRONT_SAFETY
+            used.append(f"doors[{i}] 문 앞 안전 여유 {FRONT_SAFETY:.0f}mm (도면에 문 열린 값이 없음)")
+
+    front = min(d.axis_y - d.pivot for d in doors)
     if depth_wo_door is not None:
         front = min(front, depth_wo_door)
 
@@ -109,6 +177,10 @@ def normalize(raw: dict) -> Product:
     if rear is None:
         rear = 0.0
         used.append("clearance.rear=0")
+    top = _num(clr.get("top"))
+    if top is None:
+        top = 0.0
+        used.append("clearance.top=0")
     side = _num(clr.get("side")) or 0.0
     side_hinge_extra = _num(rv.get("side_clearance_open90")) or 0.0
 
@@ -125,6 +197,7 @@ def normalize(raw: dict) -> Product:
         drawers=drawers,
         rear=rear,
         side=side,
+        top=top,
         side_hinge_extra=side_hinge_extra,
         defaults_used=used + list((raw.get("provenance") or {}).get("defaults_used", [])),
         calibration=calib,
