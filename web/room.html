@@ -15,6 +15,18 @@
   <section class="plan" aria-label="평면도">
     <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
     <p class="hint">가구와 냉장고를 끌어서 옮길 수 있습니다 (10mm 단위). 위쪽 벽이 y = 0, 아래로 갈수록 방 안쪽입니다.</p>
+    <section id="result" class="result live" aria-live="polite" hidden>
+      <ul class="legend" aria-label="범례">
+        <li><i class="sw clearance"></i>설치 여유</li>
+        <li><i class="sw pass"></i>문이 도는 영역 · 통과</li>
+        <li><i class="sw warn"></i>제한 / 경계</li>
+        <li><i class="sw fail"></i>실패</li>
+      </ul>
+      <p id="judge-status" class="hint"></p>
+      <div id="overall" class="overall" hidden></div>
+      <ul id="checks" class="checks"></ul>
+      <ul id="notes" class="notes"></ul>
+    </section>
   </section>
   <section class="form">
     <fieldset>
@@ -93,7 +105,7 @@
   if (location.protocol === "file:") {
     const li = document.createElement("li");
     li.className = "fail";
-    li.textContent = "파일을 직접 열면 화면이 동작하지 않습니다. 저장소 루트(capstone-ar-fit 폴더)에서 python -m http.server 8000 을 실행한 뒤 이 주소를 여세요: http://localhost:8000/web/room.html";
+    li.textContent = "파일을 직접 열면 화면이 동작하지 않습니다. 저장소 루트(capstone-ar-fit 폴더)에서 uvicorn arfit.api:app 을 실행한 뒤 이 주소를 여세요: http://localhost:8000/web/room.html (python -m http.server 로 열면 판정은 안 됩니다)";
     document.getElementById("problems").append(li);
   }
 </script>

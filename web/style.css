@@ -109,3 +109,11 @@ svg .fridge-front { stroke: var(--pass); stroke-width: 40; }
 svg .fridge-anchor { fill: var(--fail); }
 svg .fridge text { fill: var(--pass); font-weight: 600; }
 svg .fridge text.dim { fill: var(--muted); font-weight: 400; }
+
+/* 배치하면 바로 판정 */
+.result.live { margin-top: 16px; }
+.result.live .legend { margin: 0 0 8px; }
+.hint.fail { color: var(--fail); }
+.overall .badge { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 1px solid; border-radius: 999px; font-size: 13px; font-weight: 600; vertical-align: 3px; }
+svg .verdict { pointer-events: none; transition: opacity .15s; }
+svg .verdict.stale { opacity: .45; }
