@@ -23,7 +23,7 @@ nav { display: flex; flex-wrap: wrap; gap: 8px; }
 nav button { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); cursor: pointer; }
 nav button[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
 main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; padding: 16px; max-width: 1200px; margin: 0 auto; }
-@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
 
 .plan svg { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
@@ -44,7 +44,8 @@ main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); ga
 .check { padding: 10px 12px; border-radius: 8px; border: 1px solid; }
 .check .head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
 .check .detail { margin-top: 2px; color: var(--fg); font-weight: 400; font-size: 14px; }
-.notes { font-size: 13px; color: var(--muted); }
+.notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.notes .important { color: var(--fg); font-size: 14px; }
 
 svg .room { fill: var(--room); stroke: var(--fg); stroke-width: 20; }
 svg .obstacle { fill: var(--obstacle); }
@@ -57,3 +58,41 @@ svg .sweep.fail { fill: var(--fail); stroke: var(--fail); }
 svg text { font-size: 90px; fill: var(--fg); text-anchor: middle; }
 svg text.door { font-size: 80px; font-weight: 700; }
 svg text.door.pass { fill: var(--pass); } svg text.door.warn { fill: var(--warn); } svg text.door.fail { fill: var(--fail); }
+
+/* 화면 사이 이동 */
+nav.pages { gap: 4px 16px; margin-bottom: 12px; font-size: 14px; }
+nav.pages a { color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+nav.pages a[aria-current="page"] { color: var(--fg); border-color: var(--fg); font-weight: 600; }
+
+/* 방 입력 화면 */
+button, .button { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input, select { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+input[type="number"] { width: 7em; }
+fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; padding: 12px; background: var(--card); }
+legend { font-weight: 600; padding: 0 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.table-wrap { position: relative; overflow-x: auto; margin-bottom: 8px; }
+.obstacles { width: 100%; border-collapse: collapse; font-size: 14px; }
+.obstacles:has(tbody:empty) thead { display: none; }
+.obstacles th { text-align: left; font-weight: 400; color: var(--muted); padding: 0 2px 4px; }
+.obstacles td { padding: 2px; }
+.obstacles input { width: 100%; min-width: 3.6em; padding: 4px 5px; -moz-appearance: textfield; }
+.obstacles input::-webkit-inner-spin-button, .obstacles input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.obstacles td:first-child input { min-width: 5.5em; }
+.obstacles tr.selected input { border-color: var(--pass); }
+.obstacles .del { padding: 4px 8px; }
+.problems { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 4px; font-size: 14px; }
+.problems li { padding: 6px 10px; border-radius: 6px; }
+.problems .warn { color: var(--warn); background: var(--warn-bg); }
+.problems .fail { color: var(--fail); background: var(--fail-bg); }
+.actions { margin-bottom: 16px; }
+pre { font-size: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+svg .obstacle-item { cursor: grab; touch-action: none; }
+svg .obstacle-item.selected .obstacle { stroke: var(--pass); stroke-width: 16; }
+svg text.dim { font-size: 70px; fill: var(--muted); }
+svg .floating .obstacle { fill: var(--obstacle); fill-opacity: .35; stroke: var(--muted); stroke-width: 8; stroke-dasharray: 30 20; }
+#plan { touch-action: none; }

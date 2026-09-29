@@ -105,10 +105,13 @@ function drawResult(verdict) {
   }
 
   const meta = verdict.meta ?? {};
-  const notes = [];
-  if (meta.measure_error != null) notes.push(`측정 오차 ±${meta.measure_error}mm 를 반영한 판정입니다.`);
-  if (meta.defaults_used?.length) notes.push(`도면에 없어 기본값 규칙으로 채운 추정값: ${meta.defaults_used.join(", ")}`);
-  $("notes").textContent = notes.join(" ");
+  // 판정기가 남긴 안내(meta.notes)는 판정 범위에 관한 말이라 맨 위에 진하게, 나머지는 흐리게
+  const notes = [
+    ...(meta.notes ?? []).map((t) => ["important", `ⓘ ${t}`]),
+    ...(meta.measure_error != null ? [["", `측정 오차 ±${meta.measure_error}mm 를 반영한 판정입니다.`]] : []),
+    ...(meta.defaults_used?.length ? [["", `도면에 없어 기본값 규칙으로 채운 추정값: ${meta.defaults_used.join(", ")}`]] : []),
+  ];
+  $("notes").replaceChildren(...notes.map(([cls, t]) => Object.assign(document.createElement("li"), { className: cls, textContent: t })));
 }
 
 async function load(name) {
