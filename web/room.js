@@ -409,6 +409,9 @@ $("reset").addEventListener("click", () => {
   replaceState(newRoom());
 });
 
+// 저장해 둔 냉장고는 첫 refresh() 전에 읽어 둔다 — refresh 가 "냉장고 없음"으로 덮어쓰기 때문
+const placementDraft = loadPlacementDraft();
+
 buildMethods();
 buildFridgeControls();
 enableDrag();
@@ -417,7 +420,6 @@ buildRows();
 refresh();
 
 // 저장해 둔 냉장고가 있으면 다시 놓는다
-const placementDraft = loadPlacementDraft();
 if (placementDraft && SAMPLE_PRODUCTS.includes(placementDraft.file)) {
   try {
     const { x, y, rotation } = fromPlacementJson(placementDraft);
