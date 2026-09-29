@@ -1,0 +1,48 @@
+{
+ "model": "ss_rf85",
+ "maker": "삼성",
+ "body": {
+  "width": 912.0,
+  "depth_total": 930.0,
+  "depth_without_door": 809.0,
+  "height": 1853.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1292.0,
+  "width_open_max": 1498.0,
+  "door_side_protrusion_max": 295.0,
+  "side_clearance_open90": 50.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": null,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf85_v3.jpg",
+  "extracted_by": "2026-09-28_claude_blind",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "809는 90도 그림의 본체(문 제외) 깊이로 해석. 확신 낮음"
+ }
+}

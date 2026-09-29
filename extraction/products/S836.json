@@ -1,0 +1,43 @@
+{
+ "model": "lg_S836",
+ "maker": "LG",
+ "body": {
+  "width": 913.0,
+  "depth_total": 913.0,
+  "depth_without_door": null,
+  "height": 1790.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 456.5,
+   "thickness": 111.0,
+   "max_angle": 143
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 456.5,
+   "thickness": 111.0,
+   "max_angle": 144
+  }
+ ],
+ "drawers": [],
+ "result_values": {},
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": 20.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_{01..04}.png",
+  "extracted_by": "2026-09-28_claude_blind",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "좌측 도어 143도, 우측 도어 144도. 앞면의 30과 845는 판정에 안 쓰는 값으로 봄(도어 사이 간격·손잡이 높이 추정)"
+ }
+}
