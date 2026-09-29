@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from shapely import affinity
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
@@ -11,11 +13,19 @@ AREA_EPS = 1.0
 
 
 def door_at(door: Door, product: Product, angle: float) -> Polygon:
+    leaf = _leaf_at(door, product, angle)
+    if door.front_margin <= 0:
+        return leaf
+    push = door.front_margin * math.sin(math.radians(min(angle, 90.0)))
+    return unary_union([leaf, affinity.translate(leaf, 0, push)]).convex_hull
+
+
+def _leaf_at(door: Door, product: Product, angle: float) -> Polygon:
     a = door.inset
     if door.hinge == "left":
-        leaf = box(-a, 0, door.length - a, door.thickness)
+        leaf = box(-a, -door.pivot, door.length - a, door.thickness - door.pivot)
         return affinity.translate(affinity.rotate(leaf, angle, origin=(0, 0)), a, door.axis_y)
-    leaf = box(-(door.length - a), 0, a, door.thickness)
+    leaf = box(-(door.length - a), -door.pivot, a, door.thickness - door.pivot)
     return affinity.translate(affinity.rotate(leaf, -angle, origin=(0, 0)), product.width - a, door.axis_y)
 
 

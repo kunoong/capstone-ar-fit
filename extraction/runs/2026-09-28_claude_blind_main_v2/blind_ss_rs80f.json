@@ -1,0 +1,30 @@
+{
+  "doc": "ss_rs80f",
+  "maker": "삼성",
+  "unit": "mm",
+  "width": 912,
+  "height": 1786,
+  "depth_total": 716,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": 1165,
+  "width_open_max": 1726,
+  "width_open90": null,
+  "open_angle_max": [
+    165,
+    165
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": null,
+  "side_clearance": 50,
+  "drawer_pullout": null,
+  "door_layout": "양문형",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "양문형. 716은 뒷면~문 앞면 깊이로 보이며 손잡이 구분 표기 없음. 1165는 문 90° 그림의 전체 깊이. 옆 여유 50은 정면도 '냉장고장과의 거리 50mm'(좌우). 각도 165°는 흔치 않은 값이지만 그대로 읽음. | 추가: 전면도에 세로로 긴 문 2개(양문형, 가운데 선이 약간 왼쪽으로 치우쳐 보이나 문 폭 숫자 없음). 1,165는 90° 전체 깊이라 여기 칸 아님. 165° 그림엔 폭(1,726)만 있고 깊이 없음."
+}

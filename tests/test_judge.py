@@ -7,6 +7,7 @@ import pytest
 
 from arfit import judge, normalize
 from arfit import geometry as g
+from arfit.model import FRONT_SAFETY
 
 SAMPLES = pathlib.Path(__file__).resolve().parents[1] / "examples" / "samples"
 RM70 = json.loads((SAMPLES / "product_rm70f90.json").read_text(encoding="utf-8"))
@@ -115,7 +116,9 @@ def test_재료형은_두께와_각도로_계산한다():
     assert p.doors[0].max_angle == 143 and p.doors[1].max_angle == 144
     assert any("width=본체 폭/문 수" in u for u in p.defaults_used)
     at90 = g.door_at(p.doors[0], p, 90)
-    assert abs(at90.bounds[3] - (913 - 111 + 913 / 2)) < 1
+    # 도면에 문 열린 값이 없으니 문 앞 안전 여유가 더해진다
+    assert p.doors[0].front_margin == FRONT_SAFETY
+    assert abs(at90.bounds[3] - (913 - 111 + 913 / 2 + FRONT_SAFETY)) < 1
 
 
 def test_서랍이_앞_가구에_닿으면_쓸_수_없음():

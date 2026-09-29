@@ -1,0 +1,30 @@
+{
+  "doc": "ss_rf75c",
+  "maker": "삼성",
+  "unit": "mm",
+  "width": 908,
+  "height": 1778,
+  "depth_total": 868,
+  "depth_body": null,
+  "depth_without_door": 748,
+  "depth_open90": 1353,
+  "width_open_max": 1485,
+  "width_open90": null,
+  "open_angle_max": [
+    125,
+    125
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": 289,
+  "side_clearance_open90": 50,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": null,
+  "side_clearance": null,
+  "drawer_pullout": null,
+  "door_layout": "상 좌우 2문 + 하 서랍",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "1353은 문 90° 그림에 '(중하칸 인출 기준)'이라 적혀 있어 문 90°+서랍 인출 상태의 전체 깊이. rf90 과 같은 90° 그림 칸이라 depth_open90 에 넣었으나 서랍 기준이라 확신 낮음. 서랍 인출 길이 자체는 따로 적혀 있지 않아 drawer_pullout null. 868은 손잡이 구분 없는 전체 깊이. 각도는 상단 좌우 125°, 125°. | 추가: 전면도에 위 좌우 2문, 아래 서랍 2단(윗면도에 서랍 인출 그림). 1,353은 중하칸 서랍 인출 기준 깊이라 문 관련 칸 아님. 125° 그림엔 폭(1,485)·옆 튀어나옴(289)만 있고 깊이 없음. 문 폭 표기 없음."
+}
