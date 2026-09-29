@@ -62,8 +62,9 @@ def score(run: dict, gold: dict) -> dict:
             if doc.startswith("_"):
                 continue
             r = run.get(doc, {})
+            # 사람이 확인을 끝낸(resolved) 칸은 더 이상 불확실하다고 표시하지 않는다
             disputed = {d["field"] if isinstance(d, dict) else d.split(":")[0]
-                        for d in g.get("disputed", [])}
+                        for d in g.get("disputed", []) if not (isinstance(d, dict) and d.get("resolved"))}
             unit = g["unit"]
             for f in fields:
                 gv, rv = to_mm(g.get(f), unit), to_mm(r.get(f), unit)
