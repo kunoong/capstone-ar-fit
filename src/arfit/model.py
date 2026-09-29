@@ -8,6 +8,9 @@ DEFAULT_MAX_ANGLE = 90.0
 THICKNESS_RANGE = (30.0, 250.0)
 INSET_RANGE = (-30.0, 150.0)
 PIVOT_TOLERANCE = 5.0
+# 문 열린 값(90° 깊이·앞 돌출·각도별 깊이)이 없는 도면은 기본 모델을 쓰는데, 본 시험 20장에서
+# 기본 모델이 문 앞을 21~81mm 작게 잡았다(docs/09_로그.md). 그래서 이런 문은 앞으로 이만큼 더 잡는다.
+FRONT_SAFETY = 90.0
 
 
 @dataclass
@@ -20,6 +23,7 @@ class Door:
     axis_y: float
     inset: float = 0.0
     pivot: float = 0.0
+    front_margin: float = 0.0
 
 
 @dataclass
@@ -159,6 +163,11 @@ def normalize(raw: dict) -> Product:
             for door in doors:
                 if door.max_angle >= float(at["angle"]):
                     calib[door.name] = calibrate_at_angle(door, depth_total, float(at["angle"]), float(at["depth"]))
+
+    for i, door in enumerate(doors):
+        if door.name not in calib:
+            door.front_margin = FRONT_SAFETY
+            used.append(f"doors[{i}] 문 앞 안전 여유 {FRONT_SAFETY:.0f}mm (도면에 문 열린 값이 없음)")
 
     front = min(d.axis_y - d.pivot for d in doors)
     if depth_wo_door is not None:

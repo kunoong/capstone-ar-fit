@@ -181,6 +181,8 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
             outcome = FAIL
             detail = f"문을 90°도 못 엶 — 약 {ach}°까지, {nearest_name(at90, room, body_obs, body_names)}에 닿음"
             flags.add("use")
+        if door.front_margin > 0:
+            detail += f" (도면에 문 열린 값이 없어 문 앞을 {door.front_margin:.0f}mm 더 잡음)"
         checks.append({"rule": f"문 열림 — {door.name}", "outcome": outcome, "detail": detail})
 
     drawers = {}

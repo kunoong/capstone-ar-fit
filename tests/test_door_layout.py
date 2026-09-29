@@ -66,10 +66,26 @@ def test_90도_앞_돌출이_있으면_90도_깊이를_계산해_보정에_쓴�
     assert side_out(P, door, 110) == pytest.approx(122, abs=5)
 
 
-def test_90도_앞_돌출을_버리면_문_앞_공간을_작게_잡는다():
-    # 위 값이 없던 때의 모델: 앞 돌출 352 로 도면 373 보다 작다 — 이 차이 때문에 칸을 추가했다
-    P = normalize(from_extraction(base(width=835, depth_total=675, door_thickness=66, open_angle_max=[110])))
-    assert g.door_at(P.doors[0], P, 90).bounds[3] - P.depth_total < 373
+@pytest.mark.parametrize("doc, angle, drawing", [
+    ("lg_M516", 90, 675 + 373),
+    ("lg_G646", 90, 698 + 442),
+    ("ss_rr40", 105, 1240),
+    ("us_rt21m", 121, 1520.8),
+])
+def test_문_열린_값을_빼고_돌려도_문_앞을_도면보다_작게_잡지_않는다(doc, angle, drawing):
+    # 기본 모델만 쓰면 앞을 21~81mm 작게 잡았다. 안전 여유를 더하면 네 도면 모두 도면 값 이상이어야 한다
+    ext = json.loads((MAIN_V2 / f"blind_{doc}.json").read_text(encoding="utf-8"))
+    for k in ("depth_open90", "door_front_protrusion_open90", "depth_open_at_angle", "door_side_protrusion_max"):
+        ext[k] = None
+    P = normalize(from_extraction(ext))
+    reach = max(g.door_at(d, P, angle).bounds[3] for d in P.doors)
+    assert all(d.front_margin > 0 for d in P.doors)
+    assert reach >= drawing
+
+
+def test_문_열린_값으로_보정한_문에는_안전_여유를_더하지_않는다():
+    P = normalize(from_extraction(json.loads((MAIN_V2 / "blind_lg_M516.json").read_text(encoding="utf-8"))))
+    assert all(d.front_margin == 0 for d in P.doors)
 
 
 def test_두께가_말이_안_되면_보정을_버리고_문을_길게_잡는다():
