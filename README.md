@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정까지 테스트 86개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API 까지 테스트 97개가 통과한다.
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ".[dev]"
@@ -64,6 +64,24 @@ python -m http.server 8000
 - 주소는 끝의 `/web/` 까지 넣는다. `http://localhost:8000` 만 열면 폴더 목록이 뜬다.
 - `index.html` 을 더블클릭해 `file://` 로 열면 브라우저가 JSON 읽기를 막는다. 반드시 서버로 연다.
 - Windows 에서 `python` 이 안 되면 `py -m http.server 8000`, 포트가 쓰이고 있으면 다른 번호(`8001`)를 쓴다.
+
+### 판정 API
+
+판정기를 웹에서 부르는 서버(FastAPI)다. 화면 파일(`/web/`)도 같이 내보내므로, 이걸 띄우면 위의 `http.server` 대신 쓸 수 있다.
+
+```bash
+uv pip install -e ".[server]"                    # 처음 한 번 (dev 에도 들어 있음)
+uv run uvicorn arfit.api:app --reload            # 저장소 루트에서
+```
+
+| 요청 | 하는 일 |
+|---|---|
+| `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
+| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
+| `GET /products/{id}` | product.json 하나 |
+
+- 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
+- 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
 
 ## 문서
 
