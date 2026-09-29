@@ -1,7 +1,7 @@
 // 방 입력 화면 — 사각형 방과 가구를 입력해 room.json 을 저장·불러온다.
 // 데이터 변환·검사는 room-data.js, 여기는 화면만.
 
-import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check } from "./room-data.js";
+import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange } from "./room-data.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const SNAP = 10;
@@ -56,9 +56,13 @@ function drawPlan() {
   }
   state.obstacles.forEach((o, i) => {
     if (![o.x, o.y, o.w, o.d].every(Number.isFinite) || o.w <= 0 || o.d <= 0) return;
-    const g = el("g", { class: `obstacle-item${i === selected ? " selected" : ""}`, "data-index": i });
+    // 공중에 뜬 가구(상부장)는 점선으로, 높이 범위를 이름 아래에 적는다
+    const floating = o.bottom > 0;
+    const g = el("g", { class: `obstacle-item${floating ? " floating" : ""}${i === selected ? " selected" : ""}`, "data-index": i });
     g.append(el("rect", { class: "obstacle", x: o.x, y: o.y, width: o.w, height: o.d }));
-    g.append(el("text", { x: o.x + o.w / 2, y: o.y + o.d / 2 + 30 }, o.name || `가구 ${i + 1}`));
+    // 상부장은 아래 가구와 평면이 겹치기 쉬워 이름을 윗변에 붙여 적는다
+    const label = (o.name || `가구 ${i + 1}`) + (floating ? ` ${o.bottom}~${o.height ?? "천장"}` : "");
+    g.append(el("text", { x: o.x + o.w / 2, y: floating ? o.y + 95 : o.y + o.d / 2 + 30 }, label));
     svg.append(g);
   });
 }
@@ -103,7 +107,8 @@ const FIELDS = [
   ["y", "y", "number"],
   ["w", "폭", "number"],
   ["d", "깊이", "number"],
-  ["height", "높이", "number"],
+  ["bottom", "아랫면", "number"],
+  ["height", "윗면", "number"],
 ];
 
 function buildRows() {
@@ -119,7 +124,8 @@ function buildRows() {
       input.dataset.key = key;
       input.setAttribute("aria-label", `${o.name || `가구 ${i + 1}`} ${label}`);
       if (type === "number") Object.assign(input, { step: SNAP, inputMode: "numeric" });
-      if (key === "height") input.placeholder = "—";
+      if (key === "bottom") input.placeholder = "0";
+      if (key === "height") input.placeholder = "천장";
       input.addEventListener("focus", () => select(i, false));
       input.addEventListener("input", () => {
         o[key] = type === "number" ? num(input) : input.value;
@@ -160,6 +166,7 @@ function select(i, redraw = true) {
 function syncForm() {
   $("width").value = state.width ?? "";
   $("depth").value = state.depth ?? "";
+  $("ceiling").value = state.ceiling ?? "";
   for (const input of $("methods").querySelectorAll("input")) {
     input.checked = METHODS.find((m) => m.id === input.value).error === state.measureError;
   }
@@ -230,9 +237,15 @@ function loadText(text, name) {
   }
 }
 
-// 새 가구를 둘 빈자리 — 왼쪽 위부터 100mm 간격으로 훑어 다른 가구와 안 겹치는 첫 자리, 없으면 왼쪽 위
-function freeSpot(w, d) {
-  const hits = (x, y) => state.obstacles.some((o) => x < o.x + o.w && o.x < x + w && y < o.y + o.d && o.y < y + d);
+// 새 가구를 둘 빈자리 — 왼쪽 위부터 100mm 간격으로 훑어 다른 가구와 안 겹치는 첫 자리, 없으면 왼쪽 위.
+// 높이가 안 겹치는 가구(상부장과 바닥 가구)는 위아래로 겹쳐 놓을 수 있다
+function freeSpot(item) {
+  const { w, d } = item;
+  const [lo, hi] = heightRange(item);
+  const hits = (x, y) => state.obstacles.some((o) => {
+    const [olo, ohi] = heightRange(o);
+    return x < o.x + o.w && o.x < x + w && y < o.y + o.d && o.y < y + d && lo < ohi && olo < hi;
+  });
   for (let y = 0; y + d <= state.depth; y += 100) {
     for (let x = 0; x + w <= state.width; x += 100) if (!hits(x, y)) return [x, y];
   }
@@ -241,11 +254,13 @@ function freeSpot(w, d) {
 
 $("width").addEventListener("input", () => { state.width = num($("width")); refresh(); });
 $("depth").addEventListener("input", () => { state.depth = num($("depth")); refresh(); });
+$("ceiling").addEventListener("input", () => { state.ceiling = num($("ceiling")); refresh(); });
 $("add").addEventListener("click", () => {
-  const [name, w, d, h] = $("preset").value.split("|");
+  const [name, w, d, h, b] = $("preset").value.split("|");
   const k = state.obstacles.length;
-  const [x, y] = freeSpot(Number(w), Number(d));
-  state.obstacles.push({ name, x, y, w: Number(w), d: Number(d), height: h ? Number(h) : null });
+  const item = { name, w: Number(w), d: Number(d), bottom: b ? Number(b) : null, height: h ? Number(h) : null };
+  [item.x, item.y] = freeSpot(item);
+  state.obstacles.push(item);
   selected = k;
   buildRows();
   refresh();

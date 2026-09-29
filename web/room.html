@@ -22,7 +22,9 @@
       <div class="row">
         <label>가로 (x) <input id="width" type="number" min="1" step="10" inputmode="numeric"> mm</label>
         <label>세로 (y) <input id="depth" type="number" min="1" step="10" inputmode="numeric"> mm</label>
+        <label>천장 높이 <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="모름"> mm</label>
       </div>
+      <p class="hint">천장 높이는 비워도 됩니다. 적으면 냉장고 위쪽 여유를 판정합니다.</p>
     </fieldset>
 
     <fieldset>
@@ -35,7 +37,7 @@
       <legend>가구</legend>
       <div class="table-wrap">
       <table class="obstacles">
-        <thead><tr><th>이름</th><th>x</th><th>y</th><th>폭</th><th>깊이</th><th>높이</th><th><span class="sr">삭제</span></th></tr></thead>
+        <thead><tr><th>이름</th><th>x</th><th>y</th><th>폭</th><th>깊이</th><th>아랫면</th><th>윗면</th><th><span class="sr">삭제</span></th></tr></thead>
         <tbody id="obstacles"></tbody>
       </table>
       </div>
@@ -44,11 +46,13 @@
           <option value="식탁|1200|800|740">식탁 1200×800</option>
           <option value="싱크대|1800|600|850">싱크대 1800×600</option>
           <option value="벽장|900|600|">벽장 900×600</option>
+          <option value="상부장|1200|400|2300|1500">상부장 1200×400 (바닥에서 1500 위)</option>
           <option value="가구|600|600|">기타 600×600</option>
         </select>
         <button id="add" type="button">가구 추가</button>
       </div>
-      <p class="hint">단위 mm. x, y 는 가구의 왼쪽 위 모서리, 높이는 비워도 됩니다.</p>
+      <p class="hint">단위 mm. x, y 는 가구의 왼쪽 위 모서리. 아랫면·윗면은 바닥에서 잰 높이로, 비워도 됩니다.
+        아랫면은 상부장처럼 공중에 뜬 가구만 적고(비우면 바닥), 윗면을 비우면 천장까지 막는다고 봅니다.</p>
     </fieldset>
 
     <ul id="problems" class="problems" aria-live="polite"></ul>

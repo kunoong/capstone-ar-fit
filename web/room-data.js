@@ -8,7 +8,12 @@ export const METHODS = [
 ];
 
 export function newRoom() {
-  return { width: 3200, depth: 2800, obstacles: [], measureError: 30, source: "직접 입력" };
+  return { width: 3200, depth: 2800, ceiling: null, obstacles: [], measureError: 30, source: "직접 입력" };
+}
+
+// 가구가 차지하는 높이 범위 [아랫면, 윗면). 윗면이 없으면 천장까지 막는다고 본다 (판정기와 같은 규칙)
+export function heightRange(o) {
+  return [o.bottom ?? 0, o.height ?? Infinity];
 }
 
 // 화면 상태 → room.json 객체 (사각형 방만: 가로 width × 세로 depth)
@@ -18,12 +23,14 @@ export function toRoomJson(state) {
     walls: [[0, 0], [w, 0], [w, d], [0, d]],
     obstacles: state.obstacles.map((o) => {
       const out = { name: o.name, rect: [o.x, o.y, o.w, o.d] };
+      if (o.bottom) out.bottom = o.bottom;
       if (o.height != null) out.height = o.height;
       return out;
     }),
-    measure_error: state.measureError,
-    source: state.source,
   };
+  if (state.ceiling != null) room.ceiling = state.ceiling;
+  room.measure_error = state.measureError;
+  room.source = state.source;
   return room;
 }
 
@@ -35,6 +42,7 @@ export function formatRoomJson(room) {
     room.obstacles.length
       ? `  "obstacles": [\n${room.obstacles.map((o) => "    " + one(o)).join(",\n")}\n  ]`
       : `  "obstacles": []`,
+    ...(room.ceiling != null ? [`  "ceiling": ${room.ceiling}`] : []),
     `  "measure_error": ${room.measure_error}`,
     `  "source": ${JSON.stringify(room.source)}`,
   ];
@@ -61,13 +69,13 @@ export function fromRoomJson(raw) {
   const obstacles = (raw.obstacles ?? []).map((o, i) => {
     const r = (o.rect ?? []).map(Number);
     if (r.length !== 4 || r.some((v) => !Number.isFinite(v))) throw new Error(`obstacles[${i}] 의 rect 가 [x, y, 폭, 깊이] 가 아닙니다`);
-    return { name: String(o.name ?? ""), x: r[0] - x0, y: r[1] - y0, w: r[2], d: r[3], height: o.height ?? null };
+    return { name: String(o.name ?? ""), x: r[0] - x0, y: r[1] - y0, w: r[2], d: r[3], bottom: o.bottom ?? null, height: o.height ?? null };
   });
   const measureError = raw.measure_error == null ? 30 : Number(raw.measure_error);
   if (!Number.isFinite(measureError) || measureError < 0) throw new Error("measure_error 가 0 이상 숫자가 아닙니다");
   if (raw.measure_error == null) notes.push("measure_error 가 없어서 30mm 로 두었습니다");
   return {
-    state: { width: x1 - x0, depth: y1 - y0, obstacles, measureError, source: raw.source ?? "직접 입력" },
+    state: { width: x1 - x0, depth: y1 - y0, ceiling: raw.ceiling ?? null, obstacles, measureError, source: raw.source ?? "직접 입력" },
     notes,
   };
 }
@@ -77,17 +85,24 @@ export function check(state) {
   const errors = [];
   const warnings = [];
   if (!(state.width > 0 && state.depth > 0)) errors.push("방의 가로·세로는 0보다 커야 합니다");
+  if (state.ceiling != null && !(state.ceiling > 0)) errors.push("천장 높이는 0보다 커야 합니다");
   state.obstacles.forEach((o, i) => {
     const label = o.name || `가구 ${i + 1}`;
     if (!o.name.trim()) errors.push(`${i + 1}번째 가구의 이름이 비어 있습니다`);
     if (!(o.w > 0 && o.d > 0)) errors.push(`${label}: 폭·깊이는 0보다 커야 합니다`);
     if (![o.x, o.y, o.w, o.d].every(Number.isFinite)) errors.push(`${label}: 위치·크기에 숫자가 아닌 값이 있습니다`);
     else if (o.x < 0 || o.y < 0 || o.x + o.w > state.width || o.y + o.d > state.depth) warnings.push(`${label}이(가) 방 밖으로 나가 있습니다`);
+    const [lo, hi] = heightRange(o);
+    if (lo < 0) errors.push(`${label}: 아랫면 높이는 0 이상이어야 합니다`);
+    if (hi <= lo) errors.push(`${label}: 윗면이 아랫면보다 높아야 합니다`);
+    if (state.ceiling != null && Number.isFinite(hi) && hi > state.ceiling) warnings.push(`${label}의 윗면이 천장보다 높습니다`);
   });
   for (let i = 0; i < state.obstacles.length; i++) {
     for (let j = i + 1; j < state.obstacles.length; j++) {
       const [a, b] = [state.obstacles[i], state.obstacles[j]];
-      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d) {
+      // 위에서 봐서 겹쳐도 높이가 안 겹치면(싱크대 위 상부장) 정상이다
+      const [[alo, ahi], [blo, bhi]] = [heightRange(a), heightRange(b)];
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d && alo < bhi && blo < ahi) {
         warnings.push(`${a.name || `가구 ${i + 1}`}와(과) ${b.name || `가구 ${j + 1}`}이(가) 겹칩니다`);
       }
     }
