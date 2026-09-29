@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API 까지 테스트 97개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB 까지 테스트 108개가 통과한다.
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ".[dev]"
@@ -77,11 +77,24 @@ uv run uvicorn arfit.api:app --reload            # 저장소 루트에서
 | 요청 | 하는 일 |
 |---|---|
 | `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
-| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
+| `GET /products?maker=LG&q=G646` | 제품 찾기 — 제조사(정확히), 모델명 일부. 둘 다 없으면 전부. `human_checked` 가 거짓이면 사람 확인 전 |
 | `GET /products/{id}` | product.json 하나 |
+| `POST /products?id=...` | product.json 넣기. id 를 안 주면 모델명으로 만든다. 새로 넣으면 201, 같은 id 를 바꾸면 200. 판정기가 못 읽는 제품은 400 |
 
 - 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
 - 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
+
+### 제품 DB
+
+product.json 을 SQLite 파일 하나(`data/products.db`, git 에 안 올림)에 JSON 그대로 저장한다. 서버를 켜면 샘플 제품 두 개(`s836`, `rm70f90`)가 없을 때 채워 넣는다.
+
+```bash
+uv run python -m arfit.productdb import extraction/products                                        # product.json 넣기
+uv run python -m arfit.productdb import --extraction extraction/runs/2026-09-28_claude_blind_main_v2  # 추출 결과를 바꿔서 넣기 (20개)
+uv run python -m arfit.productdb list --maker 삼성 --q rf                                           # 찾기
+```
+
+다른 DB 파일을 쓰려면 환경 변수 `ARFIT_DB` 나 `--db` 로 경로를 준다.
 
 ## 문서
 

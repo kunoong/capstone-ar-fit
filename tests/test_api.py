@@ -9,12 +9,23 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from arfit import judge
-from arfit.api import app
+from arfit.api import app, get_db
+from arfit.productdb import ProductDB
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SAMPLES = REPO / "examples" / "samples"
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def fresh_db(tmp_path):
+    # 테스트마다 빈 DB 에 샘플 두 개만 — data/products.db 는 건드리지 않는다
+    db = ProductDB(tmp_path / "products.db")
+    db.seed_samples()
+    app.dependency_overrides[get_db] = lambda: db
+    yield db
+    app.dependency_overrides.clear()
 
 
 def load(name):
@@ -46,10 +57,10 @@ def test_제품을_id_나_모델명으로_보내도_같은_결과():
         assert client.post("/judge", json={"product": key, "room": room, "placement": placement}).json() == whole
 
 
-def test_없는_제품은_404_와_있는_제품_목록():
+def test_없는_제품은_404_와_찾는_법():
     r = client.post("/judge", json={"product": "없는제품", "room": load("room_kitchen.json"), "placement": {"x": 0, "y": 0}})
     assert r.status_code == 404
-    assert "s836" in r.json()["detail"]
+    assert "GET /products" in r.json()["detail"]
 
 
 def test_회전_45도는_400_과_이유():
@@ -81,3 +92,36 @@ def test_제품_목록과_하나_가져오기():
 def test_화면도_같은_주소에서_열린다():
     assert client.get("/web/room.html").status_code == 200
     assert client.get("/", follow_redirects=False).headers["location"] == "/web/"
+
+
+def test_제품_찾기는_제조사와_모델명_일부로():
+    assert [p["id"] for p in client.get("/products", params={"maker": "lg"}).json()] == ["s836"]
+    assert [p["id"] for p in client.get("/products", params={"q": "F90"}).json()] == ["rm70f90"]
+    assert client.get("/products", params={"maker": "LG", "q": "F90"}).json() == []
+
+
+def test_제품을_넣으면_찾을_수_있고_판정에도_쓴다():
+    product = dict(load("product_s836.json"), model="NEW-1")
+    r = client.post("/products", json=product)
+    assert r.status_code == 201
+    assert r.json() == {"id": "new-1", "model": "NEW-1", "maker": "LG", "human_checked": False}
+    assert client.get("/products/new-1").json() == product
+    v = client.post("/judge", json={"product": "new-1", "room": load("room_kitchen.json"),
+                                    "placement": {"x": 1000, "y": 100, "rotation": 0}})
+    assert v.status_code == 200
+
+
+def test_같은_id_로_다시_넣으면_바꾸고_200():
+    product = load("product_s836.json")
+    assert client.post("/products", params={"id": "s836"}, json=dict(product, maker="엘지")).status_code == 200
+    assert client.get("/products/s836").json()["maker"] == "엘지"
+    assert len(client.get("/products").json()) == 2
+
+
+def test_판정기가_못_읽는_제품은_넣지_않는다():
+    r = client.post("/products", json={"model": "X", "body": {"width": 900}})
+    assert r.status_code == 400
+    assert "판정기가 읽을 수 없는" in r.json()["detail"]
+    r = client.post("/products", json={"body": {"width": 900}})
+    assert r.status_code == 400 and "model" in r.json()["detail"]
+    assert len(client.get("/products").json()) == 2
