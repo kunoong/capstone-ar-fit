@@ -1,0 +1,8 @@
+{
+ "site": "_예시",
+ "kind": "설명용 가짜 자리 (실측 아님)",
+ "model": "LG S836",
+ "product": "examples/samples/product_s836.json",
+ "tight": true,
+ "photos": "이슈 #15 에 첨부 (저장소에 올리지 않음)"
+}
