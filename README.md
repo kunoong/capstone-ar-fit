@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정까지 테스트 86개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 스캔 파일 변환까지 테스트 99개가 통과한다.
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ".[dev]"
@@ -64,6 +64,17 @@ python -m http.server 8000
 - 주소는 끝의 `/web/` 까지 넣는다. `http://localhost:8000` 만 열면 폴더 목록이 뜬다.
 - `index.html` 을 더블클릭해 `file://` 로 열면 브라우저가 JSON 읽기를 막는다. 반드시 서버로 연다.
 - Windows 에서 `python` 이 안 되면 `py -m http.server 8000`, 포트가 쓰이고 있으면 다른 번호(`8001`)를 쓴다.
+
+### 스캔 파일 → room.json
+
+아이폰 LiDAR 스캔(애플 RoomPlan 의 CapturedRoom JSON)을 `room.json` 으로 바꾼다. 비스듬히 찍힌 방은 벽이 가로·세로에 맞게 돌리고, 네 벽이 직각이면 반듯한 사각형으로 펴서 방 입력 화면에서 열 수 있게 한다. 가구 상자는 `obstacles` 로(공중에 뜬 것은 `bottom` 까지), 냉장고로 잡힌 물체는 놓을 자리라서 뺀다.
+
+```bash
+uv run python -m arfit.scan 스캔.json -o room.json                 # --error 30 (measure_error), --keep-fridge
+uv run python -m arfit.scan examples/samples/scan_roomplan_가짜.json # 가짜 예시로 해 보기
+```
+
+**실제 아이폰 파일(#3)로는 아직 확인하지 않았다.** 예시는 답을 아는 가짜 스캔이다.
 
 ## 문서
 
