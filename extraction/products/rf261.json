@@ -1,0 +1,49 @@
+{
+ "model": "us_rf261",
+ "maker": "삼성",
+ "body": {
+  "width": 908.0,
+  "depth_total": 904.9,
+  "depth_without_door": 742.9,
+  "height": 1778.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": 140
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": 140
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1219.2,
+  "width_open_max": 1619.2,
+  "side_clearance_open90": 95.2,
+  "door_side_protrusion_max": 355.6
+ },
+ "clearance": {
+  "rear": 50.8,
+  "side": 9.5,
+  "top": 9.5
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://image-us.samsung.com/SamsungUS/willitfit-pdfs/WillitFit_RF261BEAE.pdf",
+  "extracted_by": "2026-09-28_claude_blind",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "depth_total=손잡이까지 깊이, depth_body=손잡이 뺀 깊이. 높이는 경첩 포함"
+ }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arfit 판정 결과</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>arfit <span>놓을 수 있고, 쓸 수 있나</span></h1>
+  <nav id="cases" aria-label="샘플 선택"></nav>
+</header>
+<main>
+  <section class="plan" aria-label="평면도">
+    <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">평면도</title></svg>
+    <ul class="legend" aria-label="범례">
+      <li><i class="sw body"></i>본체</li>
+      <li><i class="sw clearance"></i>설치 여유</li>
+      <li><i class="sw pass"></i>문이 도는 영역 · 통과</li>
+      <li><i class="sw warn"></i>제한 / 경계</li>
+      <li><i class="sw fail"></i>실패</li>
+    </ul>
+  </section>
+  <section class="result" aria-live="polite">
+    <div id="overall" class="overall"></div>
+    <ul id="checks" class="checks"></ul>
+    <p id="notes" class="notes"></p>
+  </section>
+</main>
+<script>
+  // file:// 로 열면 브라우저가 모듈과 JSON 읽기를 막아 빈 화면이 된다 — 그때는 안내를 띄운다
+  if (location.protocol === "file:") {
+    const o = document.getElementById("overall");
+    o.className = "overall fail";
+    o.textContent = "파일을 직접 열면 화면이 나오지 않습니다. 저장소 루트(capstone-ar-fit 폴더)에서 python -m http.server 8000 을 실행한 뒤 이 주소를 여세요: http://localhost:8000/web/";
+  }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

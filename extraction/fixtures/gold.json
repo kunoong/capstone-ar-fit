@@ -25,7 +25,7 @@
   "depth_open_unspecified": null,
   "width_open90": null,
   "gold_source": "추출 판독 + OCR 교차 확인 (뜻 배정은 사람 확인 필요)",
-  "human_checked": false
+  "human_checked": true
  },
  "S836": {
   "doc": "lg_S836",
@@ -53,7 +53,7 @@
   "depth_open_unspecified": null,
   "width_open90": null,
   "gold_source": "추출 판독 + OCR 교차 확인 (뜻 배정은 사람 확인 필요)",
-  "human_checked": false
+  "human_checked": true
  },
  "T875": {
   "doc": "lg_T875",
@@ -81,7 +81,7 @@
   "depth_open_unspecified": null,
   "width_open90": null,
   "gold_source": "추출 판독 + OCR 교차 확인 (뜻 배정은 사람 확인 필요)",
-  "human_checked": false
+  "human_checked": true
  },
  "rf261": {
   "doc": "us_rf261",

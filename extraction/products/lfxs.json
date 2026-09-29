@@ -1,0 +1,50 @@
+{
+ "model": "us_lfxs",
+ "maker": "LG",
+ "body": {
+  "width": 908.0,
+  "depth_total": 885.8,
+  "depth_without_door": 704.8,
+  "height": 1771.6
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": null
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": null
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "width_open90": 1124.0,
+  "side_clearance_open90": 114.3
+ },
+ "clearance": {
+  "rear": 50.8,
+  "side": 3.2,
+  "top": 25.4
+ },
+ "unused": {
+  "depth_open90_rejected": 936.6
+ },
+ "provenance": {
+  "source": "https://www.lg.com/us/support/products/documents/LFXS26973-Spec-Sheet.pdf",
+  "extracted_by": "2026-09-28_claude_blind",
+  "human_checked": false,
+  "defaults_used": [
+   "문 구성=좌우 2문으로 추정 (도면에 각도 없음)",
+   "doors[].width=본체 폭/2",
+   "result_values.depth_open90=937mm 는 90° 로 열었다고 보기엔 너무 작아 (최소 1023mm) 판정에서 뺌 — 각도 없는 값을 90° 칸에 넣었을 가능성"
+  ],
+  "note": "depth_open90은 'Depth (Total with Door Open)' 값. 각도 명시 없음. Door Edge Clearance without Handle은 '1 1/3'으로 읽었으나 글자가 작아 확신 낮음. 높이는 경첩 상단 기준"
+ }
+}

@@ -47,13 +47,30 @@ Claude 채팅창에 도면을 올리고 아래를 붙이면 된다. 결과 JSON 
 - 도면에 적힌 숫자만 쓰고, 계산하거나 추측하지 마. 없으면 null.
 - 단위는 도면 그대로(mm 또는 인치). 분수는 "35 3/4" 처럼 문자열로.
 - 각도가 적혀 있지 않은 "문 열린 깊이"는 depth_open_unspecified 에 넣고 depth_open90 은 null.
-- 문이 여러 개면 open_angle_max 는 문별 목록.
+- 문이 여러 개면 open_angle_max 는 {"문 이름": 각도} 형태로 (예: {"상단 오른쪽": 135, "하단 오른쪽": 145}).
+  문 이름에 왼쪽/오른쪽, 상단/하단을 넣어. 경첩 방향과 문 구성을 이 이름으로 판단한다.
 - 확신이 낮은 값은 note 에 이유를 적어.
 칸: doc, maker, unit, width, height, depth_total, depth_body, depth_without_door,
 depth_open90, width_open_max, width_open90, open_angle_max, door_thickness,
 door_side_protrusion_max, side_clearance_open90, depth_open_unspecified,
 rear_clearance, top_clearance, side_clearance, drawer_pullout, note
 ```
+
+## product.json 으로 바꾸기
+
+```bash
+python to_product.py runs/2026-09-28_claude_blind      # → products/<문서>.json
+```
+
+추출 칸을 판정기가 먹는 모양(`docs/02_설계.md` 의 product.json)으로 바꾼다. 인치는 mm 로, 분수 문자열도 읽는다.
+도면에 없어서 추정한 것은 전부 `provenance.defaults_used` 에 남긴다.
+
+- 문 구성: 각도가 이름과 함께 오면 그대로, 목록이면 좌우 2문(메모에 상단·하단이 있으면 상하 2단 × 좌우), 없으면 좌우 2문
+- 문 폭: 도면에 없으면 본체 폭의 절반
+- 최대 돌출: 없고 최대 폭이 있으면 `(최대 폭 − 본체 폭) / 2`
+- **말이 안 되는 90° 깊이는 판정에서 뺀다.** 90° 깊이가 `문 뺀 깊이 + 문 폭 × 0.7` 보다 작으면
+  90° 값일 수 없다고 보고 `unused.depth_open90_rejected` 로 옮긴다. 1주차 시험에서 틀렸던 LG 사양서 값(36⅞″)이
+  이 검사에 걸린다 — 추출 실수가 판정으로 번지는 것을 막는 장치다.
 
 ## 채점
 
