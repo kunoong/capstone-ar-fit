@@ -1,0 +1,30 @@
+{
+  "doc": "us_rf22a",
+  "maker": "삼성",
+  "unit": "in",
+  "width": "29 7/8",
+  "height": "66 3/4",
+  "depth_total": null,
+  "depth_body": "34 1/2",
+  "depth_without_door": "30 5/8",
+  "depth_open90": "46 3/8",
+  "width_open_max": "51 5/8",
+  "width_open90": null,
+  "open_angle_max": [
+    135,
+    135
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": "10 3/4",
+  "side_clearance_open90": "3 3/4",
+  "depth_open_unspecified": null,
+  "rear_clearance": "2",
+  "top_clearance": "3/8",
+  "side_clearance": "3/8",
+  "drawer_pullout": null,
+  "door_layout": "상 좌우 2문 + 하 서랍",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "높이는 힌지 포함 66 3/4(힌지 제외 65 1/2). 'Depth to door 34 1/2'은 손잡이 제외 문 앞면까지 깊이로 보아 depth_body 에 넣음(손잡이 포함 깊이는 없음). width_open_max·10 3/4는 문 135° 그림 기준. 3 3/4는 벽 옆 설치 시 문 90° 열림용 여유. | 추가: 사시도에 위 좌우 2문(프렌치), 아래 서랍 1단. 46 3/8은 90° 전체 깊이라 여기 칸 아님. 135° 그림엔 폭(51 5/8)·옆 튀어나옴(10 3/4)만 있고 깊이 없음. 문 폭 표기 없음."
+}

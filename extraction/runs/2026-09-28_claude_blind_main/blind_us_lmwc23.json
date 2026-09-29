@@ -1,0 +1,23 @@
+{
+  "doc": "us_lmwc23",
+  "maker": "LG",
+  "unit": "in",
+  "width": "35 3/4",
+  "height": "69 3/4",
+  "depth_total": "31 1/4",
+  "depth_body": "28 5/8",
+  "depth_without_door": "24 3/4",
+  "depth_open90": "43 3/8",
+  "width_open_max": null,
+  "width_open90": "44 1/4",
+  "open_angle_max": null,
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": "4 1/2",
+  "depth_open_unspecified": null,
+  "rear_clearance": "2",
+  "top_clearance": "1",
+  "side_clearance": "1/8",
+  "drawer_pullout": null,
+  "note": "높이는 힌지 상단 69 3/4(케이스 상단 68 3/8). width_open90 은 손잡이 포함 44 1/4(손잡이 제외 39 1/4). 'Width (Door Open Fully)'는 'FPO'(자리표시)로 숫자 없음 → width_open_max null. 'Door Edge Clearance with Handle 4 1/2'(without 1 1/3)을 side_clearance_open90 에 넣었으나 90° 명시 없어 확신 중간. 1 1/3 은 도면 그대로(1 3/4 오타일 가능성). 앞 여유(Front Clearance) 24\"는 칸 없음. 그림에 90°만 있고 최대 각도 숫자 없음."
+}

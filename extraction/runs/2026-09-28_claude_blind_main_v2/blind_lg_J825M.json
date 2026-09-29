@@ -1,0 +1,30 @@
+{
+  "doc": "lg_J825M",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 914,
+  "height": 1792,
+  "depth_total": 918,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    135,
+    145
+  ],
+  "door_thickness": 111,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": 20,
+  "side_clearance": 50,
+  "drawer_pullout": null,
+  "door_layout": "상하 좌우 4문",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "918은 뒷면~문 앞면 깊이라 depth_total. 열림 각도는 상단(냉장실) 135°, 하단(냉동실) 145° 순서. 도어 두께 111은 표시 선 위치가 애매해 확신 중간. 30/845는 문 사이 간격·하부 높이. | 추가: 정면도에 위아래 좌우 4문. 문 폭·90° 튀어나온 길이 치수 없음. 135°(상단)/145°(하단)는 열림 각도만 있고 그 상태 깊이 없음."
+}

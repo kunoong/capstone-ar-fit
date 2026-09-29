@@ -7,6 +7,7 @@ import pytest
 
 from arfit import judge, normalize
 from arfit import geometry as g
+from arfit.model import FRONT_SAFETY
 
 SAMPLES = pathlib.Path(__file__).resolve().parents[1] / "examples" / "samples"
 RM70 = json.loads((SAMPLES / "product_rm70f90.json").read_text(encoding="utf-8"))
@@ -52,9 +53,18 @@ def test_옆벽에_가까우면_90도는_열려도_끝까지는_못_엶():
     assert outcome(v, "문 열림 — 냉장실 오른쪽") == "통과"
     assert v["overall"] == "들어감 — 문 제한"
     ach = v["meta"]["achievable_angles"]["냉장실 왼쪽"]
-    length = 295 / -math.cos(math.radians(125))
-    expected = math.degrees(math.acos(-100 / length))
+    door = normalize(RM70).doors[0]
+    expected = 0
+    for deg in range(0, 126):
+        th = math.radians(deg)
+        xs = [100 + door.inset + cx * math.cos(th) - cy * math.sin(th)
+              for cx, cy in [(-door.inset, 0), (door.length - door.inset, 0),
+                             (door.length - door.inset, door.thickness), (-door.inset, door.thickness)]]
+        if min(xs) < 0:
+            break
+        expected = deg
     assert abs(ach - expected) <= 2
+    assert 90 <= ach < 125
 
 
 def test_문_앞_식탁에_90도도_못_열면_쓸_수_없음():
@@ -106,7 +116,9 @@ def test_재료형은_두께와_각도로_계산한다():
     assert p.doors[0].max_angle == 143 and p.doors[1].max_angle == 144
     assert any("width=본체 폭/문 수" in u for u in p.defaults_used)
     at90 = g.door_at(p.doors[0], p, 90)
-    assert abs(at90.bounds[3] - (913 + 913 / 2)) < 1
+    # 도면에 문 열린 값이 없으니 문 앞 안전 여유가 더해진다
+    assert p.doors[0].front_margin == FRONT_SAFETY
+    assert abs(at90.bounds[3] - (913 - 111 + 913 / 2 + FRONT_SAFETY)) < 1
 
 
 def test_서랍이_앞_가구에_닿으면_쓸_수_없음():
@@ -146,3 +158,17 @@ def test_잘못된_회전은_거부한다():
 def test_필수_치수가_없으면_거부한다():
     with pytest.raises(ValueError):
         normalize({"body": {"width": 900}})
+
+
+def test_보정한_문_길이는_실제_문_폭이다():
+    p = normalize(RM70)
+    assert all(abs(d.length - 456) < 1 for d in p.doors)
+    assert all(40 < d.thickness < 100 for d in p.doors)
+
+
+def test_보정에_안_쓴_90도_옆_돌출을_예측한다():
+    p = normalize(RM70)
+    left = next(d for d in p.doors if d.hinge == "left")
+    at90 = g.door_at(left, p, 90)
+    side = -at90.bounds[0]
+    assert abs(side - 50) <= 10

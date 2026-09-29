@@ -1,0 +1,25 @@
+{
+  "doc": "ss_rr40",
+  "maker": "삼성",
+  "unit": "mm",
+  "width": 595,
+  "height": 1853,
+  "depth_total": 688,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": 730,
+  "width_open90": null,
+  "open_angle_max": [
+    105
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": null,
+  "top_clearance": null,
+  "side_clearance": 12,
+  "drawer_pullout": null,
+  "note": "1도어 2대 나란히 설치 그림, 한 대 기준. 1240은 문을 105°(최대)로 열었을 때 전체 깊이라 90° 도 아니고 '각도 미표기'도 아니어서 depth_open90·depth_open_unspecified 모두 null 로 둠. 730은 문 105° 열림 시 전체 폭으로 보아 width_open_max. '최소 700'은 뒷벽~앞 기준선 설치 깊이 공간이라 rear_clearance 아님(뒷면 여유 숫자 없음). 12는 냉장고장과의 거리(옆), 10은 두 대 사이 간격. 1900은 장 높이."
+}

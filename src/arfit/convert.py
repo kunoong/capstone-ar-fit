@@ -31,10 +31,65 @@ def _pair(prefix: str, angle, half: float) -> list[dict]:
     ]
 
 
+def _single(angle, width: float, hinge: str, name: str = "문") -> dict:
+    return {"name": name, "hinge": hinge, "width": width, "thickness": None, "max_angle": angle}
+
+
+def _angle(angles, i):
+    if isinstance(angles, dict):
+        angles = list(angles.values())
+    if not angles:
+        return None
+    return angles[min(i, len(angles) - 1)]
+
+
+def from_layout(layout: str, angles, width: float, widths, used: list[str]) -> list[dict] | None:
+    half = round(width / 2, 1)
+    if layout.startswith("1문"):
+        hinge = "right" if "오른" in layout else "left"
+        return [_single(_angle(angles, 0), width, hinge)]
+    if layout.startswith("상하 1문씩"):
+        hinge = "right" if "오른" in layout else "left"
+        return [_single(_angle(angles, 0), width, hinge, "상단 문"), _single(_angle(angles, 1), width, hinge, "하단 문")]
+    if layout == "양문형":
+        if widths and len(widths) == 2:
+            lw, rw = widths
+        else:
+            lw = rw = half
+            used.append("doors[].width=본체 폭/2 (양문형인데 문 폭이 없음 — 실제로는 냉장실 문이 더 넓다)")
+        left, right = _pair("", _angle(angles, 0), half)
+        left["width"], right["width"], right["max_angle"] = lw, rw, _angle(angles, 1)
+        return [left, right]
+    if layout.startswith("상하 좌우 4문"):
+        if not widths:
+            used.append("doors[].width=본체 폭/2")
+        return _pair("상단 ", _angle(angles, 0), half) + _pair("하단 ", _angle(angles, 1), half)
+    if layout.startswith(("좌우 2문", "상 좌우 2문")):
+        if not widths:
+            used.append("doors[].width=본체 폭/2")
+        left, right = _pair("", _angle(angles, 0), half)
+        right["max_angle"] = _angle(angles, 1)
+        return [left, right]
+    return None
+
+
 def build_doors(ext: dict, width: float, used: list[str]) -> list[dict]:
     angles = ext.get("open_angle_max")
     note = ext.get("note") or ""
     half = round(width / 2, 1)
+
+    layout = ext.get("door_layout")
+    if layout:
+        doors = from_layout(layout, angles, width, ext.get("door_widths"), used)
+        if doors is not None:
+            if all(d["max_angle"] is None for d in doors):
+                used.append("문 최대 각도 없음 (도면에 각도 없음)")
+            return doors
+        used.append(f"door_layout='{layout}' 를 알 수 없어 각도 수로 추정")
+
+    if isinstance(angles, list) and len(angles) == 1 and ("1도어" in note or "1문" in note):
+        used.append("문 구성=1문 (note 의 '1도어'로 추정), 경첩 방향 모름 — 왼쪽으로 둠")
+        return [_single(angles[0], width, "left")]
 
     if isinstance(angles, dict):
         doors = []
@@ -81,6 +136,13 @@ def from_extraction(ext: dict, source: str | None = None, run: str | None = None
         raise ValueError(f"{ext.get('doc')}: 폭과 깊이가 없어 product.json 을 만들 수 없습니다")
 
     doors = build_doors(ext, width, used)
+    widths = ext.get("door_widths")
+    if widths and len(widths) == len(doors) == 2:
+        for d, w in zip(doors, widths):
+            d["width"] = to_mm(w, unit)
+    elif widths and len(widths) == 2 and len(doors) == 4:
+        for d, w in zip(doors, widths * 2):
+            d["width"] = to_mm(w, unit)
     thickness = mm("door_thickness")
     if thickness is not None:
         for d in doors:
@@ -88,13 +150,26 @@ def from_extraction(ext: dict, source: str | None = None, run: str | None = None
 
     result = {k: mm(k) for k in RESULT_KEYS if mm(k) is not None}
     angles = [d["max_angle"] for d in doors if d["max_angle"] is not None]
+    one_side = {d["hinge"] for d in doors} != {"left", "right"}
     if "door_side_protrusion_max" not in result and "width_open_max" in result and angles and max(angles) > 90:
-        result["door_side_protrusion_max"] = round((result["width_open_max"] - width) / 2, 1)
-        used.append("result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)")
+        if one_side:
+            result["door_side_protrusion_max"] = round(result["width_open_max"] - width, 1)
+            used.append("result_values.door_side_protrusion_max=최대 폭에서 계산 (한쪽으로만 열림)")
+        else:
+            result["door_side_protrusion_max"] = round((result["width_open_max"] - width) / 2, 1)
+            used.append("result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)")
+
+    front = mm("door_front_protrusion_open90")
+    if "depth_open90" not in result and front is not None:
+        result["depth_open90"] = round(depth_total + front, 1)
+        used.append(f"result_values.depth_open90=전체 깊이 {depth_total:.0f} + 90° 앞 돌출 {front:.0f} 로 계산")
 
     unused = {}
     if mm("depth_open_unspecified") is not None:
         unused["depth_open_unspecified"] = mm("depth_open_unspecified")
+    at = ext.get("depth_open_at_angle")
+    if isinstance(at, dict) and at.get("depth") is not None:
+        result["depth_open_at_angle"] = {"angle": at.get("angle"), "depth": to_mm(at["depth"], unit)}
 
     if "depth_open90" in result:
         base = mm("depth_without_door")

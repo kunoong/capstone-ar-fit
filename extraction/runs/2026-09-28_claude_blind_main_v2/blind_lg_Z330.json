@@ -1,0 +1,29 @@
+{
+  "doc": "lg_Z330",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 666,
+  "height": 1787,
+  "depth_total": 737,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    135
+  ],
+  "door_thickness": 111,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": 20,
+  "side_clearance": 50,
+  "drawer_pullout": null,
+  "door_layout": null,
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "김치냉장고(상단 문 1개 + 서랍 2개). 737은 뒷면~문 앞면 깊이라 depth_total. 옆면도에 서랍이 빠진 모습이 그려져 있으나 인출 길이 숫자는 없어 drawer_pullout null. 열림 각도 135°는 상단 문. 도어 두께 111 표시는 확신 중간. | 추가: 정면도는 3단(위 큰 칸 + 아래 두 칸). 윗면도에서 문이 오른쪽 끝을 축으로 135° 열리는 그림이 있어 위 칸은 오른쪽 경첩 1문, 측면도에서 맨 아래 칸이 서랍처럼 앞으로 빠져 나와 있음(가운데 칸은 문인지 서랍인지 그림으로 구분 불가). '위 1문 + 아래 서랍' 구성은 보기 목록에 없어 null. 문 폭·90° 튀어나온 길이·135° 상태 깊이 치수 없음."
+}

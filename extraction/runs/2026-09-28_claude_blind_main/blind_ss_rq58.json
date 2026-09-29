@@ -1,0 +1,25 @@
+{
+  "doc": "ss_rq58",
+  "maker": "삼성",
+  "unit": "mm",
+  "width": 795,
+  "height": 1853,
+  "depth_total": 892,
+  "depth_body": 878,
+  "depth_without_door": null,
+  "depth_open90": 1454,
+  "width_open_max": 1306,
+  "width_open90": null,
+  "open_angle_max": [
+    125
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": null,
+  "side_clearance": 50,
+  "drawer_pullout": null,
+  "note": "김치냉장고(상단 문 2개 + 서랍). 892 '후면핸들 포함', 878 '후면핸들 미포함'(뒷면 손잡이 기준). 1454는 '(후면핸들 포함)(중실 인출 기준)' 전체 깊이로, 문 90°+서랍 인출 그림이라 depth_open90 에 넣었으나 서랍 기준이라 확신 낮음. 서랍 인출 길이 자체는 없음. 각도 125°는 한쪽 문에만 표시되어 하나만 적음."
+}

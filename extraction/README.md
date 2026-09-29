@@ -12,12 +12,29 @@
 
 도면은 제조사 저작물이라 저장소에 올리지 않는다. `python fetch.py` 로 `fixtures/raw/` 에 내려받는다(git 제외).
 
+## 본 시험 세트 (20장, 2026-09-28)
+
+1주차 5장과 겹치지 않는 도면 20장이다. `fixtures/sources_main.csv`, 내려받기는 `python fetch.py --set main`(→ `fixtures/raw/main/`).
+
+| 묶음 | 문서 | 형식 |
+|---|---|---|
+| LG 한국 8장 | M516, S634, W826, Q343, G646, J825M, M344, Z330 | 재료형 그림 3~4장씩 (빌트인·김치냉장고 포함) |
+| 삼성 한국 5장 | rf90, rf75c, rs80f(양문형), rr40(1도어), rq58(김치냉장고) | 결과형 그림 한 장씩 |
+| 미국 7장 | 삼성 rf22a, rf23a, rs27t, rt21m / LG lmx28, lmwc23, lsxs22 | Will It Fit 도면·사양서 PDF (인치) |
+
+추출은 `runs/2026-09-28_claude_blind_main/`, 정답표 초안은 `fixtures/gold_main.json`(사람 확인 전), 사람이 볼 목록은 `CHECK_본시험.md`.
+
+```bash
+python score.py runs/2026-09-28_claude_blind_main --gold fixtures/gold_main.json
+```
+
 ## 뽑는 칸
 
 | 묶음 | 칸 |
 |---|---|
 | 치수 | width, height, depth_total(손잡이 포함), depth_body(손잡이 제외), depth_without_door |
-| 문·개폐 | depth_open90, width_open_max, width_open90, open_angle_max(문별), door_thickness, door_side_protrusion_max, side_clearance_open90, depth_open_unspecified |
+| 문·개폐 | depth_open90, width_open_max, width_open90, open_angle_max(문별), door_thickness, door_side_protrusion_max, side_clearance_open90, depth_open_unspecified, door_front_protrusion_open90, depth_open_at_angle |
+| 문 구성 | door_layout, door_widths |
 | 여유 공간 | rear_clearance, top_clearance, side_clearance, drawer_pullout |
 
 도면에 없는 칸은 `null`. **각도가 적혀 있지 않은 "문 열린 깊이"는 `depth_open90` 이 아니라 `depth_open_unspecified` 에 넣는다.** 이번 시험에서 이걸 틀렸다(`docs/09_로그.md`).
@@ -31,12 +48,19 @@ Claude 채팅창에 도면을 올리고 아래를 붙이면 된다. 결과 JSON 
 - 도면에 적힌 숫자만 쓰고, 계산하거나 추측하지 마. 없으면 null.
 - 단위는 도면 그대로(mm 또는 인치). 분수는 "35 3/4" 처럼 문자열로.
 - 각도가 적혀 있지 않은 "문 열린 깊이"는 depth_open_unspecified 에 넣고 depth_open90 은 null.
+- "서랍 인출 기준"처럼 문 말고 서랍까지 뺀 상태의 깊이도 depth_open90 이 아니라 depth_open_unspecified 에 넣어.
 - 문이 여러 개면 open_angle_max 는 {"문 이름": 각도} 형태로 (예: {"상단 오른쪽": 135, "하단 오른쪽": 145}).
   문 이름에 왼쪽/오른쪽, 상단/하단을 넣어. 경첩 방향과 문 구성을 이 이름으로 판단한다.
+- door_layout 은 그림을 보고 다음 중 하나로: "좌우 2문", "상하 좌우 4문", "상 좌우 2문 + 하 서랍", "양문형",
+  "1문 왼쪽 경첩", "1문 오른쪽 경첩", "상하 1문씩 왼쪽 경첩", "상하 1문씩 오른쪽 경첩". 모르면 null.
+- 문 폭이 따로 적혀 있으면 door_widths 에 [왼쪽, 오른쪽].
+- 문 90° 때 문 끝이 문 앞면보다 튀어나온 길이만 적혀 있으면 door_front_protrusion_open90 (전체 깊이는 depth_open90).
+- 90° 가 아닌 각도로 연 전체 깊이는 depth_open_at_angle 에 {"angle": 각도, "depth": 깊이}.
 - 확신이 낮은 값은 note 에 이유를 적어.
 칸: doc, maker, unit, width, height, depth_total, depth_body, depth_without_door,
 depth_open90, width_open_max, width_open90, open_angle_max, door_thickness,
 door_side_protrusion_max, side_clearance_open90, depth_open_unspecified,
+door_front_protrusion_open90, depth_open_at_angle, door_layout, door_widths,
 rear_clearance, top_clearance, side_clearance, drawer_pullout, note
 ```
 
@@ -78,3 +102,10 @@ python score.py runs/2026-09-28_claude_blind
 | "29¼" 가 **"291" + "/4"** 로 쪼개져 있음 | 삼성 미국 도면 글자 층 | 단순히 읽으면 291인치가 됨 |
 | "143°" 를 **"1439"** 로 읽음 | OCR | 각도 뒤의 ° 를 숫자로 착각. 각도 칸은 0~180 범위 검사 |
 | "Total with Door Open" 에 **각도가 없음** | LG 미국 사양서 | 90° 값으로 넣으면 필요한 공간을 약 20cm 적게 잡음 |
+| 삼성 한국 "후면 핸들 포함/미포함" | rf85·rf90·rq58 | 앞 손잡이가 아니라 **뒷면 운반 손잡이**. 두 깊이가 뒤쪽 기준으로 갈린다 |
+| OCR 이 ° 를 **0** 으로도 읽음, 치수 화살표를 **1** 로 읽음 | 한국 그림 | 144°→1440, 20→201, 15→151, 16.5→76.5 |
+| 글자 층 분수가 붙어 나옴 | 미국 PDF | "515/16" 은 그림을 봐야 51 5/16 인지 5 15/16 인지 가린다 |
+| 글자 층에 그림에 없는 숫자가 숨어 있음 | rt21m | 다른 모델 값으로 보이는 21 3/8, 55 1/8 등. 글자 층만 믿으면 안 된다 |
+| 값 대신 자리표시 "FPO" | lmwc23 | 최대 열림 폭이 비어 있다. null 로 둔다 |
+| 90° 가 아닌 각도에서 잰 열림 깊이 | rr40(105°), rt21m(121°) | 지금 칸으로는 넣을 곳이 없다(`docs/09_로그.md` 제안 참고) |
+| "(중하칸 인출 기준)" 이 붙은 90° 깊이 | 삼성 rf75c·rq58 | 문 90° 에 **서랍까지 뺀** 깊이. 추출과 정답표 초안이 **둘 다** 90° 칸에 넣었고 사람 확인(예건)에서 잡혔다 |

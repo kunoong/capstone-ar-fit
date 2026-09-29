@@ -1,0 +1,25 @@
+{
+  "doc": "lg_M344",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 584,
+  "height": 1860,
+  "depth_total": 682,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    108
+  ],
+  "door_thickness": 66,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 18,
+  "top_clearance": 20,
+  "side_clearance": 22,
+  "drawer_pullout": null,
+  "note": "폭이 두 가지: 정면도 584(도어부 너비), 윗면도 본체 595. width 에 584를 넣었으나 본체 폭 595일 수 있어 확신 낮음. 옆 여유도 도어 기준 22, 본체 기준 16.5 두 가지(22 기록). 682는 뒷면~문 앞면 깊이라 depth_total. 설치 공간 628·1880·700 이상은 칸 없음."
+}

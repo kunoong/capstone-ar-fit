@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기 2D 첫 버전도 있다. 본체·설치 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 테스트 16개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정까지 테스트 86개가 통과한다.
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ".[dev]"

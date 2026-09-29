@@ -1,0 +1,30 @@
+{
+  "doc": "ss_rf90",
+  "maker": "삼성",
+  "unit": "mm",
+  "width": 912,
+  "height": 1830,
+  "depth_total": 930,
+  "depth_body": 916,
+  "depth_without_door": 809,
+  "depth_open90": 1292,
+  "width_open_max": 1498,
+  "width_open90": null,
+  "open_angle_max": [
+    125,
+    125
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": 295,
+  "side_clearance_open90": 50,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": null,
+  "side_clearance": null,
+  "drawer_pullout": null,
+  "door_layout": "상하 좌우 4문",
+  "door_widths": null,
+  "door_front_protrusion_open90": null,
+  "depth_open_at_angle": null,
+  "note": "930은 '후면 핸들 포함', 916은 '후면 핸들 미포함'(앞 손잡이가 아니라 뒷면 운반 손잡이 기준). 1292는 문 90° 그림의 전체 깊이. ②50은 문 90° 그림에서 옆 벽까지 거리라 side_clearance_open90 으로 넣음. 문 4개지만 각도는 상단 좌우 125°, 125° 두 개만 표시. | 추가: 전면도에 위아래 좌우 4문. 90° 그림의 1,292는 뒷면부터 전체 깊이라 여기 칸 아님. 125° 그림에는 폭(1,498)·옆 튀어나옴(295)만 있고 깊이 없음. 문 폭 표기 없음."
+}

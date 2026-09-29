@@ -1,0 +1,25 @@
+{
+  "doc": "us_rt21m",
+  "maker": "삼성",
+  "unit": "in",
+  "width": "32 7/8",
+  "height": "67 3/4",
+  "depth_total": "31 7/8",
+  "depth_body": null,
+  "depth_without_door": "28 1/2",
+  "depth_open90": null,
+  "width_open_max": "50 7/16",
+  "width_open90": null,
+  "open_angle_max": [
+    121
+  ],
+  "door_thickness": null,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": "2.5",
+  "depth_open_unspecified": null,
+  "rear_clearance": "1",
+  "top_clearance": "3/8",
+  "side_clearance": "3/8",
+  "drawer_pullout": null,
+  "note": "상냉동 2도어, 각도는 하나(121°)만 표시. 31 7/8은 '힌지·손잡이·문 포함' 깊이, 28 1/2은 '힌지·문 제외' 깊이. 높이 67 3/4(힌지 포함), 66 3/4(힌지 제외). 윗면도의 59 7/8은 문 121° 열림 시 깊이(벽 기준선 포함 여부 애매)라 90°도 각도 미표기도 아니어서 넣지 않음. 여유값은 본문 글(뒤 1\" 최소, 옆·위 3/8\")을 따름; 윗면도에는 뒤 2\", 좌우 2\"로 그려져 있어 서로 다름(확신 낮음). 2.5\"는 '벽 옆 설치 시 힌지 쪽 여유(손잡이 닿지 않게)'로 90° 명시는 없어 확신 낮음."
+}

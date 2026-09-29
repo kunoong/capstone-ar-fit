@@ -1,0 +1,25 @@
+{
+  "doc": "lg_Z330",
+  "maker": "LG",
+  "unit": "mm",
+  "width": 666,
+  "height": 1787,
+  "depth_total": 737,
+  "depth_body": null,
+  "depth_without_door": null,
+  "depth_open90": null,
+  "width_open_max": null,
+  "width_open90": null,
+  "open_angle_max": [
+    135
+  ],
+  "door_thickness": 111,
+  "door_side_protrusion_max": null,
+  "side_clearance_open90": null,
+  "depth_open_unspecified": null,
+  "rear_clearance": 50,
+  "top_clearance": 20,
+  "side_clearance": 50,
+  "drawer_pullout": null,
+  "note": "김치냉장고(상단 문 1개 + 서랍 2개). 737은 뒷면~문 앞면 깊이라 depth_total. 옆면도에 서랍이 빠진 모습이 그려져 있으나 인출 길이 숫자는 없어 drawer_pullout null. 열림 각도 135°는 상단 문. 도어 두께 111 표시는 확신 중간."
+}
