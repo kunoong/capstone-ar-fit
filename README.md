@@ -17,7 +17,7 @@ SpaceCheck은 스스로 "측정 도구가 아니라 시각화 도구"라고 말�
 extraction/     1. 추출기 — 도면 → 제품 치수·문 정보 (시험 도구와 정답표)
 src/arfit/      2. 판정기 — 제품 + 방 + 배치 → 판정과 이유 (첫 버전)
 examples/       판정기 사용 예와 판정 결과 샘플
-web/            3. 웹 화면 — 방 평면에 놓고 결과 보기 (예정)
+web/            3. 웹 화면 — 판정 결과 샘플을 평면도로 보기 (뼈대), 방 입력·배치는 예정
 ar/             4. AR — 같은 판정을 실제 공간 위에 (예정)
 docs/           설계, 역할 분담, 로그
 ```
@@ -42,7 +42,23 @@ uv run pytest
 uv run python examples/run_example.py            # 4가지 상황의 판정 결과(JSON)와 평면도(SVG)
 ```
 
-`examples/out/verdict_*.json` 이 화면 쪽에서 그대로 쓸 수 있는 판정 결과 샘플이다.
+`examples/out/verdict_*.json` 이 화면 쪽에서 그대로 쓸 수 있는 판정 결과 샘플이고, 같은 이름의 `room_*.json` 은 그때의 방이다.
+
+웹 화면 뼈대는 빌드 없이 정적 파일로 돼 있다. 저장소 루트(`capstone-ar-fit` 폴더, `README.md` 가 있는 곳)에서 서버를 띄운다.
+
+```bash
+cd capstone-ar-fit                               # README.md 가 있는 폴더로
+python -m http.server 8000
+```
+
+브라우저 주소: http://localhost:8000/web/
+
+화면이 안 보이면 다음을 확인한다.
+
+- 서버는 **저장소 루트**에서 띄운다. 그 위 폴더나 `web/` 안에서 띄우면 404 가 난다. 화면이 `../examples/out/` 의 샘플을 읽기 때문이다.
+- 주소는 끝의 `/web/` 까지 넣는다. `http://localhost:8000` 만 열면 폴더 목록이 뜬다.
+- `index.html` 을 더블클릭해 `file://` 로 열면 브라우저가 JSON 읽기를 막는다. 반드시 서버로 연다.
+- Windows 에서 `python` 이 안 되면 `py -m http.server 8000`, 포트가 쓰이고 있으면 다른 번호(`8001`)를 쓴다.
 
 ## 문서
 

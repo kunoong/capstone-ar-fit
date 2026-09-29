@@ -61,6 +61,7 @@ def main():
         room = dict(base, obstacles=obstacles)
         v = judge(product, room, placement)
         (OUT / f"verdict_{name}.json").write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
+        (OUT / f"room_{name}.json").write_text(json.dumps(room, ensure_ascii=False, indent=1), encoding="utf-8")
         (OUT / f"plan_{name}.svg").write_text(svg(room, v, name), encoding="utf-8")
         print(name, "→", v["overall"])
 
