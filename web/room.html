@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>arfit 방 입력</title>
+<title>arfit 방 입력 · 배치</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>arfit <span>방 입력 → room.json</span></h1>
-  <nav class="pages" aria-label="화면"><a href="./">판정 결과</a><a href="room.html" aria-current="page">방 입력</a></nav>
+  <h1>arfit <span>방 입력 · 냉장고 배치 → room.json, placement</span></h1>
+  <nav class="pages" aria-label="화면"><a href="./">판정 결과</a><a href="room.html" aria-current="page">방 입력 · 배치</a></nav>
 </header>
 <main>
   <section class="plan" aria-label="평면도">
     <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
-    <p class="hint">가구를 끌어서 옮길 수 있습니다 (10mm 단위). 위쪽 벽이 y = 0, 아래로 갈수록 방 안쪽입니다.</p>
+    <p class="hint">가구와 냉장고를 끌어서 옮길 수 있습니다 (10mm 단위). 위쪽 벽이 y = 0, 아래로 갈수록 방 안쪽입니다.</p>
   </section>
   <section class="form">
     <fieldset>
@@ -55,10 +55,24 @@
         아랫면은 상부장처럼 공중에 뜬 가구만 적고(비우면 바닥), 윗면을 비우면 천장까지 막는다고 봅니다.</p>
     </fieldset>
 
+    <fieldset>
+      <legend>냉장고 배치</legend>
+      <div class="row">
+        <label>제품 <select id="product"><option value="">놓지 않음</option></select></label>
+      </div>
+      <div id="fridge-fields" class="row" hidden>
+        <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
+        <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
+        <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
+      </div>
+      <p id="fridge-note" class="hint">지금은 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).</p>
+    </fieldset>
+
     <ul id="problems" class="problems" aria-live="polite"></ul>
 
     <div class="row actions">
       <button id="save" type="button" class="primary">room.json 저장</button>
+      <button id="save-placement" type="button" disabled>placement.json 저장</button>
       <label class="button">불러오기<input id="open" type="file" accept=".json,application/json" hidden></label>
       <button id="example" type="button">예시 불러오기</button>
       <button id="reset" type="button">새로 시작</button>
@@ -67,6 +81,10 @@
     <details>
       <summary>room.json 미리 보기</summary>
       <pre id="preview"></pre>
+    </details>
+    <details>
+      <summary>placement 미리 보기</summary>
+      <pre id="placement-preview">냉장고를 놓으면 여기에 나옵니다.</pre>
     </details>
   </section>
 </main>
