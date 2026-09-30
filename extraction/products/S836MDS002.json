@@ -1,0 +1,65 @@
+{
+ "model": "S836MDS002",
+ "maker": null,
+ "body": {
+  "width": 913.0,
+  "depth_total": 913.0,
+  "depth_without_door": null,
+  "height": 1790.0
+ },
+ "doors": [
+  {
+   "name": "상단 왼쪽",
+   "hinge": "left",
+   "width": 456.5,
+   "thickness": 111.0,
+   "max_angle": 143
+  },
+  {
+   "name": "상단 오른쪽",
+   "hinge": "right",
+   "width": 456.5,
+   "thickness": 111.0,
+   "max_angle": 143
+  },
+  {
+   "name": "하단 왼쪽",
+   "hinge": "left",
+   "width": 456.5,
+   "thickness": 111.0,
+   "max_angle": 144
+  },
+  {
+   "name": "하단 오른쪽",
+   "hinge": "right",
+   "width": 456.5,
+   "thickness": 111.0,
+   "max_angle": 144
+  }
+ ],
+ "drawers": [],
+ "result_values": {},
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": 20.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "도면에 없는 값은 스키마상 null 대신 빈 문자열로 표기했습니다. depth_open_at_angle도 도면에 값이 없어 angle 0, depth 빈 문자열로 채웠습니다. 제조사는 도면에 표기되어 있지 않아 비워 두었습니다. 깊이 913은 평면도에서 후면부터 도어 앞면까지의 치수로 보여 depth_total로 넣었습니다. 본체 깊이는 도면에 적혀 있지 않습니다. 열림 각도 143°/144°는 평면도에서 각각 '좌측 도어', '우측 도어'로만 표기되어 있고 상단/하단 구분이 없습니다. 정면도의 30은 상하 도어 사이 간격, 845는 하단 도어 높이로 보이며 해당 칸이 없어 넣지 않았습니다.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_04.png"
+  ],
+  "matched_by": "S836",
+  "cost_usd": 0.1034
+ }
+}

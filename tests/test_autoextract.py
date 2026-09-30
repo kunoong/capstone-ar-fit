@@ -116,6 +116,11 @@ def test_숫자로_못_읽는_값은_빼고_note_에_남긴다():
     assert r["depth_open90"] == "51 5/16" and r["rear_clearance"] == 50
 
 
+def test_글자로_적은_null_은_빈_값이다():
+    r = to_record(answer(width="null", depth_open_at_angle={"angle": 105, "depth": "null"}, top_clearance="없음"), "x")
+    assert r["width"] is None and r["top_clearance"] is None and r["depth_open_at_angle"] is None
+
+
 def test_문별_각도_목록은_문_이름_사전으로_바뀐다():
     r = to_record(answer(), "lg_S836")
     assert r["open_angle_max"] == {"왼쪽": 143, "오른쪽": 144}

@@ -9,9 +9,11 @@ ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
 sys.path.insert(0, str(REPO / "src"))
 
-from fetch import LG_REFERER, UA, get
+from fetch import LG_REFERER, UA
 
+from arfit.autoextract import load_prompt
 from arfit.finddrawing import LG_PAGE, SAMSUNG_PAGE, find, parse_lg, parse_samsung
+from arfit.pipeline import fetch_drawing, product_from_model
 
 CATALOG = ROOT / "fixtures" / "catalog.json"
 FOUND = ROOT / "fixtures" / "raw" / "found"
@@ -59,29 +61,18 @@ def main():
         if not (a.download or a.extract):
             continue
         dest = FOUND / model.upper()
-        dest.mkdir(parents=True, exist_ok=True)
-        files = []
-        for i, u in enumerate(top["files"], 1):
-            f = dest / f"{i:02d}{pathlib.Path(u).suffix}"
-            if not f.exists():
-                get(u, f)
-            files.append(f)
-        print(f"  받음 → {dest.relative_to(REPO)}")
-        if a.extract:
-            from extract import load_key
-            if not load_key():
-                sys.exit("ANTHROPIC_API_KEY 가 없습니다 (.env)")
-            import anthropic
-
-            from arfit.autoextract import extract, load_prompt
-            from arfit.convert import from_extraction
-            rec = extract(anthropic.Anthropic(), files, load_prompt(ROOT / "README.md"), model.upper())
-            rec["model"] = model.upper()
-            product = from_extraction(rec, source=top["files"][0], run="find.py --extract")
-            out = ROOT / "products" / f"{model.upper()}.json"
-            out.write_text(json.dumps(product, ensure_ascii=False, indent=1), encoding="utf-8")
-            print(f"  자동 추출 ${rec['_run']['usd']:.3f} → {out.relative_to(REPO)}")
-
+        if not a.extract:
+            fetch_drawing(model, cat["entries"], dest)
+            print(f"  받음 → {dest.relative_to(REPO)}")
+            continue
+        from extract import load_key
+        if not load_key():
+            sys.exit("ANTHROPIC_API_KEY 가 없습니다 (.env)")
+        import anthropic
+        product = product_from_model(model, cat["entries"], anthropic.Anthropic(), load_prompt(ROOT / "README.md"), dest)
+        out = ROOT / "products" / f"{model.upper()}.json"
+        out.write_text(json.dumps(product, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"  자동 추출 ${product['provenance']['cost_usd']:.3f} → {out.relative_to(REPO)}")
 
 if __name__ == "__main__":
     main()

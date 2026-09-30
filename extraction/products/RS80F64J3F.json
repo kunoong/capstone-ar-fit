@@ -1,0 +1,53 @@
+{
+ "model": "RS80F64J3F",
+ "maker": "Samsung",
+ "body": {
+  "width": 912.0,
+  "depth_total": 716.0,
+  "depth_without_door": null,
+  "height": 1786.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 165
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 165
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1165.0,
+  "width_open_max": 1726.0,
+  "door_side_protrusion_max": 407.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-02_v2.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2 (양문형인데 문 폭이 없음 — 실제로는 냉장실 문이 더 넓다)",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "도면에 없는 값은 스키마상 null을 쓸 수 없어 빈 문자열로 표기했고, depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 문자열로 넣었다. 716mm는 문을 포함한 전체 깊이로 보고 depth_total에 넣었다. 1,165mm는 문을 90° 연 윗면도의 깊이로 depth_open90에 넣었으나, 도면에 90°가 명시되어 있지는 않다. 1,726mm는 문을 165° 열었을 때의 전체 폭이다. 제조사는 도면 양식을 보고 Samsung으로 추정했다.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-02_v2.jpg"
+  ],
+  "matched_by": "RS80F*",
+  "cost_usd": 0.0299
+ }
+}

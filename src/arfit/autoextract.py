@@ -56,7 +56,7 @@ def _value(v):
     if not isinstance(v, str):
         return v
     v = v.strip()
-    if v == "":
+    if v == "" or v.lower() in ("null", "none", "n/a", "-") or v in ("없음", "해당 없음"):
         return None
     if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", v):
         v = v.replace(",", "")
@@ -153,8 +153,12 @@ def to_record(data: dict, doc: str) -> dict:
     out["door_layout"] = data.get("door_layout") or None
     out["door_widths"] = [_value(w) for w in data.get("door_widths") or []] or None
     at = data.get("depth_open_at_angle") or {}
-    out["depth_open_at_angle"] = ({"angle": at["angle"], "depth": _value(at.get("depth"))}
-                                  if at.get("angle") and _value(at.get("depth")) is not None else None)
+    try:
+        depth = _clean_number(at.get("depth"))
+    except ValueError:
+        depth = None
+        out["note"] += f" | 자동 추출: depth_open_at_angle 깊이 {at.get('depth')!r} 을 숫자로 못 읽어 뺐다"
+    out["depth_open_at_angle"] = {"angle": at["angle"], "depth": depth} if at.get("angle") and depth is not None else None
     angles = data.get("open_angle_max") or []
     names = [a.get("name", "").strip() for a in angles]
     if not angles:

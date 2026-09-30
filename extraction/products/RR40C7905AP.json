@@ -1,0 +1,48 @@
+{
+ "model": "RR40C7905AP",
+ "maker": "삼성",
+ "body": {
+  "width": 595.0,
+  "depth_total": 688.0,
+  "depth_without_door": null,
+  "height": 1853.0
+ },
+ "doors": [
+  {
+   "name": "문",
+   "hinge": "right",
+   "width": 595.0,
+   "thickness": null,
+   "max_angle": 105
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "width_open_max": 730.0,
+  "door_side_protrusion_max": 135.0,
+  "depth_open_at_angle": {
+   "angle": 105,
+   "depth": 1240.0
+  }
+ },
+ "clearance": {
+  "rear": null,
+  "side": 12.0,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-04-01.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (한쪽으로만 열림)"
+  ],
+  "note": "윗면 VIEW 기준 경첩이 오른쪽(문이 오른쪽 앞 모서리를 축으로 105° 열림)이고, 전면 VIEW의 색상 제품도 오른쪽으로 열려 1문 오른쪽 경첩으로 판단했습니다. 전면 VIEW는 1도어 2대를 나란히 설치한 예시로, 제품 간 간격 10mm와 냉장고장 높이 1,900mm가 적혀 있습니다. 후면 벽에서 문 앞면까지 '최소 700mm'로 표기되어 있을 뿐 후면 이격 거리가 직접 적혀 있지 않아 rear_clearance는 null로 두었습니다. 상단 이격 거리도 직접 표기되지 않아 top_clearance는 null입니다. maker는 도면 스타일(BESPOKE 형태)을 보고 추정한 값입니다.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-04-01.jpg"
+  ],
+  "matched_by": "RR40*,RZ34*",
+  "cost_usd": 0.0348
+ }
+}

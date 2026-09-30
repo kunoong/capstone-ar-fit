@@ -1,0 +1,52 @@
+{
+ "model": "RS84DG5202B4",
+ "maker": "Samsung",
+ "body": {
+  "width": 912.0,
+  "depth_total": 915.0,
+  "depth_without_door": 810.0,
+  "height": 1786.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 165
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 170
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1370.0,
+  "width_open_max": 1740.0,
+  "door_side_protrusion_max": 475.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-52.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2 (양문형인데 문 폭이 없음 — 실제로는 냉장실 문이 더 넓다)"
+  ],
+  "note": "도면에 없는 값은 스키마상 null을 쓸 수 없어 빈 문자열로 두었고, depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 문자열로 채웠습니다. 915 mm는 후면 핸들을 포함한 전체 깊이이고, 891 mm는 후면 핸들을 뺀 본체와 문의 깊이로 보았습니다. 810 mm는 후면 핸들을 포함하고 문을 뺀 깊이입니다. 1370 mm는 두 번째 그림(문을 약 90°로 연 상태)의 전체 깊이로 판단했으나, 그림에 각도가 명시되어 있지는 않습니다. 475 mm는 최대로 열었을 때 오른쪽 문이 본체 측면 바깥으로 튀어나온 길이로 추정했는데, 치수 기준선이 본체 측면이 아니라 경첩 부근에서 시작하는 것처럼 보여 확신이 낮습니다. 1740 mm는 문을 최대로 열었을 때(왼쪽 165°, 오른쪽 170°)의 전체 폭입니다. 제조사는 도면 양식을 보고 삼성으로 추정했습니다. 벽과의 거리 50 mm는 후면, 냉장고장과의 거리 50 mm는 좌우 측면 간격입니다.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-52.jpg"
+  ],
+  "matched_by": "RS84D*52",
+  "cost_usd": 0.0376
+ }
+}
