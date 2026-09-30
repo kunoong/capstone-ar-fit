@@ -1,0 +1,67 @@
+{
+ "model": "RM70F90M2D",
+ "maker": "삼성전자",
+ "body": {
+  "width": 912.0,
+  "depth_total": 922.0,
+  "depth_without_door": 809.0,
+  "height": 1830.0
+ },
+ "doors": [
+  {
+   "name": "상단 왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "상단 오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "하단 왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "하단 오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1292.0,
+  "width_open_max": 1498.0,
+  "door_side_protrusion_max": 295.0,
+  "side_clearance_open90": 50.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": null,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm70f90_d_v4.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "도면에 없는 값(width_open90, door_thickness, depth_open_unspecified, door_front_protrusion_open90, top_clearance, side_clearance, drawer_pullout, door_widths, 125° 개방 시 깊이)은 null 대신 빈 값으로 처리했다. 922mm는 후면 핸들을 포함한 깊이이고, 908mm는 핸들을 제외한 본체+문 깊이로 판단했다. 809mm는 문을 제외한 본체 깊이, 1,292mm는 문을 90° 열었을 때의 전체 깊이다. ①295mm는 125° 개방 시 문이 본체 옆면 밖으로 튀어나오는 길이, ②50mm는 문 90° 개방 시 필요한 측면 여유로 해석했다. 125° 개방 각도는 윗면 VIEW에 좌우 문 기준으로 표기되어 있어 상/하단 구분이 불명확하다. 제조사는 도면 양식(비스포크 4도어)을 보고 삼성전자로 추정했다.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm70f90_d_v4.jpg"
+  ],
+  "matched_by": "RM70F90***D",
+  "cost_usd": 0.0373
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "model": "RK70F42F2X",
+ "maker": "Samsung",
+ "body": {
+  "width": 795.0,
+  "depth_total": 683.0,
+  "depth_without_door": 634.0,
+  "height": 1853.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 397.5,
+   "thickness": null,
+   "max_angle": 108
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 397.5,
+   "thickness": null,
+   "max_angle": 108
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "width_open_max": 1007.0,
+  "door_side_protrusion_max": 106.0,
+  "depth_open_at_angle": {
+   "angle": 108,
+   "depth": 1045.0
+  }
+ },
+ "clearance": {
+  "rear": 17.0,
+  "side": 4.0,
+  "top": 20.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc_01_02_02_02_4door_kf_f42_max_v2.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "폭 795 mm는 CABI(본체) 기준이며, 도어부 폭 799 mm도 표기되어 있음. 설치 공간 폭 803 mm, 설치 높이 1,873 mm(상부 여유 20 mm 포함). 깊이 683 mm는 후면 천장박스와 도어부를 포함하고 후면핸들은 제외한 값. 634 mm는 '위'라는 표기와 함께 적혀 있어 도어를 제외한 본체 깊이로 추정했으나 확신이 낮음. 후면 벽에서 도어 앞면까지는 700 mm로 표기됨. 1,045 mm는 108° 개방 시 후면 벽 기준 깊이로, 후면 여유 17 mm가 포함된 값. 108°는 도면상 상단 왼쪽 도어에만 표시됨. 1,007 mm는 도어 개방 시 최대 폭. '6 mm(도어부 닫혀있을 때 기준)'는 도어부 측면과 벽 사이 간격으로 보이나 의미가 불명확해 필드에 넣지 않음. 문서명(doc)은 스키마에 해당 칸이 없어 생략(파일명 01.jpg).",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc_01_02_02_02_4door_kf_f42_max_v2.jpg"
+  ],
+  "matched_by": "RK**F42*",
+  "cost_usd": 0.0476
+ }
+}

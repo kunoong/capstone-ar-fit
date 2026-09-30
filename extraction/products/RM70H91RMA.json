@@ -1,0 +1,66 @@
+{
+ "model": "RM70H91RMA",
+ "maker": "Samsung",
+ "body": {
+  "width": 912.0,
+  "depth_total": 930.0,
+  "depth_without_door": 809.0,
+  "height": 1853.0
+ },
+ "doors": [
+  {
+   "name": "상단 왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "상단 오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "하단 왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "하단 오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 125
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1292.0,
+  "width_open_max": 1498.0,
+  "door_side_protrusion_max": 295.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm_f91_f90_v4.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "도면에 null 값을 쓸 수 없어 빈 문자열로 표시함. 930mm는 후면 핸들 포함 깊이, 916mm는 후면 핸들 제외 깊이로 보여 depth_body에 넣었음. 1,292mm는 문을 90°로 연 그림에 적힌 깊이. 1,498mm는 문을 125°로 열었을 때의 전체 폭. ① 295mm는 문이 본체 옆으로 튀어나오는 길이로 판단함. ② 50mm는 측면 여유 공간으로 추정했으나 도면에 설명이 없어 확신이 낮음. 125°는 윗면 도면(상단 문 기준)의 각도이며, 하단 문의 각도는 도면에 적혀 있지 않음. depth_open_at_angle은 125° 열린 상태의 깊이가 도면에 없어 depth를 빈 값으로 둠. 제조사는 도면 양식을 보고 삼성으로 추정함.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm_f91_f90_v4.jpg"
+  ],
+  "matched_by": "RM***90*,RM***91*",
+  "cost_usd": 0.038
+ }
+}

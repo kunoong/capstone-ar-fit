@@ -65,7 +65,10 @@ python extraction/find.py Z509MEEF33 --download           # fixtures/raw/found/<
 python extraction/find.py Z509MEEF33 --extract            # 받아서 자동 추출 → products/<모델>.json (API 비용)
 python extraction/find.py --refresh                       # 제조사 페이지를 다시 읽어 목록 갱신
 python extraction/find_eval.py fixtures/find_eval_models.json   # 실제 모델명 55개로 평가
+python extraction/build_library.py        # 도면이 있는 실제 모델 30개를 자동 추출해 products/ 에 (크기 대조 포함)
 ```
+
+코드에서 쓸 때는 `arfit.pipeline.product_from_model(모델명, 목록, client, 프롬프트, 폴더)` 하나로 도면 찾기 → 받기 → 자동 추출 → product.json 이 된다. 도면이 없으면 `DrawingNotFound` 를 낸다(판정 API 에서 "도면을 올려 주세요" 로 쓰면 된다).
 
 제조사 한국 설치 가이드 두 곳을 읽어 `fixtures/catalog.json`(도면 주소·모델 규칙, 그림 자체는 없음)을 만든다.
 

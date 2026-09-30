@@ -1,0 +1,54 @@
+{
+ "model": "RK70F49M1A",
+ "maker": null,
+ "body": {
+  "width": 799.0,
+  "depth_total": 794.0,
+  "depth_without_door": null,
+  "height": 1853.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 399.5,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 399.5,
+   "thickness": null,
+   "max_angle": 125
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "width_open_max": 1306.0,
+  "door_side_protrusion_max": 253.5
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {
+  "depth_open_unspecified": 1294.0
+ },
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-rk-f49.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "schema가 null을 허용하지 않아 도면에 없는 값은 빈 문자열로 표기함. depth_open_at_angle도 해당 값이 없어 angle 0, depth 빈 문자열로 둠. 794mm는 후면핸들 포함 깊이, 780mm는 후면핸들 미포함 깊이로 도어를 포함한 본체 깊이임(depth_body에 기입). 1,294mm는 후면핸들 포함, 하실(서랍) 인출 기준 깊이라 depth_open_unspecified에 기입. 1,306mm는 도어를 125°로 열었을 때의 폭. 125°는 왼쪽 문에만 표기되어 있으나 도면상 좌우 대칭이라 양쪽 문에 적용함. 벽과의 거리 50mm는 후면 이격, 냉장고장과의 거리 50mm는 좌우 측면 이격. 제조사명은 도면에 적혀 있지 않음.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-rk-f49.jpg"
+  ],
+  "matched_by": "RK**F49*",
+  "cost_usd": 0.0404
+ }
+}

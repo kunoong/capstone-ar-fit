@@ -1,0 +1,60 @@
+{
+ "model": "D646GBB021",
+ "maker": null,
+ "body": {
+  "width": 911.0,
+  "depth_total": 698.0,
+  "depth_without_door": null,
+  "height": 1860.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 455.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 455.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  }
+ ],
+ "drawers": [
+  {
+   "name": "서랍",
+   "pullout": 400.0
+  }
+ ],
+ "result_values": {
+  "door_side_protrusion_max": 135.0,
+  "depth_open90": 1140.0
+ },
+ "clearance": {
+  "rear": 2.0,
+  "side": 4.0,
+  "top": 9.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.depth_open90=전체 깊이 698 + 90° 앞 돌출 442 로 계산"
+  ],
+  "note": "도면에 제조사 표기가 없어 maker는 비워 두었습니다. 919×1869×700 이상은 제품 크기가 아니라 냉장고 장(설치 공간) 치수입니다. 135는 상단 왼쪽 문을 110°로 열었을 때 본체 측면 밖으로 나오는 길이(측면 최소 필요 거리)로, 90° 기준 값이 아니어서 side_clearance_open90이 아닌 door_side_protrusion_max에 넣었습니다. 442는 오른쪽 문을 90° 열었을 때 문 앞면에서 문 끝까지의 길이로 판단해 door_front_protrusion_open90에 넣었습니다. 110° 열림 각도는 상단 왼쪽 문에만 표기되어 있고, 오른쪽 문 각도는 적혀 있지 않습니다. 42와 42는 서랍 사이 간격이며, 860과 573은 서랍 높이 기준 치수입니다. 400은 서랍 인출거리입니다. depth_open_at_angle에 해당하는 값이 없어 각도를 0, 깊이를 빈 문자열로 두었습니다.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_04.png"
+  ],
+  "matched_by": "D646",
+  "cost_usd": 0.1123
+ }
+}

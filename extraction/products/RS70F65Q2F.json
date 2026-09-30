@@ -1,0 +1,53 @@
+{
+ "model": "RS70F65Q2F",
+ "maker": null,
+ "body": {
+  "width": 912.0,
+  "depth_total": 716.0,
+  "depth_without_door": null,
+  "height": 1786.0
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 165
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 165
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1165.0,
+  "width_open_max": 1726.0,
+  "door_side_protrusion_max": 407.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-04-70_v3.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2 (양문형인데 문 폭이 없음 — 실제로는 냉장실 문이 더 넓다)",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "도면에 없는 값은 스키마상 null을 쓸 수 없어 빈 문자열로 표기함. 716mm는 후면에서 문 앞면까지로 보여 depth_total로 넣음. 1,165mm는 문을 90°로 연 그림에 적힌 값이라 depth_open90으로 판단함. 1,726mm는 양쪽 문을 165°로 연 상태의 폭임. 165° 상태의 깊이는 도면에 없어 depth_open_at_angle의 depth는 빈 값으로 둠. 제조사명은 도면에 적혀 있지 않음(양식상 삼성으로 추정되나 확인 불가).",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-04-70_v3.jpg"
+  ],
+  "matched_by": "RS70F65*",
+  "cost_usd": 0.0316
+ }
+}

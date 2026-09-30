@@ -1,0 +1,42 @@
+{
+ "model": "Z330MEEF11",
+ "maker": null,
+ "body": {
+  "width": 666.0,
+  "depth_total": 737.0,
+  "depth_without_door": null,
+  "height": 1787.0
+ },
+ "doors": [
+  {
+   "name": "문",
+   "hinge": "right",
+   "width": 666.0,
+   "thickness": 111.0,
+   "max_angle": 135
+  }
+ ],
+ "drawers": [],
+ "result_values": {},
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": 20.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [],
+  "note": "제조사는 도면에 표기되어 있지 않아 비워 둠(스타일상 LG 김치냉장고로 보이나 미확인). 구성은 상단 1문(오른쪽 경첩, 최대 135°) + 하단 서랍 2개로, 선택지에 정확히 맞는 항목이 없어 '1문 오른쪽 경첩'으로 분류함. 깊이 737은 측면도상 문 앞면부터 후면까지이므로 depth_total로 기입. 111은 '도어 두께'로 표기된 값. 서랍 인출 치수와 몸체 깊이는 도면에 없음. 135° 열림 시 전체 깊이는 도면에 적혀 있지 않아 depth_open_at_angle은 비워 둠(angle 0은 값 없음을 뜻함).",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_04.png"
+  ],
+  "matched_by": "Z330",
+  "cost_usd": 0.1065
+ }
+}
