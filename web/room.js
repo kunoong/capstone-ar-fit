@@ -1,17 +1,25 @@
-// 방 입력 화면 — 사각형 방과 가구를 입력해 room.json 을 저장·불러온다.
-// 데이터 변환·검사는 room-data.js, 여기는 화면만.
+// 방 입력 화면 — 사각형 방과 가구를 입력해 room.json 을, 냉장고를 놓아 placement 를 저장·불러온다.
+// 데이터 변환·검사는 room-data.js, placement-data.js, 여기는 화면만.
 
 import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange } from "./room-data.js";
+import {
+  ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
+  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement,
+} from "./placement-data.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const SNAP = 10;
 const DRAFT_KEY = "arfit.room.draft";
+const PLACEMENT_KEY = "arfit.placement.draft";
 const EXAMPLE = "../examples/samples/room_kitchen.json";
+const PRODUCT_DIR = "../examples/samples/";
 
 const $ = (id) => document.getElementById(id);
 let state = loadDraft() ?? newRoom();
 let selected = -1;
 let fileName = "room.json";
+// 놓인 냉장고 — { file, box: productBox(), p: {x, y, rotation} }, 안 놓았으면 null
+let fridge = null;
 
 function el(tag, attrs = {}, text) {
   const node = document.createElementNS(NS, tag);
@@ -36,15 +44,24 @@ function loadDraft() {
 function saveDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(toRoomJson(state)));
+    localStorage.setItem(PLACEMENT_KEY, JSON.stringify(fridge && { file: fridge.file, ...fridge.p }));
   } catch {}
+}
+function loadPlacementDraft() {
+  try {
+    return JSON.parse(localStorage.getItem(PLACEMENT_KEY));
+  } catch {
+    return null;
+  }
 }
 
 // ── 평면도 ──
 function drawPlan() {
   const svg = $("plan");
   const pad = 150;
-  const xs = [0, state.width || 1, ...state.obstacles.flatMap((o) => [o.x, o.x + o.w])].filter(Number.isFinite);
-  const ys = [0, state.depth || 1, ...state.obstacles.flatMap((o) => [o.y, o.y + o.d])].filter(Number.isFinite);
+  const fp = fridge ? footprint(fridge.p, fridge.box) : null;
+  const xs = [0, state.width || 1, ...state.obstacles.flatMap((o) => [o.x, o.x + o.w]), ...(fp ? [fp[0], fp[2]] : [])].filter(Number.isFinite);
+  const ys = [0, state.depth || 1, ...state.obstacles.flatMap((o) => [o.y, o.y + o.d]), ...(fp ? [fp[1], fp[3]] : [])].filter(Number.isFinite);
   const [x0, y0] = [Math.min(...xs) - pad, Math.min(...ys) - pad];
   svg.setAttribute("viewBox", `${x0} ${y0} ${Math.max(...xs) + pad - x0} ${Math.max(...ys) + pad - y0}`);
   svg.replaceChildren(el("title", { id: "plan-title" }, `방 평면도 — 가로 ${state.width}mm, 세로 ${state.depth}mm, 가구 ${state.obstacles.length}개`));
@@ -65,6 +82,20 @@ function drawPlan() {
     g.append(el("text", { x: o.x + o.w / 2, y: floating ? o.y + 95 : o.y + o.d / 2 + 30 }, label));
     svg.append(g);
   });
+  if (fp) drawFridge(svg, fp);
+}
+
+// 냉장고 — 본체 사각형, 문 쪽 굵은 선, 뒷면 왼쪽 모서리(x, y 가 가리키는 점)
+function drawFridge(svg, [x0, y0, x1, y1]) {
+  const { p, box } = fridge;
+  const g = el("g", { class: "fridge" });
+  g.append(el("rect", { class: "fridge-body", x: x0, y: y0, width: x1 - x0, height: y1 - y0 }));
+  const front = { 0: [x0, y1, x1, y1], 90: [x0, y0, x0, y1], 180: [x0, y0, x1, y0], 270: [x1, y0, x1, y1] }[p.rotation];
+  g.append(el("line", { class: "fridge-front", x1: front[0], y1: front[1], x2: front[2], y2: front[3] }));
+  g.append(el("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 20 }, box.model));
+  g.append(el("text", { class: "dim", x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 70 }, `문 쪽 ${frontSide(p.rotation)}`));
+  g.append(el("circle", { class: "fridge-anchor", cx: p.x, cy: p.y, r: 30 }));
+  svg.append(g);
 }
 
 // 가구 끌어서 옮기기 — 화면 좌표를 mm 좌표로 바꿔 계산한다
@@ -76,6 +107,14 @@ function enableDrag() {
   const svg = $("plan");
   let drag = null;
   svg.addEventListener("pointerdown", (e) => {
+    if (fridge && e.target.closest(".fridge")) {
+      const [mx, my] = toMm(svg, e);
+      const [x0, y0] = footprint(fridge.p, fridge.box);
+      drag = { fridge: true, dx: mx - x0, dy: my - y0 };
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
     const g = e.target.closest(".obstacle-item");
     if (!g) return;
     const i = Number(g.dataset.index);
@@ -87,6 +126,12 @@ function enableDrag() {
   });
   svg.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    if (drag.fridge) {
+      const [mx, my] = toMm(svg, e);
+      const a = anchorAt(mx - drag.dx, my - drag.dy, fridge.p.rotation, fridge.box);
+      setFridge(clampInRoom({ ...fridge.p, x: snap(a.x), y: snap(a.y) }, fridge.box, state));
+      return;
+    }
     const o = state.obstacles[drag.i];
     const [mx, my] = toMm(svg, e);
     // 방 안에서만 움직이도록 가둔다
@@ -198,8 +243,14 @@ function refresh() {
     ...errors.map((t) => Object.assign(document.createElement("li"), { className: "fail", textContent: `✕ ${t}` })),
     ...warnings.map((t) => Object.assign(document.createElement("li"), { className: "warn", textContent: `△ ${t}` }))
   );
+  if (fridge) {
+    list.append(...checkPlacement(fridge.p, fridge.box, state).map((t) =>
+      Object.assign(document.createElement("li"), { className: "warn", textContent: `△ ${t}` })));
+  }
   $("save").disabled = errors.length > 0;
   $("preview").textContent = formatRoomJson(toRoomJson(state));
+  $("save-placement").disabled = !fridge;
+  $("placement-preview").textContent = fridge ? formatPlacement() : "냉장고를 놓으면 여기에 나옵니다.";
   drawPlan();
   saveDraft();
 }
@@ -218,13 +269,83 @@ function replaceState(next, notes = []) {
   showNotes(notes);
 }
 
+// ── 냉장고 배치 ──
+function setFridge(p) {
+  fridge.p = p;
+  syncFridge();
+  refresh();
+}
+
+function syncFridge() {
+  $("fridge-fields").hidden = !fridge;
+  $("product").value = fridge?.file ?? "";
+  if (!fridge) {
+    $("fridge-note").textContent = "지금은 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).";
+    return;
+  }
+  const { p, box } = fridge;
+  $("px").value = p.x;
+  $("py").value = p.y;
+  for (const b of $("rotations").children) b.setAttribute("aria-pressed", String(Number(b.dataset.rotation) === p.rotation));
+  $("fridge-note").textContent = `${box.maker} ${box.model} — 폭 ${box.w} × 깊이 ${box.d}mm (문 포함). ` +
+    `x, y 는 냉장고 뒷면 왼쪽 모서리(평면도의 빨간 점)입니다. 문 쪽: ${frontSide(p.rotation)}.`;
+}
+
+async function chooseProduct(file, p = null) {
+  if (!file) {
+    fridge = null;
+  } else {
+    try {
+      const r = await fetch(PRODUCT_DIR + file);
+      if (!r.ok) throw new Error(`${r.status}`);
+      const box = productBox(await r.json());
+      fridge = { file, box, p: p ?? initialPlacement(box, state, snap) };
+    } catch (e) {
+      fridge = null;
+      syncFridge();
+      refresh();
+      showNotes([`${file} 을 읽지 못했습니다 (${e.message}) — 서버를 저장소 루트(capstone-ar-fit 폴더)에서 띄웠는지 확인하세요`], "fail");
+      return;
+    }
+  }
+  syncFridge();
+  refresh();
+}
+
+function buildFridgeControls() {
+  for (const file of SAMPLE_PRODUCTS) {
+    $("product").append(Object.assign(document.createElement("option"), { value: file, textContent: file.replace(/^product_|\.json$/g, "") }));
+  }
+  $("product").addEventListener("change", () => chooseProduct($("product").value));
+  for (const rot of ROTATIONS) {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${rot}°` });
+    b.dataset.rotation = rot;
+    b.addEventListener("click", () => setFridge(rotateTo(fridge.p, rot, fridge.box, state)));
+    $("rotations").append(b);
+  }
+  // 숫자로 고칠 때는 방 밖으로 밀지 않는다 (경고만) — 적은 값 그대로 판정기에 가야 하니까
+  for (const [id, key] of [["px", "x"], ["py", "y"]]) {
+    $(id).addEventListener("input", () => {
+      const v = num($(id));
+      if (v == null || !Number.isFinite(v)) return;
+      fridge.p = { ...fridge.p, [key]: v };
+      refresh();
+    });
+  }
+}
+
+const formatPlacement = () =>
+  JSON.stringify(toPlacementJson(fridge.p, fridge.box)).replaceAll(",", ", ").replaceAll(":", ": ") + "\n";
+
 // ── 저장·불러오기 ──
-function download() {
-  const blob = new Blob([formatRoomJson(toRoomJson(state))], { type: "application/json" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: fileName });
+function saveFile(text, name) {
+  const blob = new Blob([text], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
   a.click();
   URL.revokeObjectURL(a.href);
 }
+const download = () => saveFile(formatRoomJson(toRoomJson(state)), fileName);
+const downloadPlacement = () => saveFile(formatPlacement(), "placement.json");
 
 function loadText(text, name) {
   try {
@@ -267,6 +388,7 @@ $("add").addEventListener("click", () => {
   $("obstacles").lastChild.querySelector("input").focus();
 });
 $("save").addEventListener("click", download);
+$("save-placement").addEventListener("click", downloadPlacement);
 $("open").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (file) loadText(await file.text(), file.name);
@@ -287,8 +409,20 @@ $("reset").addEventListener("click", () => {
   replaceState(newRoom());
 });
 
+// 저장해 둔 냉장고는 첫 refresh() 전에 읽어 둔다 — refresh 가 "냉장고 없음"으로 덮어쓰기 때문
+const placementDraft = loadPlacementDraft();
+
 buildMethods();
+buildFridgeControls();
 enableDrag();
 syncForm();
 buildRows();
 refresh();
+
+// 저장해 둔 냉장고가 있으면 다시 놓는다
+if (placementDraft && SAMPLE_PRODUCTS.includes(placementDraft.file)) {
+  try {
+    const { x, y, rotation } = fromPlacementJson(placementDraft);
+    chooseProduct(placementDraft.file, { x, y, rotation });
+  } catch {}
+}
