@@ -1,0 +1,37 @@
+{
+ "doc": "lg_J825M",
+ "width": 914,
+ "height": 1792,
+ "depth_total": 918,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": null,
+ "width_open90": null,
+ "door_thickness": 111,
+ "door_side_protrusion_max": null,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 50,
+ "top_clearance": 20,
+ "side_clearance": 50,
+ "drawer_pullout": null,
+ "maker": "LG",
+ "unit": "mm",
+ "open_angle_max": {
+  "상단 오른쪽 (냉장실)": 135,
+  "하단 오른쪽 (냉동실)": 145
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 좌우 4문",
+ "door_widths": null,
+ "note": "도면에 없는 값은 스키마상 문자열이어야 해서 null 대신 빈 문자열로 적었고, depth_open_at_angle 도 해당 값이 없어 angle 0, depth 빈 값으로 두었습니다. 918은 문 앞면(도어 두께 111 포함)까지의 전체 깊이로 보여 depth_total 에 넣었습니다. 문 없는 본체 깊이는 도면에 따로 적혀 있지 않아 비웠습니다. 열림 각도 135°(상단 냉장실)·145°(하단 냉동실)는 평면도에서 오른쪽 문 기준으로 표시되어 있습니다. 정면도의 30(상하 도어 사이 간격)과 845(하단 도어 높이)는 해당하는 칸이 없어 넣지 않았습니다. 문 폭은 따로 적혀 있지 않아 비웠습니다.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 21303,
+  "output_tokens": 965,
+  "usd": 0.1045,
+  "request_id": null
+ }
+}

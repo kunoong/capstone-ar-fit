@@ -1,0 +1,36 @@
+{
+ "doc": "lg_Z330",
+ "width": 666,
+ "height": 1787,
+ "depth_total": 737,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": null,
+ "width_open90": null,
+ "door_thickness": 111,
+ "door_side_protrusion_max": null,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 50,
+ "top_clearance": 20,
+ "side_clearance": 50,
+ "drawer_pullout": null,
+ "maker": "LG",
+ "unit": "mm",
+ "open_angle_max": {
+  "상단 오른쪽": 135
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "1문 오른쪽 경첩",
+ "door_widths": null,
+ "note": "상단 1문(오른쪽 경첩, 최대 135°)과 하단 서랍 2개로 구성된 김치냉장고로 보이지만, 선택지에 정확히 맞는 구성이 없어 door_layout은 '1문 오른쪽 경첩'으로 했습니다. 도어 두께 111은 평면도의 '도어 두께' 표기에서 가져왔습니다. 도면에 적힌 값은 전체 깊이 737(도어 포함)뿐이고 본체 깊이는 따로 적혀 있지 않습니다. 135°로 연 상태의 깊이도 적혀 있지 않아 depth_open_at_angle의 depth는 비워 두었습니다. 서랍 인출 치수도 표기되어 있지 않습니다. 제조사는 파일명(lg_Z330)을 근거로 LG로 판단했습니다.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 21303,
+  "output_tokens": 1027,
+  "usd": 0.1058,
+  "request_id": null
+ }
+}
