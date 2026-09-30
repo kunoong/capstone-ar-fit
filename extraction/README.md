@@ -39,6 +39,41 @@ python score.py runs/2026-09-28_claude_blind_main --gold fixtures/gold_main.json
 
 도면에 없는 칸은 `null`. **각도가 적혀 있지 않은 "문 열린 깊이"는 `depth_open90` 이 아니라 `depth_open_unspecified` 에 넣는다.** 이번 시험에서 이걸 틀렸다(`docs/09_로그.md`).
 
+## 자동 추출 (Claude API)
+
+도면 파일을 `claude-opus-5-5` 에 보내 추출 JSON 을 받는다. 프롬프트는 아래 "추출 프롬프트"를 **그대로** 쓴다(손으로 할 때와 같은 지시).
+
+```bash
+# 저장소 맨 위 .env 에 ANTHROPIC_API_KEY=sk-ant-... 한 줄 (git 에 안 올라감)
+uv pip install -e ".[extract]"
+python extraction/extract.py --dry-run          # 무엇을 보낼지만 확인 (돈 안 듦)
+python extraction/extract.py                    # 본 시험 20장 → runs/<오늘>_claude-opus-5-5_auto/
+python extraction/extract.py --docs rf90 M516   # 몇 장만
+python extraction/score.py runs/<오늘>_claude-opus-5-5_auto --gold fixtures/gold_main.json
+```
+
+- 구조화 출력(json_schema)으로 칸 모양을 강제한다. API 가 "숫자·글자·null 중 하나" 같은 칸을 16개까지만 받아서, 값은 모두 글자로 받고 `""` 는 null, `"913"`·`"1,830"` 은 숫자로 되돌린다. 숫자로 못 읽는 값은 빼고 note 에 남긴다
+- 모델이 거절하면 서버 쪽에서 다른 모델로 다시 돈다(`fallbacks: "default"`). 거절·잘림은 오류로 알린다
+- 문서마다 토큰과 비용을 `_run` 에 남긴다. 이미 뽑은 문서는 다시 부르지 않는다
+- **그림 형식은 파일 내용으로 정한다.** LG 도면은 이름이 `.png` 인데 실제로는 webp 라서, 확장자로 보내면 400 이 난다
+
+## 모델명으로 도면 찾기
+
+```bash
+python extraction/find.py M876GBB231 RF85C90J1AP          # 도면 주소만
+python extraction/find.py Z509MEEF33 --download           # fixtures/raw/found/<모델>/ 에 받기
+python extraction/find.py Z509MEEF33 --extract            # 받아서 자동 추출 → products/<모델>.json (API 비용)
+python extraction/find.py --refresh                       # 제조사 페이지를 다시 읽어 목록 갱신
+python extraction/find_eval.py fixtures/find_eval_models.json   # 실제 모델명 55개로 평가
+```
+
+제조사 한국 설치 가이드 두 곳을 읽어 `fixtures/catalog.json`(도면 주소·모델 규칙, 그림 자체는 없음)을 만든다.
+
+- **LG** (`lge.co.kr/story/setup-guide/refrigerator-installation-guide`): 도면마다 모델 코드(M516 등)가 붙어 있고, 실제 모델명은 그 코드로 시작한다(M876GBB231 → M876). 그림의 대체 글(alt)에 제조사가 도면 수치를 글로 적어 두어서 크기(가로·높이·깊이)도 같이 저장한다
+- **삼성** (`samsung.com/sec/buying-guide/`): 그림 설명에 `RF85*`, `RM***91*`, `RS84D*50` 같은 모델 규칙이 적혀 있다. 여러 개가 맞으면 글자가 더 많이 정해진 규칙을 고른다
+- **못 찾으면 비슷한 모델로 추측하지 않고** "도면을 직접 올려 주세요"로 끝낸다. 규칙이 없는 그림(예: 삼성 김치플러스 3도어)과 두 대 묶음(페어) 그림은 쓰지 않는다
+- 도면 그림은 제조사 저작물이라 `fixtures/raw/` 에만 받는다(git 제외)
+
 ## 추출 프롬프트
 
 Claude 채팅창에 도면을 올리고 아래를 붙이면 된다. 결과 JSON 을 `runs/<날짜>_<모델>/` 에 문서별로 저장한 뒤 채점한다.
@@ -109,3 +144,5 @@ python score.py runs/2026-09-28_claude_blind
 | 값 대신 자리표시 "FPO" | lmwc23 | 최대 열림 폭이 비어 있다. null 로 둔다 |
 | 90° 가 아닌 각도에서 잰 열림 깊이 | rr40(105°), rt21m(121°) | 지금 칸으로는 넣을 곳이 없다(`docs/09_로그.md` 제안 참고) |
 | "(중하칸 인출 기준)" 이 붙은 90° 깊이 | 삼성 rf75c·rq58 | 문 90° 에 **서랍까지 뺀** 깊이. 추출과 정답표 초안이 **둘 다** 90° 칸에 넣었고 사람 확인(예건)에서 잡혔다 |
+| 이름은 `.png` 인데 내용은 **webp** | LG 한국 도면 전부 | API 가 형식이 다르다고 400. 파일 앞부분으로 형식을 정한다 |
+| 숫자 칸에 **`:`** 만 적힘 | 자동 추출 rt21m | 표의 이름표와 값 사이 기호를 값으로 읽은 것으로 보인다. 숫자로 못 읽으면 빼고 note 에 남긴다 |

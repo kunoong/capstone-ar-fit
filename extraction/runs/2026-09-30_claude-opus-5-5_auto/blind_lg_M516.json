@@ -1,0 +1,36 @@
+{
+ "doc": "lg_M516",
+ "width": 835,
+ "height": 1860,
+ "depth_total": 675,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": null,
+ "width_open90": null,
+ "door_thickness": 66,
+ "door_side_protrusion_max": 122,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": 373,
+ "rear_clearance": 25,
+ "top_clearance": 15,
+ "side_clearance": 4,
+ "drawer_pullout": null,
+ "maker": "LG",
+ "unit": "mm",
+ "open_angle_max": {
+  "왼쪽": 110
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 좌우 4문",
+ "door_widths": null,
+ "note": "설치 공간은 폭 843, 높이 1875, 깊이 700 이상입니다. 하단 문 높이는 860이며, 상하 문 사이 간격은 42입니다. 373은 90°로 연 오른쪽 문이 문 앞면(설치장 앞선)보다 튀어나온 길이로 보았습니다. 122는 110°로 열었을 때 필요한 '측면 최소 필요 거리'이며, door_side_protrusion_max에 넣었습니다. 110° 열림 각도는 평면도에 왼쪽 문으로만 그려져 있습니다. 다른 문에도 같은 각도가 적용되는지는 도면에 적혀 있지 않습니다. depth_open_at_angle은 도면에 해당 값이 없어서 angle 0, depth 빈 값으로 채웠습니다.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 16550,
+  "output_tokens": 1289,
+  "usd": 0.092,
+  "request_id": null
+ }
+}
