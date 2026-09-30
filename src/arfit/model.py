@@ -49,8 +49,26 @@ class Product:
     calibration: dict = field(default_factory=dict)
 
 
-def _num(v):
-    return None if v is None else float(v)
+class InputError(ValueError):
+    """입력 모양이 약속(docs/02_설계.md)과 다를 때. API 는 이것을 400 으로 돌려준다."""
+
+
+def _num(v, name: str = "숫자 칸"):
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+        raise InputError(f"{name} 은(는) 숫자여야 합니다 (받은 값: {v!r})")
+    f = float(v)
+    if not math.isfinite(f):
+        raise InputError(f"{name} 에 NaN·무한대가 들어 있습니다")
+    return f
+
+
+def _positive(v, name: str):
+    f = _num(v, name)
+    if f is not None and f <= 0:
+        raise InputError(f"{name} 은(는) 0 보다 커야 합니다 (받은 값: {f:g})")
+    return f
 
 
 def _ok(v, rng):
@@ -104,14 +122,24 @@ def calibrate_at_angle(door: Door, depth_total: float, angle: float, depth: floa
 
 
 def normalize(raw: dict) -> Product:
+    if not isinstance(raw, dict):
+        raise InputError("product 는 {...} 모양이어야 합니다")
     body = raw.get("body", {})
     rv = raw.get("result_values", {}) or {}
     clr = raw.get("clearance", {}) or {}
+    for name, part in (("body", body), ("result_values", rv), ("clearance", clr)):
+        if not isinstance(part, dict):
+            raise InputError(f"{name} 는 {{...}} 모양이어야 합니다")
+    if not isinstance(raw.get("doors") or [], list) or not all(isinstance(d, dict) for d in raw.get("doors") or []):
+        raise InputError("doors 는 [{...}, ...] 모양이어야 합니다")
+    if not isinstance(raw.get("drawers") or [], list) or not all(isinstance(d, dict) for d in raw.get("drawers") or []):
+        raise InputError("drawers 는 [{...}, ...] 모양이어야 합니다")
     used: list[str] = []
     calib: dict = {}
 
-    width = _num(body.get("width"))
-    depth_total = _num(body.get("depth_total"))
+    width = _positive(body.get("width"), "body.width")
+    depth_total = _positive(body.get("depth_total"), "body.depth_total")
+    _positive(body.get("height"), "body.height")
     if width is None or depth_total is None:
         raise ValueError("body.width 와 body.depth_total 은 반드시 있어야 합니다")
     depth_wo_door = _num(body.get("depth_without_door"))

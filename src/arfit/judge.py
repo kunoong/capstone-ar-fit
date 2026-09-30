@@ -6,7 +6,7 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from . import geometry as g
-from .model import normalize
+from .model import InputError, _num, _positive, normalize
 
 PASS, BORDER, LIMITED, FAIL = "통과", "경계", "제한", "실패"
 
@@ -19,21 +19,45 @@ OVERALL_ORDER = [
 ]
 
 
+ROTATIONS = (0, 90, 180, 270)
+
+
+def _point(p, name):
+    if not isinstance(p, (list, tuple)) or len(p) != 2:
+        raise InputError(f"{name} 은(는) [x, y] 두 숫자여야 합니다 (받은 값: {p!r})")
+    return (_num(p[0], name), _num(p[1], name))
+
+
 def load_room(raw: dict):
-    room = Polygon(raw["walls"])
+    if not isinstance(raw, dict):
+        raise InputError("room 은 {...} 모양이어야 합니다")
+    walls = raw.get("walls")
+    if not isinstance(walls, list) or len(walls) < 3:
+        raise InputError("walls 는 점 3개 이상의 목록이어야 합니다")
+    room = Polygon([_point(p, f"walls[{i}]") for i, p in enumerate(walls)])
     if not room.is_valid or room.area <= 0:
         raise ValueError("walls 가 올바른 다각형이 아닙니다")
     items = []
-    for o in raw.get("obstacles", []):
-        x, y, w, h = o["rect"]
-        bottom = float(o.get("bottom", 0) or 0)
+    obstacles = raw.get("obstacles", [])
+    if not isinstance(obstacles, list) or not all(isinstance(o, dict) for o in obstacles):
+        raise InputError("obstacles 는 [{...}, ...] 모양이어야 합니다")
+    for i, o in enumerate(obstacles):
+        rect = o.get("rect")
+        if not isinstance(rect, (list, tuple)) or len(rect) != 4:
+            raise InputError(f"obstacles[{i}].rect 는 [x, y, 폭, 깊이] 네 숫자여야 합니다")
+        x, y = _num(rect[0], f"obstacles[{i}].rect"), _num(rect[1], f"obstacles[{i}].rect")
+        w, h = _positive(rect[2], f"obstacles[{i}] 폭"), _positive(rect[3], f"obstacles[{i}] 깊이")
+        bottom = _num(o.get("bottom", 0) or 0, f"obstacles[{i}].bottom")
         top = o.get("height")
-        top = math.inf if top is None else float(top)
+        top = math.inf if top is None else _num(top, f"obstacles[{i}].height")
         if top <= bottom:
             raise ValueError(f"{o.get('name', '가구')}: height 가 bottom 보다 커야 합니다")
         items.append({"poly": box(x, y, x + w, y + h), "name": o.get("name", "가구"), "bottom": bottom, "top": top})
-    ceiling = raw.get("ceiling")
-    return room, items, float(raw.get("measure_error", 30)), (None if ceiling is None else float(ceiling))
+    err = _num(raw.get("measure_error", 30), "measure_error")
+    if err < 0:
+        raise InputError("measure_error 는 0 이상이어야 합니다")
+    ceiling = _positive(raw.get("ceiling"), "ceiling")
+    return room, items, err, ceiling
 
 
 def blocking(items, up_to: float | None):
@@ -114,9 +138,14 @@ def top_check(p, footprint, items, ceiling, err):
 def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
     p = normalize(product_raw)
     room, items, err, ceiling = load_room(room_raw)
-    x = float(placement_raw.get("x", 0))
-    y = float(placement_raw.get("y", 0))
-    rot = int(placement_raw.get("rotation", 0))
+    if not isinstance(placement_raw, dict):
+        raise InputError("placement 는 {...} 모양이어야 합니다")
+    x = _num(placement_raw.get("x", 0), "placement.x")
+    y = _num(placement_raw.get("y", 0), "placement.y")
+    rot_raw = _num(placement_raw.get("rotation", 0), "placement.rotation")
+    if rot_raw not in ROTATIONS:
+        raise InputError(f"rotation 은 0, 90, 180, 270 중 하나여야 합니다 (받은 값: {rot_raw:g})")
+    rot = int(rot_raw)
 
     def place(geom):
         return g.place(geom, x, y, rot)
