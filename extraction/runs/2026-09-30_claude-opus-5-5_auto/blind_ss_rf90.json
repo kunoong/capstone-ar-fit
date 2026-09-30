@@ -1,0 +1,37 @@
+{
+ "doc": "ss_rf90",
+ "width": 912,
+ "height": 1830,
+ "depth_total": 930,
+ "depth_body": 916,
+ "depth_without_door": 809,
+ "depth_open90": 1292,
+ "width_open_max": 1498,
+ "width_open90": null,
+ "door_thickness": null,
+ "door_side_protrusion_max": 295,
+ "side_clearance_open90": 50,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 50,
+ "top_clearance": null,
+ "side_clearance": null,
+ "drawer_pullout": null,
+ "maker": "Samsung",
+ "unit": "mm",
+ "open_angle_max": {
+  "상단 왼쪽": 125,
+  "상단 오른쪽": 125
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 좌우 4문",
+ "door_widths": null,
+ "note": "값이 없는 칸은 null 대신 빈 문자열로 적었습니다. depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 문자열로 채웠습니다. doc 칸은 스키마에 없어 넣지 못했습니다(파일명: ss_rf90.jpg). 930mm는 후면 핸들 포함, 916mm는 후면 핸들 미포함 깊이입니다. 809mm는 문을 뺀 본체 깊이로 판단했습니다. 1,292mm는 문을 약 90° 연 상태의 전체 깊이로 판단했습니다. 125°와 1,498mm는 윗면 VIEW의 상단 문 기준이며, 하단 문의 최대 각도는 도면에 따로 적혀 있지 않습니다. ② 50mm는 문을 90° 열었을 때 측면에 필요한 거리로 해석했으나 확신이 낮습니다. ① 295mm는 125°로 열었을 때 문이 본체 옆으로 튀어나오는 길이로 해석했습니다. 제조사는 도면 양식을 보고 삼성으로 추정한 것으로, 도면에 직접 적혀 있지 않습니다.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 3283,
+  "output_tokens": 1425,
+  "usd": 0.0416,
+  "request_id": null
+ }
+}
