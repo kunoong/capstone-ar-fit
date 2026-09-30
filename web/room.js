@@ -6,8 +6,8 @@ import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
   initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement,
 } from "./placement-data.js";
+import { el, drawVerdictShapes, renderResult } from "./verdict-view.js";
 
-const NS = "http://www.w3.org/2000/svg";
 const SNAP = 10;
 const DRAFT_KEY = "arfit.room.draft";
 const PLACEMENT_KEY = "arfit.placement.draft";
@@ -20,13 +20,8 @@ let selected = -1;
 let fileName = "room.json";
 // 놓인 냉장고 — { file, box: productBox(), p: {x, y, rotation} }, 안 놓았으면 null
 let fridge = null;
-
-function el(tag, attrs = {}, text) {
-  const node = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
+// 판정 API(/judge) 결과 — 배치나 방이 바뀌면 다시 묻는다
+const judging = { verdict: null, sentKey: null, busy: false, next: null };
 
 // 입력칸 값 → 숫자 (비었으면 null)
 const num = (input) => (input.value.trim() === "" ? null : Number(input.value));
@@ -82,6 +77,12 @@ function drawPlan() {
     g.append(el("text", { x: o.x + o.w / 2, y: floating ? o.y + 95 : o.y + o.d / 2 + 30 }, label));
     svg.append(g);
   });
+  // 판정 결과(문이 도는 영역·설치 여유)는 냉장고 밑에. 새 결과를 기다리는 동안은 흐리게
+  if (fp && judging.verdict) {
+    const g = el("g", { class: `verdict${judging.busy ? " stale" : ""}` });
+    drawVerdictShapes(g, judging.verdict, { body: false });
+    svg.append(g);
+  }
   if (fp) drawFridge(svg, fp);
 }
 
@@ -251,6 +252,7 @@ function refresh() {
   $("preview").textContent = formatRoomJson(toRoomJson(state));
   $("save-placement").disabled = !fridge;
   $("placement-preview").textContent = fridge ? formatPlacement() : "냉장고를 놓으면 여기에 나옵니다.";
+  requestJudge(errors.length > 0);
   drawPlan();
   saveDraft();
 }
@@ -267,6 +269,77 @@ function replaceState(next, notes = []) {
   buildRows();
   refresh();
   showNotes(notes);
+}
+
+// ── 판정 API ──
+// 방이나 배치가 바뀔 때마다 부른다. 같은 내용은 다시 묻지 않고, 묻는 중에 또 바뀌면
+// 가장 마지막 것 하나만 기다렸다가 이어서 묻는다 (끄는 동안에도 결과가 따라오게)
+function requestJudge(roomHasErrors) {
+  $("result").hidden = !fridge;
+  if (!fridge) {
+    Object.assign(judging, { verdict: null, sentKey: null, next: null });
+    return;
+  }
+  if (roomHasErrors) {
+    Object.assign(judging, { verdict: null, sentKey: null, next: null });
+    showJudgeStatus("방 입력에 고칠 곳(✕)이 있어 판정하지 않았습니다.", "fail");
+    return;
+  }
+  const body = {
+    product: fridge.file.replace(/^product_|\.json$/g, ""),
+    room: toRoomJson(state),
+    placement: { x: fridge.p.x, y: fridge.p.y, rotation: fridge.p.rotation },
+  };
+  const key = JSON.stringify(body);
+  if (key === judging.sentKey && !judging.next) return;
+  judging.next = { body, key };
+  if (!judging.verdict) showJudgeStatus("판정하는 중…");
+  if (!judging.busy) sendJudge();
+}
+
+async function sendJudge() {
+  const { body, key } = judging.next;
+  judging.next = null;
+  judging.sentKey = key;
+  judging.busy = true;
+  try {
+    const r = await fetch("/judge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => null);
+    // 기다리는 동안 냉장고를 치웠거나 방에 오류가 생겼으면 이 답은 버린다
+    if (judging.sentKey !== key) {
+      judging.busy = false;
+      if (judging.next) sendJudge();
+      return;
+    }
+    if (r.ok) {
+      judging.verdict = data;
+      showJudgeStatus("");
+    } else if (r.status === 400) {
+      judging.verdict = null;
+      showJudgeStatus(`판정할 수 없습니다 — ${data?.detail ?? r.status}`, "fail");
+    } else {
+      throw new Error(`${r.status}`);
+    }
+  } catch (e) {
+    judging.verdict = null;
+    showJudgeStatus(`판정 서버에 닿지 않습니다 (${e.message}). 저장소 루트에서 uvicorn arfit.api:app 을 띄우고 ` +
+      "http://localhost:8000/web/room.html 로 여세요. (python -m http.server 로 연 화면에는 판정 서버가 없습니다)", "fail");
+  }
+  judging.busy = false;
+  if (judging.next) return sendJudge();
+  if (judging.verdict) renderResult(judging.verdict, { overall: $("overall"), checks: $("checks"), notes: $("notes") });
+  else for (const id of ["overall", "checks", "notes"]) $(id).replaceChildren();
+  $("overall").hidden = !judging.verdict;
+  drawPlan();
+}
+
+function showJudgeStatus(text, level = "") {
+  $("judge-status").textContent = text;
+  $("judge-status").className = `hint ${level}`;
+  if (level === "fail") {
+    $("overall").hidden = true;
+    for (const id of ["checks", "notes"]) $(id).replaceChildren();
+  }
 }
 
 // ── 냉장고 배치 ──

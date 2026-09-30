@@ -44,11 +44,12 @@ uv run python examples/run_example.py            # 4가지 상황의 판정 결�
 
 `examples/out/verdict_*.json` 이 화면 쪽에서 그대로 쓸 수 있는 판정 결과 샘플이고, 같은 이름의 `room_*.json` 은 그때의 방이다.
 
-웹 화면 뼈대는 빌드 없이 정적 파일로 돼 있다. 저장소 루트(`capstone-ar-fit` 폴더, `README.md` 가 있는 곳)에서 서버를 띄운다.
+웹 화면은 빌드 없이 정적 파일로 돼 있고, 판정은 판정 API 서버가 한다. 저장소 루트(`capstone-ar-fit` 폴더, `README.md` 가 있는 곳)에서 서버 하나만 띄우면 화면과 판정이 같이 된다.
 
 ```bash
 cd capstone-ar-fit                               # README.md 가 있는 폴더로
-python -m http.server 8000
+uv pip install -e ".[server]"                    # 처음 한 번 (dev 에도 들어 있음)
+uv run uvicorn arfit.api:app --reload
 ```
 
 브라우저 주소: http://localhost:8000/web/
@@ -56,14 +57,28 @@ python -m http.server 8000
 | 화면 | 주소 | 하는 일 |
 |---|---|---|
 | 판정 결과 | `/web/` | 판정 결과 샘플 4개를 평면도와 이유로 보기 |
-| 방 입력 · 배치 | `/web/room.html` | 사각형 방과 가구를 넣어 `room.json` 저장·불러오기, 가구는 끌어서 옮김. 천장 높이와 가구 아랫면·윗면(상부장)도 넣을 수 있음. 샘플 냉장고를 골라 끌어 놓고 0/90/180/270° 로 돌려 `placement.json` 저장 (x, y 는 뒷면 왼쪽 모서리) |
+| 방 입력 · 배치 | `/web/room.html` | 사각형 방과 가구를 넣어 `room.json` 저장·불러오기, 가구는 끌어서 옮김. 천장 높이와 가구 아랫면·윗면(상부장)도 넣을 수 있음. 샘플 냉장고를 골라 끌어 놓고 0/90/180/270° 로 돌려 `placement.json` 저장 (x, y 는 뒷면 왼쪽 모서리). **옮길 때마다 바로 판정** — 문이 도는 영역을 결과 색으로 겹쳐 그리고, 몇 도까지 열리는지와 이유를 보여 줌 |
 
 화면이 안 보이면 다음을 확인한다.
 
-- 서버는 **저장소 루트**에서 띄운다. 그 위 폴더나 `web/` 안에서 띄우면 404 가 난다. 화면이 `../examples/out/` 의 샘플을 읽기 때문이다.
-- 주소는 끝의 `/web/` 까지 넣는다. `http://localhost:8000` 만 열면 폴더 목록이 뜬다.
+- 서버는 **저장소 루트**에서 띄운다. 그 위 폴더나 `web/` 안에서 띄우면 404 가 난다. 화면이 `../examples/` 의 샘플을 읽기 때문이다.
+- 주소는 끝의 `/web/` 까지 넣는다.
 - `index.html` 을 더블클릭해 `file://` 로 열면 브라우저가 JSON 읽기를 막는다. 반드시 서버로 연다.
-- Windows 에서 `python` 이 안 되면 `py -m http.server 8000`, 포트가 쓰이고 있으면 다른 번호(`8001`)를 쓴다.
+- `python -m http.server 8000` 으로 띄워도 화면은 나오지만 **판정은 안 된다**(판정 API 가 없어서). 배치 화면에 안내가 뜬다.
+- 포트가 쓰이고 있으면 `--port 8001` 처럼 다른 번호를 쓴다.
+
+### 판정 API
+
+판정기를 웹에서 부르는 서버(FastAPI)다. 위에서 띄운 그 서버다.
+
+| 요청 | 하는 일 |
+|---|---|
+| `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
+| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
+| `GET /products/{id}` | product.json 하나 |
+
+- 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
+- 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
 
 ### 판정 API
 
