@@ -198,6 +198,11 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         top_label = f"{door.max_angle:.0f}°"
         if c_full == PASS:
             outcome, detail = PASS, f"{top_label}까지 끝까지 열림"
+        elif c_90 == PASS and c_full == BORDER:
+            # 끝까지 열리는지가 측정 오차 안이면 "못 엶"으로 단정하지 않는다 (PR #25 리뷰)
+            outcome = BORDER
+            detail = f"90°까지는 열리고, 끝까지({top_label}) 여는 것은 측정 오차 {err:.0f}mm 안 — 줄자로 확인"
+            flags.add("border")
         elif c_90 == PASS:
             outcome = LIMITED
             detail = f"90°까지는 열리지만 끝까지({top_label})는 못 엶 — 약 {ach}°까지, {nearest_name(full, room, body_obs, body_names)}에 닿음"

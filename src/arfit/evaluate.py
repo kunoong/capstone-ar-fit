@@ -24,33 +24,70 @@ def load_site(site_dir: pathlib.Path) -> dict:
     return site
 
 
-def _points(m: dict) -> list[tuple[str, float, float]]:
-    room = m["room"]
-    pts = [(f"벽 {i + 1}번째 점", x, y) for i, (x, y) in enumerate(room["walls"])]
-    for o in room.get("obstacles", []):
-        x, y, w, h = o["rect"]
-        pts += [(f"{o['name']} 위치", x, y), (f"{o['name']} 크기", w, h)]
-    p = m["placement"]
-    pts.append(("냉장고 위치", p["x"], p["y"]))
-    return pts
+def _by_name(m: dict) -> dict:
+    return {o["name"]: o for o in m["room"].get("obstacles", [])}
+
+
+def _duplicate_names(m: dict) -> list[str]:
+    names = [o["name"] for o in m["room"].get("obstacles", [])]
+    return sorted({n for n in names if names.count(n) > 1})
+
+
+def _differ(label: str, va, vb, who: str) -> str | None:
+    """두 값이 허용 오차 넘게 다른지. 한쪽만 적은 것도 다른 것으로 본다(첫 사람 값으로 채우지 않는다)."""
+    if va is None and vb is None:
+        return None
+    if va is None or vb is None:
+        return f"{who}: {label} 을(를) 한 사람만 적었다 ({va} / {vb})"
+    d = abs(va - vb)
+    return f"{who}: {label} 이(가) {d:.0f}mm 다르다 (허용 {AGREE_MM:.0f}mm)" if d > AGREE_MM else None
 
 
 def agreement(measures: list[dict]) -> list[str]:
     """두 사람 기록이 정답으로 쓸 만큼 같은지 본다. 다른 점을 문장으로 돌려준다(비어 있으면 합격)."""
-    if len(measures) < 2:
-        return [f"측정이 {len(measures)}명뿐 — 두 사람이 각자 재야 한다"]
-    a, b = measures[0], measures[1]
+    if len(measures) != 2:
+        return [f"측정 기록이 {len(measures)}개 — 두 사람이 각자 잰 기록 두 개여야 한다"]
+    a, b = measures
     who = f"{a.get('measurer', '1번')}·{b.get('measurer', '2번')}"
     problems = []
-    pa, pb = _points(a), _points(b)
-    if [n for n, *_ in pa] != [n for n, *_ in pb]:
-        return [f"{who}: 벽 점 수나 가구 목록(이름·순서)이 다르다"]
-    for (name, ax, ay), (_, bx, by) in zip(pa, pb):
-        d = max(abs(ax - bx), abs(ay - by))
-        if d > AGREE_MM:
-            problems.append(f"{who}: {name} 이(가) {d:.0f}mm 다르다 (허용 {AGREE_MM:.0f}mm)")
+
+    for m in (a, b):
+        for kind, allowed in (("doors", DOOR_TRUTH), ("drawers", DRAWER_TRUTH)):
+            for name, t in m.get(kind, {}).items():
+                if t.get("opens") not in allowed:
+                    problems.append(f"{m.get('measurer', '?')}: '{name}' 의 답 {t.get('opens')!r} 은(는) "
+                                    f"{' / '.join(allowed)} 중 하나여야 한다")
+        dup = _duplicate_names(m)
+        if dup:
+            problems.append(f"{m.get('measurer', '?')}: 가구 이름이 겹친다 ({', '.join(dup)}) — 이름으로 두 사람 기록을 맞추므로 다르게 적어야 한다")
+    if problems:
+        return problems
+
+    wa, wb = a["room"]["walls"], b["room"]["walls"]
+    if len(wa) != len(wb):
+        return [f"{who}: 벽 점 수가 다르다 ({len(wa)} / {len(wb)})"]
+    for i, ((x1, y1), (x2, y2)) in enumerate(zip(wa, wb)):
+        for label, p, q in ((f"벽 {i + 1}번째 점 x", x1, x2), (f"벽 {i + 1}번째 점 y", y1, y2)):
+            problems.append(_differ(label, p, q, who))
+
+    oa, ob = _by_name(a), _by_name(b)
+    if set(oa) != set(ob):
+        only = sorted(set(oa) ^ set(ob))
+        problems.append(f"{who}: 한 사람만 적은 가구가 있다 ({', '.join(only)})")
+    for name in sorted(set(oa) & set(ob)):
+        for i, part in enumerate(("x", "y", "폭", "깊이")):
+            problems.append(_differ(f"{name} {part}", oa[name]["rect"][i], ob[name]["rect"][i], who))
+        for k, label in (("height", "윗면 높이"), ("bottom", "아랫면 높이")):
+            problems.append(_differ(f"{name} {label}", oa[name].get(k), ob[name].get(k), who))
+    problems.append(_differ("천장 높이", a["room"].get("ceiling"), b["room"].get("ceiling"), who))
+    if a["room"].get("measure_error") != b["room"].get("measure_error"):
+        problems.append(f"{who}: 잰 방식(measure_error)이 다르다 ({a['room'].get('measure_error')} / {b['room'].get('measure_error')})")
+
+    for k in ("x", "y"):
+        problems.append(_differ(f"냉장고 위치 {k}", a["placement"][k], b["placement"][k], who))
     if a["placement"].get("rotation", 0) != b["placement"].get("rotation", 0):
         problems.append(f"{who}: 냉장고 방향(rotation)이 다르다")
+
     for kind in ("doors", "drawers"):
         ta, tb = a.get(kind, {}), b.get(kind, {})
         if set(ta) != set(tb):
@@ -59,19 +96,23 @@ def agreement(measures: list[dict]) -> list[str]:
         for name in ta:
             if ta[name]["opens"] != tb[name]["opens"]:
                 problems.append(f"{who}: '{name}' 이 열리는 정도가 다르다 ({ta[name]['opens']} / {tb[name]['opens']})")
-    return problems
+    return [p for p in problems if p]
 
 
 def merged(measures: list[dict]) -> dict:
-    """두 사람 값의 평균으로 방·위치를 만든다. 문 답은 두 사람이 같을 때만 여기까지 온다."""
-    a, b = measures[0], measures[1]
+    """두 사람 값의 평균으로 방·위치를 만든다. 가구는 이름으로 짝을 맞춘다. 문 답은 두 사람이 같을 때만 여기까지 온다."""
+    a, b = measures
     room = json.loads(json.dumps(a["room"]))
     room["walls"] = [[(x1 + x2) / 2, (y1 + y2) / 2] for (x1, y1), (x2, y2) in zip(a["room"]["walls"], b["room"]["walls"])]
-    for oa, ob, o in zip(a["room"].get("obstacles", []), b["room"].get("obstacles", []), room.get("obstacles", [])):
-        o["rect"] = [(p + q) / 2 for p, q in zip(oa["rect"], ob["rect"])]
+    ob = _by_name(b)
+    for o in room.get("obstacles", []):
+        other = ob[o["name"]]
+        o["rect"] = [(p + q) / 2 for p, q in zip(o["rect"], other["rect"])]
         for k in ("height", "bottom"):
-            if oa.get(k) is not None and ob.get(k) is not None:
-                o[k] = (oa[k] + ob[k]) / 2
+            if o.get(k) is not None:
+                o[k] = (o[k] + other[k]) / 2
+    if room.get("ceiling") is not None:
+        room["ceiling"] = (room["ceiling"] + b["room"]["ceiling"]) / 2
     placement = {
         "x": (a["placement"]["x"] + b["placement"]["x"]) / 2,
         "y": (a["placement"]["y"] + b["placement"]["y"]) / 2,
