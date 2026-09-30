@@ -5,7 +5,12 @@
   "width": 912.0,
   "depth_total": 930.0,
   "depth_without_door": 809.0,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   912,
+   1853,
+   930
+  ]
  },
  "doors": [
   {
@@ -62,6 +67,7 @@
   ],
   "matched_by": "RM***90*,RM***91*",
   "cost_usd": 0.0,
-  "shared_with": "RM70H91RMA"
+  "shared_with": "RM70H91RMA",
+  "page_url": "https://www.samsung.com/sec/refrigerators/french-door-rm80f91h1w-d2c/RM80F91H1W/"
  }
 }

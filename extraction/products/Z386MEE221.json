@@ -5,7 +5,12 @@
   "width": 697.0,
   "depth_total": 696.0,
   "depth_without_door": null,
-  "height": 1860.0
+  "height": 1860.0,
+  "page_size_mm": [
+   697,
+   1860,
+   696
+  ]
  },
  "doors": [
   {
@@ -44,6 +49,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_04.png"
   ],
   "matched_by": "Z386",
-  "cost_usd": 0.1182
+  "cost_usd": 0.1182,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z386mee221"
  }
 }

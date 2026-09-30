@@ -5,7 +5,12 @@
   "width": 795.0,
   "depth_total": 794.0,
   "depth_without_door": null,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   795,
+   1853,
+   794
+  ]
  },
  "doors": [
   {
@@ -49,6 +54,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-49-v3.jpg"
   ],
   "matched_by": "RQ49*",
-  "cost_usd": 0.037
+  "cost_usd": 0.037,
+  "page_url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq49db9411ap-d2c/RQ49DB9411AP/"
  }
 }

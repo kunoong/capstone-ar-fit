@@ -5,7 +5,12 @@
   "width": 666.0,
   "depth_total": 612.0,
   "depth_without_door": null,
-  "height": 900.0
+  "height": 900.0,
+  "page_size_mm": [
+   666,
+   900,
+   612
+  ]
  },
  "doors": [
   {
@@ -45,6 +50,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z135_02.png"
   ],
   "matched_by": "Z135",
-  "cost_usd": 0.0611
+  "cost_usd": 0.0611,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z135mee123"
  }
 }

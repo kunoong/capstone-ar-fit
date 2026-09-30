@@ -5,7 +5,12 @@
   "width": 925.0,
   "depth_total": 702.0,
   "depth_without_door": null,
-  "height": 973.0
+  "height": 973.0,
+  "page_size_mm": [
+   925,
+   973,
+   702
+  ]
  },
  "doors": [
   {
@@ -43,6 +48,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-04-02.jpg"
   ],
   "matched_by": "RP22*",
-  "cost_usd": 0.0353
+  "cost_usd": 0.0353,
+  "page_url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-top-loadingrp22c3111z1-d2c/RP22C3111Z1/"
  }
 }

@@ -5,7 +5,12 @@
   "width": 697.0,
   "depth_total": 696.0,
   "depth_without_door": null,
-  "height": 1860.0
+  "height": 1860.0,
+  "page_size_mm": [
+   697,
+   1860,
+   696
+  ]
  },
  "doors": [
   {
@@ -45,6 +50,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_03.png"
   ],
   "matched_by": "Q405",
-  "cost_usd": 0.0973
+  "cost_usd": 0.0973,
+  "page_url": "https://www.lge.co.kr/refrigerators/q405mee133"
  }
 }

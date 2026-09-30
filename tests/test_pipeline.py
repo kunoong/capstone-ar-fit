@@ -68,3 +68,11 @@ def test_도면이_없으면_추측하지_않고_알린다(tmp_path, no_network)
     with pytest.raises(pipeline.DrawingNotFound, match="직접 올려"):
         pipeline.product_from_model("B502S33", CATALOG, FakeClient(), "프롬프트", tmp_path)
     assert no_network == []
+
+
+def test_제품_페이지_크기를_주면_product_에_담기고_판정이_큰_값을_쓴다(tmp_path, no_network):
+    p = pipeline.product_from_model("Z509MEEF33", CATALOG, FakeClient(), "프롬프트", tmp_path / "Z509MEEF33",
+                                    page_size=[835, 1800, 730], page_url="https://www.lge.co.kr/x")
+    assert p["body"]["page_size_mm"] == [835, 1800, 730] and p["provenance"]["page_url"].endswith("/x")
+    v = judge(p, ROOM, {"x": 1500, "y": 100, "rotation": 0})
+    assert any("1787" in n and "1800" in n for n in v["meta"]["notes"])

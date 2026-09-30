@@ -5,7 +5,12 @@
   "width": 666.0,
   "depth_total": 737.0,
   "depth_without_door": null,
-  "height": 1787.0
+  "height": 1787.0,
+  "page_size_mm": [
+   666,
+   1787,
+   737
+  ]
  },
  "doors": [
   {
@@ -37,6 +42,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_04.png"
   ],
   "matched_by": "Z330",
-  "cost_usd": 0.1065
+  "cost_usd": 0.1065,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z330meef11"
  }
 }

@@ -5,7 +5,12 @@
   "width": 595.0,
   "depth_total": 688.0,
   "depth_without_door": null,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   595,
+   1855,
+   688
+  ]
  },
  "doors": [
   {
@@ -44,6 +49,7 @@
   ],
   "matched_by": "RR40*,RZ34*",
   "cost_usd": 0.0,
-  "shared_with": "RR40C7905AP"
+  "shared_with": "RR40C7905AP",
+  "page_url": "https://www.samsung.com/sec/refrigerators/one-door-rr40c9981apg-d2c/RR40C9981APG/"
  }
 }

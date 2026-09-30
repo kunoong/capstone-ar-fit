@@ -5,7 +5,12 @@
   "width": 799.0,
   "depth_total": 892.0,
   "depth_without_door": null,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   799,
+   1853,
+   892
+  ]
  },
  "doors": [
   {
@@ -49,6 +54,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-rk-f58.jpg"
   ],
   "matched_by": "RK**F58*",
-  "cost_usd": 0.039
+  "cost_usd": 0.039,
+  "page_url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rk80f58b1a-d2c/RK80F58B1A/"
  }
 }

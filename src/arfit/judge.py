@@ -235,7 +235,7 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         checks.append({"rule": f"서랍 — {dr.name}", "outcome": c, "detail": detail})
 
     overall = next(label for label, key in OVERALL_ORDER if key == "ok" or key in flags)
-    notes = []
+    notes = list(p.notes)
     if p.height is None:
         notes.append("제품 높이가 없어 위 여유와 높이 판정을 하지 않았고, 모든 가구가 막는다고 보았음")
 

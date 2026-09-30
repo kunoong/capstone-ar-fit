@@ -39,8 +39,12 @@ def fetch_drawing(model: str, catalog: list[dict], folder: pathlib.Path) -> tupl
     return top, files
 
 
-def product_from_model(model: str, catalog: list[dict], client, prompt: str, folder: pathlib.Path) -> dict:
-    """모델명으로 도면을 찾아 받고 자동 추출해 product.json 을 돌려준다. 비용·근거는 provenance 에 남긴다."""
+def product_from_model(model: str, catalog: list[dict], client, prompt: str, folder: pathlib.Path,
+                       page_size: list | None = None, page_url: str | None = None) -> dict:
+    """모델명으로 도면을 찾아 받고 자동 추출해 product.json 을 돌려준다. 비용·근거는 provenance 에 남긴다.
+
+    page_size 는 제조사 제품 페이지의 [가로, 높이, 깊이] mm. 주면 판정기가 도면과 비교해 큰 값을 쓴다.
+    """
     name = model.strip().upper()
     hit, files = fetch_drawing(name, catalog, folder)
     rec = extract(client, files, prompt, name)
@@ -51,4 +55,7 @@ def product_from_model(model: str, catalog: list[dict], client, prompt: str, fol
         "matched_by": hit["matched_by"],
         "cost_usd": rec["_run"]["usd"],
     })
+    if page_size:
+        product["body"]["page_size_mm"] = list(page_size)
+        product["provenance"]["page_url"] = page_url
     return product

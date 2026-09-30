@@ -5,7 +5,12 @@
   "width": 908.0,
   "depth_total": 683.0,
   "depth_without_door": 610.0,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   912,
+   1853,
+   683
+  ]
  },
  "doors": [
   {
@@ -66,6 +71,7 @@
   ],
   "matched_by": "RM***63*,RM***64*",
   "cost_usd": 0.0,
-  "shared_with": "RM70F63M2A"
+  "shared_with": "RM70F63M2A",
+  "page_url": "https://www.samsung.com/sec/refrigerators/french-door-rm90h64p2w-d2c/RM90H64P2W/"
  }
 }

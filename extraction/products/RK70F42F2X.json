@@ -5,7 +5,12 @@
   "width": 795.0,
   "depth_total": 683.0,
   "depth_without_door": 634.0,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   799,
+   1853,
+   697
+  ]
  },
  "doors": [
   {
@@ -51,6 +56,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc_01_02_02_02_4door_kf_f42_max_v2.jpg"
   ],
   "matched_by": "RK**F42*",
-  "cost_usd": 0.0476
+  "cost_usd": 0.0476,
+  "page_url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rk70f42f2x-d2c/RK70F42F2X/"
  }
 }

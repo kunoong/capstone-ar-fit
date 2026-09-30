@@ -5,7 +5,12 @@
   "width": 835.0,
   "depth_total": 730.0,
   "depth_without_door": null,
-  "height": 1787.0
+  "height": 1787.0,
+  "page_size_mm": [
+   835,
+   1787,
+   730
+  ]
  },
  "doors": [
   {
@@ -38,6 +43,7 @@
   "defaults_used": [
    "doors[].width=본체 폭/2"
   ],
-  "note": "도면에 제조사 표기가 없어 maker는 비워 둠. 상단 왼쪽 문은 90° 정도로 열린 모습만 그려져 있고 각도 표기가 없어 open_angle_max에 넣지 않음. 730은 평면도와 측면도 모두에서 도어 앞면부터 본체 후면까지의 전체 깊이로 표시되어 depth_total로 기입함. 111은 '도어 두께'로 표기된 값이며, 본체 앞면에서 도어 앞면까지의 거리로 그려져 있음. 문 열림 깊이와 서랍 인출 치수는 도면에 없음. depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 값으로 채움."
+  "note": "도면에 제조사 표기가 없어 maker는 비워 둠. 상단 왼쪽 문은 90° 정도로 열린 모습만 그려져 있고 각도 표기가 없어 open_angle_max에 넣지 않음. 730은 평면도와 측면도 모두에서 도어 앞면부터 본체 후면까지의 전체 깊이로 표시되어 depth_total로 기입함. 111은 '도어 두께'로 표기된 값이며, 본체 앞면에서 도어 앞면까지의 거리로 그려져 있음. 문 열림 깊이와 서랍 인출 치수는 도면에 없음. depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 값으로 채움.",
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z509meef33"
  }
 }
