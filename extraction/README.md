@@ -57,6 +57,23 @@ python extraction/score.py runs/<오늘>_claude-opus-5-5_auto --gold fixtures/go
 - 문서마다 토큰과 비용을 `_run` 에 남긴다. 이미 뽑은 문서는 다시 부르지 않는다
 - **그림 형식은 파일 내용으로 정한다.** LG 도면은 이름이 `.png` 인데 실제로는 webp 라서, 확장자로 보내면 400 이 난다
 
+## 모델명으로 도면 찾기
+
+```bash
+python extraction/find.py M876GBB231 RF85C90J1AP          # 도면 주소만
+python extraction/find.py Z509MEEF33 --download           # fixtures/raw/found/<모델>/ 에 받기
+python extraction/find.py Z509MEEF33 --extract            # 받아서 자동 추출 → products/<모델>.json (API 비용)
+python extraction/find.py --refresh                       # 제조사 페이지를 다시 읽어 목록 갱신
+python extraction/find_eval.py fixtures/find_eval_models.json   # 실제 모델명 55개로 평가
+```
+
+제조사 한국 설치 가이드 두 곳을 읽어 `fixtures/catalog.json`(도면 주소·모델 규칙, 그림 자체는 없음)을 만든다.
+
+- **LG** (`lge.co.kr/story/setup-guide/refrigerator-installation-guide`): 도면마다 모델 코드(M516 등)가 붙어 있고, 실제 모델명은 그 코드로 시작한다(M876GBB231 → M876). 그림의 대체 글(alt)에 제조사가 도면 수치를 글로 적어 두어서 크기(가로·높이·깊이)도 같이 저장한다
+- **삼성** (`samsung.com/sec/buying-guide/`): 그림 설명에 `RF85*`, `RM***91*`, `RS84D*50` 같은 모델 규칙이 적혀 있다. 여러 개가 맞으면 글자가 더 많이 정해진 규칙을 고른다
+- **못 찾으면 비슷한 모델로 추측하지 않고** "도면을 직접 올려 주세요"로 끝낸다. 규칙이 없는 그림(예: 삼성 김치플러스 3도어)과 두 대 묶음(페어) 그림은 쓰지 않는다
+- 도면 그림은 제조사 저작물이라 `fixtures/raw/` 에만 받는다(git 제외)
+
 ## 추출 프롬프트
 
 Claude 채팅창에 도면을 올리고 아래를 붙이면 된다. 결과 JSON 을 `runs/<날짜>_<모델>/` 에 문서별로 저장한 뒤 채점한다.

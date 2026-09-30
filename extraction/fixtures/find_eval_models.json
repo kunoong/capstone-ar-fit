@@ -1,0 +1,640 @@
+{
+ "collected": "2026-09-30",
+ "items": [
+  {
+   "maker": "LG",
+   "model": "M876GBB231",
+   "category": "4도어 냉장고 (상냉장·하냉동)",
+   "url": "https://www.lge.co.kr/refrigerators/m876gbb231",
+   "size_mm": [
+    914,
+    1860,
+    918
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "H876GBB442",
+   "category": "4도어 냉장고 (상냉장·하냉동)",
+   "url": "https://www.lge.co.kr/refrigerators/h876gbb442",
+   "size_mm": [
+    914,
+    1860,
+    918
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "T873MEE111",
+   "category": "4도어 냉장고 (상냉장·하냉동)",
+   "url": "https://www.lge.co.kr/refrigerators/t873mee111",
+   "size_mm": [
+    914,
+    1787,
+    918
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "G646GBB341",
+   "category": "4도어 냉장고 Fit & Max (빌트인형)",
+   "url": "https://www.lge.co.kr/refrigerators/g646gbb341",
+   "size_mm": [
+    914,
+    1860,
+    709
+   ],
+   "note": "깊이 여러 값: 제품 크기 (WxHxD, mm)=914 x 1,860 x 709; 제품 크기 - 후면핸들 미포함 (WxHxD, mm)=914 x 1,860 x 698"
+  },
+  {
+   "maker": "LG",
+   "model": "D646GBB021",
+   "category": "4도어 냉장고 Fit & Max (컨버터블 드로어)",
+   "url": "https://www.lge.co.kr/refrigerators/d646gbb021",
+   "size_mm": [
+    914,
+    1860,
+    709
+   ],
+   "note": "깊이 여러 값: 제품 크기 (WxHxD, mm)=914 x 1,860 x 709; 제품 크기 - 후면핸들 미포함 (WxHxD, mm)=914 x 1,860 x 698"
+  },
+  {
+   "maker": "LG",
+   "model": "Q405MEE133",
+   "category": "2도어 냉장고 Fit & Max",
+   "url": "https://www.lge.co.kr/refrigerators/q405mee133",
+   "size_mm": [
+    697,
+    1860,
+    696
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "D604MEE52",
+   "category": "일반 2도어 냉장고",
+   "url": "https://www.lge.co.kr/refrigerators/d604mee52",
+   "size_mm": [
+    831,
+    1860,
+    741
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "B502S33",
+   "category": "일반 냉장고",
+   "url": "https://www.lge.co.kr/refrigerators/b502s33",
+   "size_mm": [
+    780,
+    1800,
+    730
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "D215MHH13",
+   "category": "일반 2도어 냉장고 (소형)",
+   "url": "https://www.lge.co.kr/refrigerators/d215mhh13",
+   "size_mm": [
+    555,
+    1445,
+    637
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "S834MTE011",
+   "category": "양문형 냉장고",
+   "url": "https://www.lge.co.kr/refrigerators/s834mte011",
+   "size_mm": [
+    913,
+    1790,
+    913
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "S836MDS002",
+   "category": "양문형 냉장고",
+   "url": "https://www.lge.co.kr/refrigerators/s836mds002",
+   "size_mm": [
+    913,
+    1790,
+    913
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "S656MQQ143",
+   "category": "양문형 냉장고",
+   "url": "https://www.lge.co.kr/refrigerators/s656mqq143",
+   "size_mm": [
+    913,
+    1790,
+    735
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "X323MEF",
+   "category": "1도어 컨버터블 냉장고 (냉장전용)",
+   "url": "https://www.lge.co.kr/convertible-refrigerators/x323mef",
+   "size_mm": [
+    595,
+    1860,
+    707
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "X324SS7SK",
+   "category": "1도어 컨버터블 냉장고 Fit & Max (냉장전용)",
+   "url": "https://www.lge.co.kr/convertible-refrigerators/x324ss7sk",
+   "size_mm": [
+    598,
+    1860,
+    670
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "R321S",
+   "category": "1도어 컨버터블 냉장고 (냉장전용)",
+   "url": "https://www.lge.co.kr/convertible-refrigerators/r321s",
+   "size_mm": [
+    595,
+    1860,
+    670
+   ],
+   "note": "사양 표기: 전체크기 (WxHxD, mm) 595 x 1,860 x 670 (핸들 제외)"
+  },
+  {
+   "maker": "LG",
+   "model": "Y324GB3S",
+   "category": "1도어 컨버터블 냉동고 Fit & Max (냉동전용)",
+   "url": "https://www.lge.co.kr/convertible-refrigerators/y324gb3s",
+   "size_mm": [
+    598,
+    1860,
+    670
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z324SV3S",
+   "category": "1도어 컨버터블 김치냉장고 Fit & Max",
+   "url": "https://www.lge.co.kr/convertible-refrigerators/z324sv3s",
+   "size_mm": [
+    598,
+    1860,
+    670
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "K322SC",
+   "category": "1도어 컨버터블 김치냉장고",
+   "url": "https://www.lge.co.kr/convertible-refrigerators/k322sc",
+   "size_mm": [
+    595,
+    1860,
+    707
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z334GBB122",
+   "category": "김치냉장고 스탠드형 Fit & Max (3도어)",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z334gbb122",
+   "size_mm": [
+    666,
+    1860,
+    685
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z386MEE221",
+   "category": "김치냉장고 스탠드형 Fit & Max",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z386mee221",
+   "size_mm": [
+    697,
+    1860,
+    696
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z484GBB152",
+   "category": "김치냉장고 스탠드형 Fit & Max",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z484gbb152",
+   "size_mm": [
+    835,
+    1860,
+    685
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z490MEEF11",
+   "category": "김치냉장고 스탠드형",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z490meef11",
+   "size_mm": [
+    835,
+    1795,
+    838
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z509MEEF33",
+   "category": "김치냉장고 스탠드형",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z509meef33",
+   "size_mm": [
+    835,
+    1787,
+    730
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z403MEEF53",
+   "category": "김치냉장고 스탠드형 (4도어)",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z403meef53",
+   "size_mm": [
+    750,
+    1787,
+    795
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z330MEEF11",
+   "category": "김치냉장고 스탠드형",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z330meef11",
+   "size_mm": [
+    666,
+    1787,
+    737
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "K225LW121",
+   "category": "김치냉장고 뚜껑형 (2도어)",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/k225lw121",
+   "size_mm": [
+    920,
+    949,
+    691
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "K135LW123",
+   "category": "김치냉장고 뚜껑형",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/k135lw123",
+   "size_mm": [
+    666,
+    900,
+    612
+   ]
+  },
+  {
+   "maker": "LG",
+   "model": "Z135MEE123",
+   "category": "김치냉장고 뚜껑형 (1도어)",
+   "url": "https://www.lge.co.kr/kimchi-refrigerators/z135mee123",
+   "size_mm": [
+    666,
+    900,
+    612
+   ]
+  },
+  {
+   "maker": "삼성",
+   "model": "RM70F63M2A",
+   "category": "4도어 냉장고 키친핏 Max",
+   "url": "https://www.samsung.com/sec/refrigerators/french-door-rm70f63m2a-d2c/RM70F63M2A/",
+   "size_mm": [
+    912,
+    1853,
+    697
+   ],
+   "note": "사양 크기: 후면핸들 포함 : 912 × 1,853 × 697 mm / 후면핸들 미포함 : 912 × 1,853 × 683 mm / 크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002915091)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RM80F64L2A",
+   "category": "4도어 냉장고 키친핏 Max",
+   "url": "https://www.samsung.com/sec/refrigerators/french-door-rm80f64l2a-d2c/RM80F64L2A/",
+   "size_mm": [
+    912,
+    1853,
+    697
+   ],
+   "note": "사양 크기: 후면핸들 포함 : 912 × 1,853 × 697 mm / 후면핸들 미포함 : 912 × 1,853 × 683 mm / 크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000433427)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RM90H64P2W",
+   "category": "4도어 냉장고 키친핏 Max (패밀리허브)",
+   "url": "https://www.samsung.com/sec/refrigerators/french-door-rm90h64p2w-d2c/RM90H64P2W/",
+   "size_mm": [
+    912,
+    1853,
+    683
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002961598)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RM70F90M2D",
+   "category": "4도어 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/french-door-rm70f90m2d-d2c/RM70F90M2D/",
+   "size_mm": [
+    912,
+    1853,
+    930
+   ],
+   "note": "사양 크기: 후면핸들 포함 : 912 × 1,853 × 930 mm / 후면핸들 미포함 : 912 × 1,853 × 916 mm / 크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000434051)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RM70H91RMA",
+   "category": "4도어 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/french-door-rm70h91rma-d2c/RM70H91RMA/",
+   "size_mm": [
+    912,
+    1853,
+    916
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002945254)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RM80F91H1W",
+   "category": "4도어 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/french-door-rm80f91h1w-d2c/RM80F91H1W/",
+   "size_mm": [
+    912,
+    1853,
+    930
+   ],
+   "note": "사양 크기: 후면핸들 포함 : 912 × 1,853 × 930 mm / 후면핸들 미포함 : 912 × 1,853 × 916 mm / 크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000434011)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RS84DB5002CW",
+   "category": "양문형 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs84db5002cw-d2c/RS84DB5002CW/",
+   "size_mm": [
+    912,
+    1780,
+    892
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000385977)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RS84DG5202B4",
+   "category": "양문형 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs84dg5202b4-d2c/RS84DG5202B4/",
+   "size_mm": [
+    912,
+    1780,
+    892
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000396351)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RS70F65Q2F",
+   "category": "양문형 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs70f65q2f-d2c/RS70F65Q2F/",
+   "size_mm": [
+    912,
+    1786,
+    716
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000433343)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RS80F64J3F",
+   "category": "양문형 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs80f64j3f-d2c/RS80F64J3F/",
+   "size_mm": [
+    912,
+    1786,
+    716
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000434460)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RR40C7905AP",
+   "category": "1도어 냉장고 키친핏 (냉장전용, 컨버터블)",
+   "url": "https://www.samsung.com/sec/refrigerators/one-door-rr40c7805ap-d2c/RR40C7905AP/",
+   "size_mm": [
+    595,
+    1853,
+    688
+   ],
+   "note": "목록 URL 경로에는 rr40c7805ap 로 적혀 있으나 상세 페이지 제목·모델명은 RR40C7905AP / 크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000295065)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RR40C9981APG",
+   "category": "1도어 냉장고 키친핏 (정수기, 냉장전용)",
+   "url": "https://www.samsung.com/sec/refrigerators/one-door-rr40c9981apg-d2c/RR40C9981APG/",
+   "size_mm": [
+    595,
+    1855,
+    688
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000294913)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "BRR297231WW",
+   "category": "빌트인 냉장고",
+   "url": "https://www.samsung.com/sec/refrigerators/one-door-brr297231ww-d2c/BRR297231WW/",
+   "size_mm": [
+    540,
+    1775,
+    550
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000446156)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RB30F4051WW",
+   "category": "일반 냉장고 (상냉장·하냉동)",
+   "url": "https://www.samsung.com/sec/refrigerators/bottom-mount-freezer-rb30f4051ww-d2c/RB30F4051WW/",
+   "size_mm": [
+    595,
+    1700,
+    663
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002916641)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RT20FARL3S9",
+   "category": "일반 냉장고 (소형)",
+   "url": "https://www.samsung.com/sec/refrigerators/top-mount-freezer-rt20farl3s9-d2c/RT20FARL3S9/",
+   "size_mm": [
+    555,
+    1445,
+    637
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000433013)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RT40H15V3SW",
+   "category": "일반 냉장고 (소형)",
+   "url": "https://www.samsung.com/sec/refrigerators/one-door-rt40h15v3sw-d2c/RT40H15V3SW/",
+   "size_mm": [
+    494,
+    1189,
+    558
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002962270)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RR09BG014WW",
+   "category": "1도어 소형 냉장고 (냉장전용)",
+   "url": "https://www.samsung.com/sec/refrigerators/one-door-rr09bg014ww-d2c/RR09BG014WW/",
+   "size_mm": [
+    475,
+    842,
+    448
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000264141)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RK70F42F2X",
+   "category": "김치냉장고 스탠드형 4도어 키친핏 Max",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rk70f42f2x-d2c/RK70F42F2X/",
+   "size_mm": [
+    799,
+    1853,
+    697
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002902449)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RK70F49M1A",
+   "category": "김치냉장고 스탠드형 4도어",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rk70f49m1a-d2c/RK70F49M1A/",
+   "size_mm": [
+    799,
+    1853,
+    794
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002902471)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RK80F58B1A",
+   "category": "김치냉장고 스탠드형 4도어",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rk80f58b1a-d2c/RK80F58B1A/",
+   "size_mm": [
+    799,
+    1853,
+    892
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002902456)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RQ49DB9411AP",
+   "category": "김치냉장고 스탠드형 4도어",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq49db9411ap-d2c/RQ49DB9411AP/",
+   "size_mm": [
+    795,
+    1853,
+    794
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000396669)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RQ33DB7411AP",
+   "category": "김치냉장고 스탠드형 3도어 키친핏",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq33db7411ap-d2c/RQ33DB7411AP/",
+   "size_mm": [
+    695,
+    1853,
+    600
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000396967)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RQ33HB7411A",
+   "category": "김치냉장고 스탠드형 3도어 키친핏",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq33hb7411a-d2c/RQ33HB7411A/",
+   "size_mm": [
+    695,
+    1853,
+    600
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G002966346)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RQ33DG71J2ET",
+   "category": "김치냉장고 스탠드형 3도어",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq33dg71j2et-d2c/RQ33DG71J2ET/",
+   "size_mm": [
+    693,
+    1797,
+    649
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000396972)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RP13C1022Z1",
+   "category": "김치냉장고 뚜껑형",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-top-loading-rp13c1022s9-d2c/RP13C1022Z1/",
+   "size_mm": [
+    650,
+    920,
+    575
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000294883)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RP22C3111Z1",
+   "category": "김치냉장고 뚜껑형",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-top-loadingrp22c3111z1-d2c/RP22C3111Z1/",
+   "size_mm": [
+    925,
+    973,
+    702
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000295000)에서 가져옴"
+  },
+  {
+   "maker": "삼성",
+   "model": "RP22C3231Z3",
+   "category": "김치냉장고 뚜껑형",
+   "url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-top-loading-rp22c3231z3-d2c/RP22C3231Z3/",
+   "size_mm": [
+    925,
+    973,
+    702
+   ],
+   "note": "크기는 상세 페이지 스펙 영역이 불러오는 samsung.com/sec/xhr/pf/compGoodsSpecList 응답(goodsId G000295292)에서 가져옴"
+  }
+ ]
+}
