@@ -7,6 +7,7 @@ from shapely.ops import unary_union
 
 from . import geometry as g
 from .model import InputError, _num, _positive, normalize
+from .route import CARRY_MARGIN, check_route, parse_route
 
 PASS, BORDER, LIMITED, FAIL = "통과", "경계", "제한", "실패"
 
@@ -166,6 +167,14 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
     elif c == BORDER:
         flags.add("border")
 
+    route = parse_route(room_raw.get("route"))
+    for rc in check_route(route, p.width, p.depth_total, p.depth_without_door, p.height, err):
+        checks.append(rc)
+        if rc["outcome"] == FAIL:
+            flags.add("body")
+        elif rc["outcome"] == BORDER:
+            flags.add("border")
+
     zone = place(g.clearance_zone(p))
     c = classify(zone, room, zone_obs, err)
     need = f"뒤 {p.rear:.0f}mm, 옆 {max(p.side, p.side_hinge_extra):.0f}mm"
@@ -236,6 +245,8 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
 
     overall = next(label for label, key in OVERALL_ORDER if key == "ok" or key in flags)
     notes = list(p.notes)
+    if route:
+        notes.append(f"반입은 냉장고를 세워서 옮긴다고 보고 운반 여유 {CARRY_MARGIN:.0f}mm 를 더했음")
     if p.height is None:
         notes.append("제품 높이가 없어 위 여유와 높이 판정을 하지 않았고, 모든 가구가 막는다고 보았음")
 

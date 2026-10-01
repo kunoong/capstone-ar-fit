@@ -49,6 +49,7 @@ class Product:
     defaults_used: list[str] = field(default_factory=list)
     calibration: dict = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    depth_without_door: float | None = None
 
 
 class InputError(ValueError):
@@ -282,4 +283,5 @@ def normalize(raw: dict) -> Product:
         defaults_used=used + list((raw.get("provenance") or {}).get("defaults_used", [])),
         calibration=calib,
         notes=size_notes,
+        depth_without_door=_num(body.get("depth_without_door")),
     )
