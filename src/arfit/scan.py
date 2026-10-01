@@ -37,6 +37,7 @@ ON_EDGE_M = 0.15         # 벽 양 끝이 방 둘레에서 이만큼 안이면 �
 OBJ_SNAP_DEG = 5.0       # 가구가 벽과 이만큼 안으로 틀어져 있으면 반듯하게 편다
 THIN_WALL_MM = 50        # 안쪽 벽을 장애물로 넣을 때 두께
 MIN_AREA_M2 = 1.0
+DOOR_SINGLE_M = 1.0      # 이보다 넓은 문은 두 짝으로 본다 (문 여는 자리 깊이 = 폭의 절반)
 
 
 def _kind(category) -> str:
@@ -264,6 +265,33 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
                 w.y - w.h / 2, w.y + w.h / 2)
             notes.append(f"방 둘레가 아닌 벽({w.w * 1000:.0f}mm)을 두께 {THIN_WALL_MM}mm 장애물로 넣었습니다 (붙박이장 앞 등)")
 
+    # 문 앞은 막으면 안 되는 자리 — room.json 에 아직 칸이 없어서(#4 keep_clear 제안) 그동안 장애물로 넣는다.
+    # RoomPlan 은 문이 어느 쪽으로 몇 짝 열리는지 안 준다: 넓은 쪽(방 쪽)으로, 한 짝이면 문 폭, 1m 넘으면 두 짝으로 보고 폭의 절반
+    room_shape = Polygon(poly)
+    for door in [Box(d) for d in scan.get("doors") or []]:
+        a, b = (_rotate(p, turn) for p in door.segment())
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        n = _unit(-(b[1] - a[1]), b[0] - a[0])          # 문 면에 수직인 방향
+        want = door.w if door.w <= DOOR_SINGLE_M else door.w / 2
+
+        def free(sign):
+            # 문 가운데에서 그쪽으로 방 둘레까지 얼마나 비어 있나
+            far = (mid[0] + sign * n[0] * 10, mid[1] + sign * n[1] * 10)
+            hit = LineString([mid, far]).intersection(room_shape)
+            return 0.0 if hit.is_empty else hit.length
+
+        sign = 1 if free(1) >= free(-1) else -1
+        depth = min(want, free(sign))
+        if depth <= 0:
+            continue
+        far_a = (a[0] + sign * n[0] * depth, a[1] + sign * n[1] * depth)
+        far_b = (b[0] + sign * n[0] * depth, b[1] + sign * n[1] * depth)
+        xs, ys = [a[0], b[0], far_a[0], far_b[0]], [a[1], b[1], far_a[1], far_b[1]]
+        add("문 여는 자리", min(xs), min(ys), max(xs), max(ys), door.y - door.h / 2, door.y + door.h / 2)
+    if scan.get("doors"):
+        notes.append(f"문 {len(scan['doors'])}개 앞을 '문 여는 자리' 장애물로 막았습니다 — 열리는 쪽·짝 수를 몰라 넓은 쪽으로, "
+                     "한 짝이면 문 폭, 1m 넘으면 폭의 절반 깊이로 잡았습니다")
+
     objects = [Box(o) for o in scan.get("objects", [])]
     fridges = [o for o in objects if o.kind == "refrigerator"]
     if len(fridges) == 1 and not keep_fridge:
@@ -295,7 +323,7 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
             notes.append(f"깊이가 {min(o.w, o.d) * 1000:.0f}mm 뿐인 {NAMES.get(o.kind, o.kind)}은(는) 장 문짝으로 보고 장애물로 두었습니다")
     if tilted:
         notes.append(f"벽과 많이 틀어진 가구는 감싸는 사각형으로 넣었습니다 — 실제보다 큽니다: {', '.join(tilted)}")
-    for key, label in (("doors", "문"), ("windows", "창문"), ("openings", "뚫린 곳")):
+    for key, label in (("windows", "창문"), ("openings", "뚫린 곳")):
         if scan.get(key):
             notes.append(f"{label} {len(scan[key])}개는 아직 room.json 에 넣지 않았습니다")
 

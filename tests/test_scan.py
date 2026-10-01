@@ -141,7 +141,7 @@ def test_예시_파일을_명령줄로_바꾼다(tmp_path, capsys):
 
 
 def make_room(walls, floor_corners=None, size=(4.0, 3.0), turn_deg=-8.0, offset=(2.0, 0.5), floor_y=-1.2,
-              height=2.5, objects=(), wrap=False):
+              height=2.5, objects=(), doors=(), wrap=False):
     """벽 선분과 바닥 모서리를 방 좌표(m)로 주면 RoomPlan 모양으로 만든다 — 지어낸 방을 그리기 위한 도구.
     바닥은 자기 좌표 (x, y, 0) 로 적고, 자기 y 가 평면의 -z 방향이다 (RoomPlan 바닥 상자의 놓임)"""
     t = math.radians(turn_deg)
@@ -159,6 +159,11 @@ def make_room(walls, floor_corners=None, size=(4.0, 3.0), turn_deg=-8.0, offset=
         scan["walls"].append({"category": {"wall": {}}, "dimensions": [length, height, 0], "polygonCorners": [],
                               "transform": _transform(world((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), along(*d),
                                                       floor_y + height / 2)})
+    for a, b in doors:
+        length = math.dist(a, b)
+        d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        scan["doors"].append({"category": {"door": {"isOpen": False}}, "dimensions": [length, 2.1, 0],
+                              "transform": _transform(world((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), along(*d), floor_y + 1.05)})
     if floor_corners:
         cx, cz = size[0] / 2, size[1] / 2
         (fx, fz), (ux, uz), (vx, vz) = world(cx, cz), along(1, 0), along(0, -1)
@@ -252,3 +257,14 @@ def test_벽에_붙은_가구가_벽_밖으로_조금_나가면_방_안으로_�
     objs = [("bed", (2.8, 1.0, 1.21, 2.0), (0, 0.5))]                        # 오른쪽 벽을 10mm 넘음
     rect = convert(make_room(LIVING_WALLS, LIVING_FLOOR, objects=objs))[0]["obstacles"][0]["rect"]
     assert rect[0] + rect[2] == 4000
+
+
+def test_문_앞은_방_쪽으로_문_여는_자리로_막는다():
+    # #4 keep_clear 가 정해지기 전까지 장애물로 — 열리는 쪽·짝 수를 몰라 넓은 쪽으로
+    doors = [((0, 1.0), (0, 1.8)),          # 왼쪽 벽 방문 0.8m — 한 짝: 깊이 = 문 폭
+             ((2.5, 1.0), (2.5, 2.2))]      # 칸막이에 붙은 장 문 1.2m — 두 짝: 깊이 = 폭의 절반, 넓은 왼쪽으로
+    room, notes = convert(make_room(LIVING_WALLS + [DIVIDER], LIVING_FLOOR, doors=doors))
+    zones = [o for o in room["obstacles"] if o["name"].startswith("문 여는 자리")]
+    assert [z["rect"] for z in zones] == [[0, 1000, 800, 800], [1900, 1000, 600, 1200]]
+    assert all(z["height"] == 2100 for z in zones)
+    assert any("문 2개 앞을" in n for n in notes)
