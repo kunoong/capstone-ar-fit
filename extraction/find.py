@@ -16,6 +16,7 @@ from arfit.finddrawing import LG_PAGE, SAMSUNG_PAGE, find, parse_lg, parse_samsu
 from arfit.pipeline import fetch_drawing, product_from_model
 
 CATALOG = ROOT / "fixtures" / "catalog.json"
+SAMSUNG_GOODS = ROOT / "fixtures" / "samsung_goods.json"
 FOUND = ROOT / "fixtures" / "raw" / "found"
 
 
@@ -25,6 +26,18 @@ def page(url: str) -> str:
         headers["Referer"] = LG_REFERER
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
         return r.read().decode("utf-8", errors="replace")
+
+
+def samsung_goods(refresh_now: bool) -> dict:
+    """삼성 모델명 → 상품 번호 목록 (제품 페이지 크기용). 목록 API 가 40초쯤 걸려 저장해 두고 쓴다."""
+    from arfit.pagesize import samsung_index
+    if refresh_now or not SAMSUNG_GOODS.exists():
+        idx = samsung_index()
+        SAMSUNG_GOODS.write_text(json.dumps({"made": f"{datetime.datetime.now().astimezone():%Y-%m-%d}", "goods": idx},
+                                            ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"삼성 상품 목록을 새로 만들었습니다: {len(idx)}개 모델")
+        return idx
+    return json.loads(SAMSUNG_GOODS.read_text(encoding="utf-8"))["goods"]
 
 
 def refresh() -> dict:
@@ -69,7 +82,12 @@ def main():
         if not load_key():
             sys.exit("ANTHROPIC_API_KEY 가 없습니다 (.env)")
         import anthropic
-        product = product_from_model(model, cat["entries"], anthropic.Anthropic(), load_prompt(ROOT / "README.md"), dest)
+
+        from arfit.pagesize import page_size
+        size, size_url = page_size(top["maker"], model, samsung_goods(a.refresh) if top["maker"] == "삼성" else None)
+        print(f"  제품 페이지 크기 {size or '못 가져옴 — 도면 크기만 씀'}")
+        product = product_from_model(model, cat["entries"], anthropic.Anthropic(), load_prompt(ROOT / "README.md"), dest,
+                                     page_size=size, page_url=size_url)
         out = ROOT / "products" / f"{model.upper()}.json"
         out.write_text(json.dumps(product, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"  자동 추출 ${product['provenance']['cost_usd']:.3f} → {out.relative_to(REPO)}")

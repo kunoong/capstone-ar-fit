@@ -68,6 +68,9 @@ python extraction/find_eval.py fixtures/find_eval_models.json   # 실제 모델�
 python extraction/build_library.py        # 도면이 있는 실제 모델 30개를 자동 추출해 products/ 에 (크기 대조 포함)
 ```
 
+`--extract` 는 **제조사 제품 페이지 크기도 자동으로 가져와** product.json 의 `body.page_size_mm` 에 넣는다(`arfit.pagesize`). 판정기는 도면 크기와 비교해 큰 값을 쓴다(#42).
+LG 는 제품 페이지 주소가 모델명으로 정해지고, 삼성은 분류 목록 API 로 모델명 → 상품 번호를 찾아 사양 API 에서 읽는다(삼성 목록은 `fixtures/samsung_goods.json` 에 저장, git 제외). 못 찾으면 비슷한 모델 값으로 채우지 않고 도면 크기만 쓴다.
+
 코드에서 쓸 때는 `arfit.pipeline.product_from_model(모델명, 목록, client, 프롬프트, 폴더)` 하나로 도면 찾기 → 받기 → 자동 추출 → product.json 이 된다. 도면이 없으면 `DrawingNotFound` 를 낸다(판정 API 에서 "도면을 올려 주세요" 로 쓰면 된다).
 
 제조사 한국 설치 가이드 두 곳을 읽어 `fixtures/catalog.json`(도면 주소·모델 규칙, 그림 자체는 없음)을 만든다.
