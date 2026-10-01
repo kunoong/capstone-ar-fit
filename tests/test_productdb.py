@@ -102,3 +102,13 @@ def test_제품_목록_폴더는_없는_것만_채운다(db, tmp_path):
     assert db.seed_library(folder) == 2
     assert db.count() == 3
     assert db.get("lg_g646")["maker"] == "고친 것"
+
+
+def test_같은_회사의_다른_이름은_찾기용_칸에서_하나로(db):
+    # 추출 결과에 "Samsung", "삼성전자", "삼성" 이 섞여 있다 — product.json 원본은 그대로 둔다
+    for i, maker in enumerate(["Samsung", "삼성전자", "삼성", "LG전자", None]):
+        assert db.put(dict(main_products()[i], maker=maker))["maker"] in ("삼성", "LG", "")
+    assert len(db.search(maker="삼성")) == 3
+    assert len(db.search(maker="SAMSUNG")) == 3
+    assert len(db.search(maker="lg")) == 1
+    assert db.get("lg_g646")["maker"] == "Samsung"
