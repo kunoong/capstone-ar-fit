@@ -291,7 +291,8 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
             tilted.append(f"{NAMES.get(o.kind, o.kind)} {abs(off):.0f}°")
         add(NAMES.get(o.kind, o.kind or "가구"), x0, y0, x1, y1, o.y - o.h / 2, o.y + o.h / 2)
         if min(o.w, o.d) * 1000 < THIN_WALL_MM:
-            notes.append(f"깊이가 {min(o.w, o.d) * 1000:.0f}mm 뿐인 {NAMES.get(o.kind, o.kind)}이(가) 있습니다 — 장 문짝일 수 있습니다 (그대로 둠)")
+            # 붙박이장 문짝이 얇은 수납장으로 잡히곤 한다. 빼지 않는다 — 문짝 앞에 가전을 놓지 않도록
+            notes.append(f"깊이가 {min(o.w, o.d) * 1000:.0f}mm 뿐인 {NAMES.get(o.kind, o.kind)}은(는) 장 문짝으로 보고 장애물로 두었습니다")
     if tilted:
         notes.append(f"벽과 많이 틀어진 가구는 감싸는 사각형으로 넣었습니다 — 실제보다 큽니다: {', '.join(tilted)}")
     for key, label in (("doors", "문"), ("windows", "창문"), ("openings", "뚫린 곳")):

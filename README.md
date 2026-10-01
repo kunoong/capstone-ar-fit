@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API, 입력 검사, 스캔 파일 변환까지 테스트 205개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API, 입력 검사, 스캔 파일 변환까지 테스트 206개가 통과한다.
 실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
@@ -114,7 +114,7 @@ uv run python -m arfit.scan 스캔.json -o room.json                 # --error 3
 uv run python -m arfit.scan examples/samples/scan_roomplan_가짜.json # 가짜 예시로 해 보기
 ```
 
-실제 스캔(#3, 침실 3.13 × 3.32m)에서 반듯한 사각형 방과 가구 4개가 나오고 방 입력 화면에서 열리는 것을 확인했다. 실제 파일은 개인 공간 자료라 저장소에 넣지 않았고, 테스트는 같은 모양의 가짜 스캔으로 한다.
+실제 스캔(#3, 침실 3.13 × 3.32m)에서 반듯한 사각형 방과 가구 4개가 나오고 방 입력 화면에서 열리는 것을 확인했다. 실제 파일은 개인 공간 자료라 저장소에 넣지 않았고, 테스트는 지어낸 방으로 한다.
 
 ## 문서
 
