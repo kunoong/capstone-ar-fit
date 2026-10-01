@@ -17,7 +17,7 @@ SpaceCheck은 스스로 "측정 도구가 아니라 시각화 도구"라고 말�
 extraction/     1. 추출기 — 도면 → 제품 치수·문 정보 (시험 도구와 정답표)
 src/arfit/      2. 판정기 — 제품 + 방 + 배치 → 판정과 이유 (첫 버전)
 examples/       판정기 사용 예와 판정 결과 샘플
-web/            3. 웹 화면 — 판정 결과 보기(샘플), 방 입력 → room.json, 배치는 예정
+web/            3. 웹 화면 — 판정 결과 보기(샘플), 방 입력 → room.json, 냉장고 배치 → placement
 ar/             4. AR — 같은 판정을 실제 공간 위에 (예정)
 docs/           설계, 역할 분담, 로그
 ```
@@ -34,7 +34,8 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍을 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB 까지 테스트 108개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 209개가 통과한다.
+실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ".[dev]"
@@ -44,11 +45,12 @@ uv run python examples/run_example.py            # 4가지 상황의 판정 결�
 
 `examples/out/verdict_*.json` 이 화면 쪽에서 그대로 쓸 수 있는 판정 결과 샘플이고, 같은 이름의 `room_*.json` 은 그때의 방이다.
 
-웹 화면 뼈대는 빌드 없이 정적 파일로 돼 있다. 저장소 루트(`capstone-ar-fit` 폴더, `README.md` 가 있는 곳)에서 서버를 띄운다.
+웹 화면은 빌드 없이 정적 파일로 돼 있고, 판정은 판정 API 서버가 한다. 저장소 루트(`capstone-ar-fit` 폴더, `README.md` 가 있는 곳)에서 서버 하나만 띄우면 화면과 판정이 같이 된다.
 
 ```bash
 cd capstone-ar-fit                               # README.md 가 있는 폴더로
-python -m http.server 8000
+uv pip install -e ".[server]"                    # 처음 한 번 (dev 에도 들어 있음)
+uv run uvicorn arfit.api:app --reload
 ```
 
 브라우저 주소: http://localhost:8000/web/
@@ -56,14 +58,28 @@ python -m http.server 8000
 | 화면 | 주소 | 하는 일 |
 |---|---|---|
 | 판정 결과 | `/web/` | 판정 결과 샘플 4개를 평면도와 이유로 보기 |
-| 방 입력 | `/web/room.html` | 사각형 방과 가구를 넣어 `room.json` 저장·불러오기, 가구는 끌어서 옮김. 천장 높이와 가구 아랫면·윗면(상부장)도 넣을 수 있음 |
+| 방 입력 · 배치 | `/web/room.html` | 사각형 방과 가구를 넣어 `room.json` 저장·불러오기, 가구는 끌어서 옮김. 천장 높이와 가구 아랫면·윗면(상부장)도 넣을 수 있음. 샘플 냉장고를 골라 끌어 놓고 0/90/180/270° 로 돌려 `placement.json` 저장 (x, y 는 뒷면 왼쪽 모서리). **옮길 때마다 바로 판정** — 문이 도는 영역을 결과 색으로 겹쳐 그리고, 몇 도까지 열리는지와 이유를 보여 줌 |
 
 화면이 안 보이면 다음을 확인한다.
 
-- 서버는 **저장소 루트**에서 띄운다. 그 위 폴더나 `web/` 안에서 띄우면 404 가 난다. 화면이 `../examples/out/` 의 샘플을 읽기 때문이다.
-- 주소는 끝의 `/web/` 까지 넣는다. `http://localhost:8000` 만 열면 폴더 목록이 뜬다.
+- 서버는 **저장소 루트**에서 띄운다. 그 위 폴더나 `web/` 안에서 띄우면 404 가 난다. 화면이 `../examples/` 의 샘플을 읽기 때문이다.
+- 주소는 끝의 `/web/` 까지 넣는다.
 - `index.html` 을 더블클릭해 `file://` 로 열면 브라우저가 JSON 읽기를 막는다. 반드시 서버로 연다.
-- Windows 에서 `python` 이 안 되면 `py -m http.server 8000`, 포트가 쓰이고 있으면 다른 번호(`8001`)를 쓴다.
+- `python -m http.server 8000` 으로 띄워도 화면은 나오지만 **판정은 안 된다**(판정 API 가 없어서). 배치 화면에 안내가 뜬다.
+- 포트가 쓰이고 있으면 `--port 8001` 처럼 다른 번호를 쓴다.
+
+### 판정 API
+
+판정기를 웹에서 부르는 서버(FastAPI)다. 위에서 띄운 그 서버다.
+
+| 요청 | 하는 일 |
+|---|---|
+| `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
+| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
+| `GET /products/{id}` | product.json 하나 |
+
+- 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
+- 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
 
 ### 판정 API
 
@@ -79,7 +95,10 @@ uv run uvicorn arfit.api:app --reload            # 저장소 루트에서
 | `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
 | `GET /products?maker=LG&q=G646` | 제품 찾기 — 제조사(정확히), 모델명 일부. 둘 다 없으면 전부. `human_checked` 가 거짓이면 사람 확인 전 |
 | `GET /products/{id}` | product.json 하나 |
-| `POST /products?id=...` | product.json 넣기. id 를 안 주면 모델명으로 만든다. 새로 넣으면 201, 같은 id 를 바꾸면 200. 판정기가 못 읽는 제품은 400 |
+| `POST /products?id=...` | product.json **새로** 넣기 (201). id 를 안 주면 모델명으로 만든다. 같은 id 가 이미 있으면 **409** — 모르고 덮어쓰지 않도록 |
+| `PUT /products/{id}` | product.json 넣거나 **바꾸기**. 없으면 201, 있으면 200 |
+
+넣을 때 판정기가 못 읽는 제품, NaN·무한대가 든 제품, 폭·깊이가 0 이하인 제품은 **400** 으로 거절하고 저장하지 않는다.
 
 - 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
 - 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
@@ -105,6 +124,7 @@ uv run python -m arfit.productdb list --maker 삼성 --q rf                     
 | `docs/07_역할분담.md` | 누가 무엇을 맡나 |
 | `docs/09_로그.md` | 진행 기록 |
 | `extraction/README.md` | 추출 틀, 프롬프트, 시험 방법 |
+| `evaluation/README.md` | **실측 20곳 기록 방법과 채점 기준** (데이터 보기 전에 정함) |
 
 ## 이전 주제
 

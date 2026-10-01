@@ -1,0 +1,66 @@
+{
+ "model": "Z484GBB152",
+ "maker": null,
+ "body": {
+  "width": 835.0,
+  "depth_total": 675.0,
+  "depth_without_door": null,
+  "height": 1860.0,
+  "page_size_mm": [
+   835,
+   1860,
+   685
+  ]
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 417.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 417.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  }
+ ],
+ "drawers": [
+  {
+   "name": "서랍",
+   "pullout": 437.0
+  }
+ ],
+ "result_values": {
+  "door_side_protrusion_max": 122.0,
+  "depth_open90": 1048.0
+ },
+ "clearance": {
+  "rear": 25.0,
+  "side": 4.0,
+  "top": 15.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.depth_open90=전체 깊이 675 + 90° 앞 돌출 373 로 계산"
+  ],
+  "note": "도면에 없는 값은 스키마상 null을 쓸 수 없어 빈 문자열로 표기했고, depth_open_at_angle도 해당 값이 없어 angle 0, depth 빈 문자열로 채웠음. 제조사 표기 없음. 냉장고 장 권장 치수는 폭 843, 높이 1,875, 깊이 700 이상. 675는 문 두께(66)를 포함한 전체 깊이로 판단했고, 문 제외 본체 깊이는 도면에 적혀 있지 않음. 110° 열림 각도는 상단 왼쪽 문에만 표시되어 있어 오른쪽 문 각도는 미기재. 122는 110° 열림 시 '측면 최소 필요 거리'. 373은 오른쪽 문을 약 90°로 연 상태에서 문 앞면 기준 돌출 길이로 판단했으나 각도가 명시되지 않아 확신이 낮음. 42와 860은 서랍 관련 높이 치수로 보여 칸에 넣지 않음. 437은 서랍 최대 인출 거리.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_04.png"
+  ],
+  "matched_by": "Z484",
+  "cost_usd": 0.1132,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z484gbb152"
+ }
+}

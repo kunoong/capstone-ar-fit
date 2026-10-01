@@ -1,0 +1,55 @@
+{
+ "model": "Z386MEE221",
+ "maker": null,
+ "body": {
+  "width": 697.0,
+  "depth_total": 696.0,
+  "depth_without_door": null,
+  "height": 1860.0,
+  "page_size_mm": [
+   697,
+   1860,
+   696
+  ]
+ },
+ "doors": [
+  {
+   "name": "문",
+   "hinge": "right",
+   "width": 697.0,
+   "thickness": 66.0,
+   "max_angle": 110
+  }
+ ],
+ "drawers": [
+  {
+   "name": "서랍",
+   "pullout": 400.0
+  }
+ ],
+ "result_values": {
+  "door_side_protrusion_max": 220.0
+ },
+ "clearance": {
+  "rear": 4.0,
+  "side": 4.0,
+  "top": 9.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [],
+  "note": "도면에 제조사 표기는 없습니다(도면 스타일상 LG로 보이지만 확인되지 않음). 상단 문은 1개이며 경첩은 오른쪽에 있고, 그 아래는 서랍 구성으로 보입니다. 정확히 맞는 문 구성 선택지가 없어 '1문 오른쪽 경첩'으로 지정했습니다. 110° 열림 시 전면선에서 문 끝까지 657로 표기되어 있으나, 이는 전체 깊이가 아닌 돌출 길이이므로 depth_open_at_angle 의 깊이는 비워 두었습니다. 220은 110° 최대 열림 시 측면 최소 필요 거리(문 측면 돌출)이며 90° 기준 값이 아닙니다. 설치 공간 높이는 1869, 깊이는 700 이상으로 표기되어 있습니다. 중간 구획 관련 치수로 42와 860이 표기되어 있습니다.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_04.png"
+  ],
+  "matched_by": "Z386",
+  "cost_usd": 0.1182,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z386mee221"
+ }
+}

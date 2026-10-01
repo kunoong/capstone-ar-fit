@@ -1,0 +1,96 @@
+// 냉장고 배치 → placement — 화면(DOM)과 상관없는 계산만 모았다 (Node 에서도 시험할 수 있게).
+// 약속은 docs/02_설계.md 의 placement: x, y 는 제품 뒷면 왼쪽 모서리, rotation 은 0/90/180/270.
+// 회전은 판정기(src/arfit/geometry.py 의 place)와 같다 — (x, y) 를 축으로 돌린 뒤 옮긴다.
+// y 가 아래로 커지는 평면이라 90° 는 화면에서 시계 방향이다.
+
+export const ROTATIONS = [0, 90, 180, 270];
+export const SAMPLE_PRODUCTS = ["product_s836.json", "product_rm70f90.json"];
+
+// product.json → 평면에서 차지하는 크기. 폭 × 전체 깊이(문 포함)
+export function productBox(raw) {
+  const w = Number(raw?.body?.width);
+  const d = Number(raw?.body?.depth_total);
+  if (!(w > 0 && d > 0)) throw new Error("product.json 에 body.width 와 body.depth_total 이 없습니다");
+  const height = raw.body.height == null ? null : Number(raw.body.height);
+  return { model: String(raw.model ?? ""), maker: String(raw.maker ?? ""), w, d, height };
+}
+
+// 배치된 제품이 평면에서 차지하는 사각형 [x0, y0, x1, y1]
+export function footprint(p, box) {
+  const { x, y } = p;
+  const { w, d } = box;
+  switch (p.rotation) {
+    case 0: return [x, y, x + w, y + d];
+    case 90: return [x - d, y, x, y + w];
+    case 180: return [x - w, y - d, x, y];
+    case 270: return [x, y - w, x + d, y];
+    default: throw new Error("rotation 은 0, 90, 180, 270 중 하나여야 합니다");
+  }
+}
+
+// 사각형 왼쪽 위가 (x0, y0) 이 되게 하는 뒷면 왼쪽 모서리 — footprint 의 반대
+export function anchorAt(x0, y0, rotation, box) {
+  const { w, d } = box;
+  switch (rotation) {
+    case 0: return { x: x0, y: y0 };
+    case 90: return { x: x0 + d, y: y0 };
+    case 180: return { x: x0 + w, y: y0 + d };
+    case 270: return { x: x0, y: y0 + w };
+    default: throw new Error("rotation 은 0, 90, 180, 270 중 하나여야 합니다");
+  }
+}
+
+// 문이 있는 앞면이 향하는 쪽 — 0° 면 아래(방 안쪽)
+export function frontSide(rotation) {
+  return { 0: "아래", 90: "왼쪽", 180: "위", 270: "오른쪽" }[rotation];
+}
+
+// 사각형을 방(0,0 ~ width,depth) 안으로 밀어 넣는다. 방보다 크면 왼쪽 위에 붙인다
+export function clampInRoom(p, box, room) {
+  const [x0, y0, x1, y1] = footprint(p, box);
+  const shift = (lo, hi, size) => (lo < 0 || hi - lo > size ? -lo : hi > size ? size - hi : 0);
+  return { ...p, x: p.x + shift(x0, x1, room.width), y: p.y + shift(y0, y1, room.depth) };
+}
+
+// 가운데를 그대로 두고 돌린다 (돌린 뒤 방 밖으로 나가면 안으로 민다).
+// 10mm 로 맞추지 않는다 — 폭과 깊이 차이가 10mm 로 안 나눠지면 돌릴 때마다 조금씩 밀려서
+export function rotateTo(p, rotation, box, room) {
+  const [x0, y0, x1, y1] = footprint(p, box);
+  const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  const [bw, bd] = rotation % 180 === 0 ? [box.w, box.d] : [box.d, box.w];
+  const a = anchorAt(cx - bw / 2, cy - bd / 2, rotation, box);
+  return clampInRoom({ ...p, ...a, rotation }, box, room);
+}
+
+// 처음 놓는 자리 — 위쪽 벽(y = 0)에 뒷면을 붙이고 가로 가운데
+export function initialPlacement(box, room, snap = (v) => v) {
+  return clampInRoom({ x: snap((room.width - box.w) / 2), y: 0, rotation: 0 }, box, room);
+}
+
+// 판정기로 보낼 placement (docs/02_설계.md)
+export function toPlacementJson(p, box) {
+  return { product: box.model, x: p.x, y: p.y, rotation: p.rotation };
+}
+
+export function fromPlacementJson(raw) {
+  const x = Number(raw?.x);
+  const y = Number(raw?.y);
+  const rotation = Number(raw?.rotation ?? 0);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error("placement 의 x, y 가 숫자가 아닙니다");
+  if (!ROTATIONS.includes(rotation)) throw new Error("rotation 은 0, 90, 180, 270 중 하나여야 합니다");
+  return { product: raw.product == null ? null : String(raw.product), x, y, rotation };
+}
+
+// 알려 주기만 할 것 — 들어가는지는 판정기가 정한다
+export function checkPlacement(p, box, room) {
+  const warnings = [];
+  const [x0, y0, x1, y1] = footprint(p, box);
+  if (x0 < 0 || y0 < 0 || x1 > room.width || y1 > room.depth) warnings.push("냉장고가 방 밖으로 나가 있습니다");
+  for (const o of room.obstacles ?? []) {
+    // 냉장고 높이보다 위에 뜬 가구(상부장)는 평면에서 겹쳐도 된다
+    const bottom = o.bottom ?? 0;
+    if (box.height != null && bottom >= box.height) continue;
+    if (x0 < o.x + o.w && o.x < x1 && y0 < o.y + o.d && o.y < y1) warnings.push(`냉장고가 ${o.name || "가구"}와(과) 겹칩니다`);
+  }
+  return warnings;
+}

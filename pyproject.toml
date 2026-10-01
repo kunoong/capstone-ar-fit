@@ -7,6 +7,7 @@ dependencies = ["shapely>=2.0"]
 
 [project.optional-dependencies]
 server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+extract = ["anthropic>=1.0"]
 dev = ["pytest>=8.0", "httpx>=0.27", "arfit[server]"]
 
 [build-system]

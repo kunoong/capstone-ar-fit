@@ -1,0 +1,58 @@
+{
+ "model": "RS84DB5002CW",
+ "maker": "Samsung",
+ "body": {
+  "width": 912.0,
+  "depth_total": 915.0,
+  "depth_without_door": 810.0,
+  "height": 1780.0,
+  "page_size_mm": [
+   912,
+   1780,
+   892
+  ]
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 165
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 456.0,
+   "thickness": null,
+   "max_angle": 170
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "depth_open90": 1370.0,
+  "width_open_max": 1740.0,
+  "door_side_protrusion_max": 475.0
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-50.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2 (양문형인데 문 폭이 없음 — 실제로는 냉장실 문이 더 넓다)"
+  ],
+  "note": "도면에 없는 값은 스키마상 null을 쓸 수 없어 빈 문자열로 표시했고, depth_open_at_angle 도 해당 값이 없어 angle 0 / depth 빈 값으로 두었다. depth_total 915mm는 후면 핸들 포함 값이다. depth_body 891mm는 후면 핸들을 제외한 본체 뒷면부터 문 앞면까지의 치수로 판단했다. depth_without_door 810mm는 후면 핸들 포함 문 제외 깊이로 판단했으나, 치수선 끝점이 다소 불명확하다. depth_open90 1370mm는 문을 90° 연 상태의 전체 깊이로 보이며, 후면 핸들 포함 여부는 불확실하다. width_open_max 1740mm는 문 최대 개방(165°/170°) 시 전체 폭이다. door_side_protrusion_max 475mm는 오른쪽 문 최대 개방 시 본체 측면 밖으로 튀어나온 길이로 판단했다. side_clearance 50mm는 냉장고장과의 거리(좌우 각각)이다. maker는 도면 양식으로 보아 삼성으로 추정했다.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-50.jpg"
+  ],
+  "matched_by": "RS84D*50",
+  "cost_usd": 0.0347,
+  "page_url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs84db5002cw-d2c/RS84DB5002CW/"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "model": "Z135MEE123",
+ "maker": "LG",
+ "body": {
+  "width": 666.0,
+  "depth_total": 612.0,
+  "depth_without_door": null,
+  "height": 900.0,
+  "page_size_mm": [
+   666,
+   900,
+   612
+  ]
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 333.0,
+   "thickness": null,
+   "max_angle": null
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 333.0,
+   "thickness": null,
+   "max_angle": null
+  }
+ ],
+ "drawers": [],
+ "result_values": {},
+ "clearance": {
+  "rear": 50.0,
+  "side": null,
+  "top": null
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z135_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "문 구성=좌우 2문으로 추정 (도면에 각도 없음)",
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "도면에 없는 값은 스키마상 null을 쓸 수 없어 빈 문자열로 표기했습니다. depth_open_at_angle도 해당 값이 없어 angle 0, depth 빈 값으로 두었습니다. 제품은 윗면 뚜껑이 열리는 뚜껑형(김치냉장고 추정)으로 보여 door_layout 선택지에 맞는 항목이 없습니다. 612는 윗면도에 표기된 깊이로, 전체 깊이인지 본체 깊이인지 명시되어 있지 않아 depth_total에 넣었습니다. 후면 벽과의 이격거리는 50입니다. 제조사는 전면 로고로 LG로 판단했습니다.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z135_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z135_02.png"
+  ],
+  "matched_by": "Z135",
+  "cost_usd": 0.0611,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z135mee123"
+ }
+}

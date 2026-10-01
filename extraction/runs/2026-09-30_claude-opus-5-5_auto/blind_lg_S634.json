@@ -1,0 +1,37 @@
+{
+ "doc": "lg_S634",
+ "width": 913,
+ "height": 1790,
+ "depth_total": 735,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": null,
+ "width_open90": null,
+ "door_thickness": 111,
+ "door_side_protrusion_max": null,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 50,
+ "top_clearance": 20,
+ "side_clearance": 50,
+ "drawer_pullout": null,
+ "maker": "LG",
+ "unit": "mm",
+ "open_angle_max": {
+  "왼쪽": 143,
+  "오른쪽": 144
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 좌우 4문",
+ "door_widths": null,
+ "note": "정면도에 상하 좌우 4개 도어 패널이 보이며(중간 간격 30, 하단 도어 높이 845), 평면도에는 좌측 도어 143°, 우측 도어 144° 열림 각도만 표기되어 상단/하단 구분 없이 왼쪽/오른쪽으로 기재함. 깊이 735는 도어 포함 전체 깊이로 판단. 도어 제외 본체 깊이, 90° 열림 깊이 및 폭은 도면에 표기되지 않음. depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 값으로 둠. 모델 S634는 양문형 계열일 가능성도 있으나 그림상 4도어 패널로 판단.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 21299,
+  "output_tokens": 1312,
+  "usd": 0.1114,
+  "request_id": null
+ }
+}

@@ -6,7 +6,8 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from . import geometry as g
-from .model import normalize
+from .model import InputError, _num, _positive, normalize
+from .route import CARRY_MARGIN, check_route, parse_route
 
 PASS, BORDER, LIMITED, FAIL = "통과", "경계", "제한", "실패"
 
@@ -19,21 +20,45 @@ OVERALL_ORDER = [
 ]
 
 
+ROTATIONS = (0, 90, 180, 270)
+
+
+def _point(p, name):
+    if not isinstance(p, (list, tuple)) or len(p) != 2:
+        raise InputError(f"{name} 은(는) [x, y] 두 숫자여야 합니다 (받은 값: {p!r})")
+    return (_num(p[0], name), _num(p[1], name))
+
+
 def load_room(raw: dict):
-    room = Polygon(raw["walls"])
+    if not isinstance(raw, dict):
+        raise InputError("room 은 {...} 모양이어야 합니다")
+    walls = raw.get("walls")
+    if not isinstance(walls, list) or len(walls) < 3:
+        raise InputError("walls 는 점 3개 이상의 목록이어야 합니다")
+    room = Polygon([_point(p, f"walls[{i}]") for i, p in enumerate(walls)])
     if not room.is_valid or room.area <= 0:
         raise ValueError("walls 가 올바른 다각형이 아닙니다")
     items = []
-    for o in raw.get("obstacles", []):
-        x, y, w, h = o["rect"]
-        bottom = float(o.get("bottom", 0) or 0)
+    obstacles = raw.get("obstacles", [])
+    if not isinstance(obstacles, list) or not all(isinstance(o, dict) for o in obstacles):
+        raise InputError("obstacles 는 [{...}, ...] 모양이어야 합니다")
+    for i, o in enumerate(obstacles):
+        rect = o.get("rect")
+        if not isinstance(rect, (list, tuple)) or len(rect) != 4:
+            raise InputError(f"obstacles[{i}].rect 는 [x, y, 폭, 깊이] 네 숫자여야 합니다")
+        x, y = _num(rect[0], f"obstacles[{i}].rect"), _num(rect[1], f"obstacles[{i}].rect")
+        w, h = _positive(rect[2], f"obstacles[{i}] 폭"), _positive(rect[3], f"obstacles[{i}] 깊이")
+        bottom = _num(o.get("bottom", 0) or 0, f"obstacles[{i}].bottom")
         top = o.get("height")
-        top = math.inf if top is None else float(top)
+        top = math.inf if top is None else _num(top, f"obstacles[{i}].height")
         if top <= bottom:
             raise ValueError(f"{o.get('name', '가구')}: height 가 bottom 보다 커야 합니다")
         items.append({"poly": box(x, y, x + w, y + h), "name": o.get("name", "가구"), "bottom": bottom, "top": top})
-    ceiling = raw.get("ceiling")
-    return room, items, float(raw.get("measure_error", 30)), (None if ceiling is None else float(ceiling))
+    err = _num(raw.get("measure_error", 30), "measure_error")
+    if err < 0:
+        raise InputError("measure_error 는 0 이상이어야 합니다")
+    ceiling = _positive(raw.get("ceiling"), "ceiling")
+    return room, items, err, ceiling
 
 
 def blocking(items, up_to: float | None):
@@ -114,9 +139,14 @@ def top_check(p, footprint, items, ceiling, err):
 def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
     p = normalize(product_raw)
     room, items, err, ceiling = load_room(room_raw)
-    x = float(placement_raw.get("x", 0))
-    y = float(placement_raw.get("y", 0))
-    rot = int(placement_raw.get("rotation", 0))
+    if not isinstance(placement_raw, dict):
+        raise InputError("placement 는 {...} 모양이어야 합니다")
+    x = _num(placement_raw.get("x", 0), "placement.x")
+    y = _num(placement_raw.get("y", 0), "placement.y")
+    rot_raw = _num(placement_raw.get("rotation", 0), "placement.rotation")
+    if rot_raw not in ROTATIONS:
+        raise InputError(f"rotation 은 0, 90, 180, 270 중 하나여야 합니다 (받은 값: {rot_raw:g})")
+    rot = int(rot_raw)
 
     def place(geom):
         return g.place(geom, x, y, rot)
@@ -136,6 +166,14 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         flags.add("body")
     elif c == BORDER:
         flags.add("border")
+
+    route = parse_route(room_raw.get("route"))
+    for rc in check_route(route, p.width, p.depth_total, p.depth_without_door, p.height, err):
+        checks.append(rc)
+        if rc["outcome"] == FAIL:
+            flags.add("body")
+        elif rc["outcome"] == BORDER:
+            flags.add("border")
 
     zone = place(g.clearance_zone(p))
     c = classify(zone, room, zone_obs, err)
@@ -169,6 +207,11 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         top_label = f"{door.max_angle:.0f}°"
         if c_full == PASS:
             outcome, detail = PASS, f"{top_label}까지 끝까지 열림"
+        elif c_90 == PASS and c_full == BORDER:
+            # 끝까지 열리는지가 측정 오차 안이면 "못 엶"으로 단정하지 않는다 (PR #25 리뷰)
+            outcome = BORDER
+            detail = f"90°까지는 열리고, 끝까지({top_label}) 여는 것은 측정 오차 {err:.0f}mm 안 — 줄자로 확인"
+            flags.add("border")
         elif c_90 == PASS:
             outcome = LIMITED
             detail = f"90°까지는 열리지만 끝까지({top_label})는 못 엶 — 약 {ach}°까지, {nearest_name(full, room, body_obs, body_names)}에 닿음"
@@ -201,7 +244,9 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         checks.append({"rule": f"서랍 — {dr.name}", "outcome": c, "detail": detail})
 
     overall = next(label for label, key in OVERALL_ORDER if key == "ok" or key in flags)
-    notes = []
+    notes = list(p.notes)
+    if route:
+        notes.append(f"반입은 냉장고를 세워서 옮긴다고 보고 운반 여유 {CARRY_MARGIN:.0f}mm 를 더했음")
     if p.height is None:
         notes.append("제품 높이가 없어 위 여유와 높이 판정을 하지 않았고, 모든 가구가 막는다고 보았음")
 

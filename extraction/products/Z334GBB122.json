@@ -1,0 +1,62 @@
+{
+ "model": "Z334GBB122",
+ "maker": null,
+ "body": {
+  "width": 663.0,
+  "depth_total": 675.0,
+  "depth_without_door": null,
+  "height": 1860.0,
+  "page_size_mm": [
+   666,
+   1860,
+   685
+  ]
+ },
+ "doors": [
+  {
+   "name": "상단 문",
+   "hinge": "right",
+   "width": 663.0,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "하단 문",
+   "hinge": "right",
+   "width": 663.0,
+   "thickness": 66.0,
+   "max_angle": 110
+  }
+ ],
+ "drawers": [
+  {
+   "name": "서랍",
+   "pullout": 407.0
+  }
+ ],
+ "result_values": {
+  "door_side_protrusion_max": 207.0
+ },
+ "clearance": {
+  "rear": 25.0,
+  "side": 4.0,
+  "top": 15.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [],
+  "note": "제조사 표기 없음(빈 값). 도면은 상단 문, 중단 문, 하단 서랍의 3도어 구성입니다. 하단은 문이 아니라 서랍이어서 '상하 1문씩 오른쪽 경첩'은 가장 가까운 선택지일 뿐이며 확신이 낮습니다. 110° 열림 각도와 오른쪽 경첩은 평면도에서 확인했지만 어느 문 기준인지는 명시되어 있지 않습니다. 623은 110° 열었을 때 본체 앞면에서 문 끝까지 튀어나온 길이이고 전체 깊이가 아니므로 depth_open_at_angle의 depth는 비워 두었습니다. 207은 110° 열림 시 '측면 최소 필요 거리'(본체 측면 밖으로 문이 나오는 길이)라서 door_side_protrusion_max에 넣었습니다. 설치 공간(냉장고 장) 기준은 높이 1875, 폭 671, 깊이 700 이상입니다. 42와 860은 중단 문 위치 관련 치수로 보이지만 해당 칸이 없습니다. 675는 문을 포함한 전체 깊이로 판단했습니다.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_04.png"
+  ],
+  "matched_by": "Z334",
+  "cost_usd": 0.121,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z334gbb122"
+ }
+}

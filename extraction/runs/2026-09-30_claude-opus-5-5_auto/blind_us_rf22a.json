@@ -1,0 +1,37 @@
+{
+ "doc": "us_rf22a",
+ "width": "29 7/8",
+ "height": "66 3/4",
+ "depth_total": "34 1/2",
+ "depth_body": null,
+ "depth_without_door": "30 5/8",
+ "depth_open90": "46 3/8",
+ "width_open_max": "51 5/8",
+ "width_open90": null,
+ "door_thickness": null,
+ "door_side_protrusion_max": "10 3/4",
+ "side_clearance_open90": "3 3/4",
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 2,
+ "top_clearance": "3/8",
+ "side_clearance": "3/8",
+ "drawer_pullout": null,
+ "maker": "Samsung",
+ "unit": "in",
+ "open_angle_max": {
+  "상단 왼쪽": 135,
+  "상단 오른쪽": 135
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상 좌우 2문 + 하 서랍",
+ "door_widths": null,
+ "note": "모델 RF22A4221(22 cu. ft. French Door), 도면 파일 us_rf22a.pdf. 스키마상 null을 쓸 수 없어 도면에 없는 값은 빈 문자열로 표시함. depth_open_at_angle은 도면에 90° 외 각도의 전체 깊이가 없어 angle 0, depth 빈 문자열로 둠(null 의미). height는 경첩 포함 높이 66 3/4를 사용했으며, 경첩 제외 높이는 65 1/2. depth_total은 'DEPTH TO DOOR' 34 1/2(손잡이 포함 여부 불명). depth_body는 별도 표기가 없어 비워 두고, 문 제외 깊이 30 5/8은 depth_without_door에 넣음. width_open_max 51 5/8과 door_side_protrusion_max 10 3/4는 문을 135° 열었을 때 값이며, 10 3/4는 본체 측면에서 문 끝까지의 거리로 판단함. side_clearance_open90 3 3/4는 벽면 설치 시 문을 90° 열어도 손잡이가 벽에 닿지 않도록 하는 여유 공간. 하단 서랍 인출 치수는 도면에 없음.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 4670,
+  "output_tokens": 1329,
+  "usd": 0.0453,
+  "request_id": "req_011CfZ5tVPgTqBDw17P9rSM2"
+ }
+}

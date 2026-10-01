@@ -1,0 +1,773 @@
+{
+ "made": "2026-09-30",
+ "sources": [
+  "https://www.lge.co.kr/story/setup-guide/refrigerator-installation-guide",
+  "https://www.samsung.com/sec/buying-guide/"
+ ],
+ "entries": [
+  {
+   "maker": "LG",
+   "code": "D646",
+   "title": "LG 디오스 오브제컬렉션 냉장고 Fit & Max (컨버터블 드로어) 600L (D646)",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/D646_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "G646",
+   "title": "LG 디오스 오브제컬렉션 냉장고 Fit & Max (G646)",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "J825M",
+   "title": "LG 디오스 오브제컬렉션 STEM 얼음정수 냉장고 (J825M**)",
+   "size_mm": [
+    914,
+    1792,
+    918
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/J825M_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/J825M_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/J825M_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/J825M_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "M344",
+   "title": "LG 모던엣지 냉장고 (M344)",
+   "size_mm": [
+    595,
+    1860,
+    682
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M344_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M344_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M344_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "M516",
+   "title": "LG 디오스 오브제컬렉션 냉장고 Fit & Max (M516)",
+   "size_mm": [
+    835,
+    1860,
+    675
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M516_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M516_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M516_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "M626",
+   "title": "LG 디오스 오브제컬렉션 냉장고 Fit & Max (M626)",
+   "size_mm": [
+    911,
+    1860,
+    675
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M626_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M626_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M626_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "M876",
+   "title": "LG 디오스 AI 오브제컬렉션 STEM 베이직 냉장고 (M876)",
+   "size_mm": [
+    914,
+    1860,
+    918
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Q336",
+   "title": "LG 모던엣지 오브제컬렉션 Fit & Max (Q336)",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q336_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q336_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q336_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Q343",
+   "title": "LG 모던엣지 냉장고 오브제컬렉션 (Q343)",
+   "size_mm": [
+    595,
+    1860,
+    676
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q343_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q343_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q343_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Q344",
+   "title": "LG 모던엣지 냉장고 오브제컬렉션 무드업 (Q344)",
+   "size_mm": [
+    595,
+    1870,
+    684
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q344_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q344_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q344_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Q405",
+   "title": "LG 모던엣지 (Q405)/ 냉장고 도면(전면) 이미지. 전면 기준 제품 수치, 설치에 필요한 공간 수치, 여백 공간 수치를 mm 단위로 안내함.",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "S634",
+   "title": "LG 디오스 오브제컬렉션 베이직 냉장고 (S634)",
+   "size_mm": [
+    913,
+    1790,
+    735
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S634_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S634_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S634_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S634_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "S836",
+   "title": "LG 디오스 AI 오브제컬렉션 냉장고 (S836)",
+   "size_mm": [
+    913,
+    1790,
+    913
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/S836_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "T875",
+   "title": "LG 디오스 오브제컬렉션 STEM 베이직 냉장고 (T875)",
+   "size_mm": [
+    914,
+    1787,
+    918
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/T875_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/T875_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/T875_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/T875_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "W826",
+   "title": "LG 디오스 AI 오브제컬렉션 STEM 얼음정수 냉장고 (W826)",
+   "size_mm": [
+    914,
+    1860,
+    918
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/W826_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/W826_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/W826_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/W826_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "X320",
+   "title": "LG 컨버터블 패키지 300L (X320)",
+   "size_mm": [
+    595,
+    1860,
+    707
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X320_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X320_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X320_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "X324",
+   "title": "LG 컨버터블 패키지 오브제컬렉션 Fit & Max (X324)",
+   "size_mm": [
+    598,
+    1860,
+    660
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X324_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X324_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X324_03.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z135",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z135)",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z135_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z135_02.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z225",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z225)",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z225_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z225_02.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z330",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z330)",
+   "size_mm": [
+    666,
+    1787,
+    737
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z330_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z334",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 Fit & Max (Z334)",
+   "size_mm": [
+    666,
+    1860,
+    675
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z334_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z386",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 Fit & Max (Z386)",
+   "size_mm": null,
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z386_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z408",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z408)",
+   "size_mm": [
+    750,
+    1787,
+    795
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z408_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z408_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z408_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z408_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z484",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 Fit & Max (Z484)",
+   "size_mm": [
+    835,
+    1860,
+    675
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z494",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z494)",
+   "size_mm": [
+    835,
+    1860,
+    838
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z494_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z494_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z494_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z494_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z499",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z499)",
+   "size_mm": [
+    835,
+    1795,
+    838
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z499_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z499_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z499_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z499_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z509",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z509)",
+   "size_mm": [
+    835,
+    1787,
+    730
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z509_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z509_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z509_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z509_04.png"
+   ]
+  },
+  {
+   "maker": "LG",
+   "code": "Z564",
+   "title": "LG 디오스 오브제컬렉션 김치톡톡 (Z564)",
+   "size_mm": [
+    912,
+    1809,
+    821
+   ],
+   "files": [
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z564_01.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z564_02.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z564_03.png",
+    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z564_04.png"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RM***90*",
+    "RM***91*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RM***91*, RM***90* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm_f91_f90_v4.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RM70F90***D"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RM70F90***D 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm70f90_d_v4.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF91*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RF91* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf91_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF90*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RF90* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf90_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF85*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RF85* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf85_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF84*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RF84* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf84_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF80*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RF80* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf80_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF75C*"
+   ],
+   "title": "Bespoke 냉장고 4도어 프리스탠딩 RF75C* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rf75c_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RM***63*",
+    "RM***64*"
+   ],
+   "title": "Bespoke 냉장고 4도어 키친핏 RM***63*, RM***64* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-02-01_v4.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RF60*"
+   ],
+   "title": "Bespoke 냉장고 4도어 키친핏 RF60* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-02_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RR70*",
+    "RZ70*"
+   ],
+   "title": "Bespoke 냉장고 1도어 키친핏 RR70*(냉장)/RZ70*(냉동) 도어핸들 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-04-01_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RR40*",
+    "RZ34*"
+   ],
+   "title": "Bespoke 냉장고 1도어 키친핏 RR40*(냉장)/RZ34*(냉동) 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-04-01.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RW24*",
+    "RZ24*"
+   ],
+   "title": "Bespoke 냉장고 1도어 키친핏 RZ24*(변온)/RW24*(와인) 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-04-02.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RR39*",
+    "RZ32*"
+   ],
+   "title": "Bespoke 냉장고 1도어 키친핏 RR39*(냉장)/RZ32*(냉동) 도어핸들 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-04-03_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS70F65*"
+   ],
+   "title": "양문형 냉장고 RS70F65* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-04-70_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS70F84*"
+   ],
+   "title": "양문형 냉장고 RS70F84* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-04-70-84.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS84D*50"
+   ],
+   "title": "양문형 냉장고 RS84D*50 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-50.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS84B*",
+    "RS84C*"
+   ],
+   "title": "양문형 냉장고 RS84B*/RS84C* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-bc-v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS84D*52"
+   ],
+   "title": "양문형 냉장고 RS84D*52 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-52.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS84D*56"
+   ],
+   "title": "양문형 냉장고 RS84D*56 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-56.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS80F*"
+   ],
+   "title": "양문형 냉장고 RS80F* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-02_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RS63*"
+   ],
+   "title": "양문형 냉장고 RS63* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-03-ver1.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RK**F49*"
+   ],
+   "title": "Bespoke 김치플러스 4도어 프리스탠딩 RK**F49* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-rk-f49.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RK**F58*"
+   ],
+   "title": "Bespoke 김치플러스 4도어 프리스탠딩 RK**F58* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-rk-f58.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RK**F49***D"
+   ],
+   "title": "Bespoke 김치플러스 4도어 프리스탠딩 RK**F49***D모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-rk-f49-d.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ49*"
+   ],
+   "title": "Bespoke 김치플러스 4도어 프리스탠딩 RQ49* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-49-v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ49C90X24*",
+    "RQ49DG90X2**"
+   ],
+   "title": "Bespoke 김치플러스 4도어 프리스탠딩 RQ49C90X24* / RQ49DG90X2** 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-4949_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ58*"
+   ],
+   "title": "Bespoke 김치플러스 4도어 프리스탠딩 RQ58* 모델 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-58_v3.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RK**F42*"
+   ],
+   "title": "Bespoke 김치플러스 4도어 키친핏 RK**F42* 모델 (키친핏 Max) 단독 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc_01_02_02_02_4door_kf_f42_max_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ42*"
+   ],
+   "title": "Bespoke 김치플러스 4도어 키친핏 RQ42* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc_01_02_02_02_4door_rq42_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ70*"
+   ],
+   "title": "Bespoke 김치플러스 1도어 키친핏 RQ70* 도어핸들 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-04-7032.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ34*"
+   ],
+   "title": "Bespoke 김치플러스 1도어 키친핏 RQ34*(오토오픈도어) 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-04-34.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RQ32*"
+   ],
+   "title": "Bespoke 김치플러스 1도어 키친핏 RQ32* 도어핸들 모델 단독 설치가이드 이미지 입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-04-32_v2.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RP22*"
+   ],
+   "title": "김치플러스 뚜껑형 RP22* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-04-02.jpg"
+   ]
+  },
+  {
+   "maker": "삼성",
+   "patterns": [
+    "RP20*"
+   ],
+   "title": "김치플러스 뚜껑형 RP20* 모델 설치가이드 이미지입니다.",
+   "files": [
+    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-04-01.jpg"
+   ]
+  }
+ ]
+}

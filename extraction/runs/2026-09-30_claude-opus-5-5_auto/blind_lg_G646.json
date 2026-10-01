@@ -1,0 +1,36 @@
+{
+ "doc": "lg_G646",
+ "width": 911,
+ "height": 1860,
+ "depth_total": 698,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": null,
+ "width_open90": null,
+ "door_thickness": 66,
+ "door_side_protrusion_max": 135,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": 442,
+ "rear_clearance": 2,
+ "top_clearance": 9,
+ "side_clearance": 4,
+ "drawer_pullout": null,
+ "maker": "LG",
+ "unit": "mm",
+ "open_angle_max": {
+  "왼쪽": 110
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 좌우 4문",
+ "door_widths": null,
+ "note": "도면에 적힌 폭 911은 도어부 너비입니다. 냉장고 장(설치 공간) 치수는 폭 919, 높이 1869, 깊이 700 이상입니다. 상·하단 도어 사이 간격은 42, 하단 도어 높이는 860입니다. 698은 도어를 포함한 깊이로 보여 depth_total에 넣었습니다. 135는 '측면 최소 필요 거리'로 표기되어 있고, 110° 열림 상태에서 문이 본체 측면 밖으로 나오는 거리로 판단해 door_side_protrusion_max에 넣었습니다(확신은 중간). 442는 오른쪽 문을 90°로 연 상태에서 앞면 기준선부터 문 끝까지의 돌출 길이로 판단했습니다. 110° 열림 각도는 평면도에서 왼쪽 문에만 표시되어 있어 상단·하단 구분 없이 '왼쪽'으로만 기재했습니다. 90° 이외 각도로 연 전체 깊이는 도면에 없어 depth_open_at_angle은 angle 0, depth 빈 값으로 두었습니다.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 16550,
+  "output_tokens": 1381,
+  "usd": 0.0938,
+  "request_id": null
+ }
+}

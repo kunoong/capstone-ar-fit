@@ -1,0 +1,77 @@
+{
+ "model": "RM90H64P2W",
+ "maker": "Samsung",
+ "body": {
+  "width": 908.0,
+  "depth_total": 683.0,
+  "depth_without_door": 610.0,
+  "height": 1853.0,
+  "page_size_mm": [
+   912,
+   1853,
+   683
+  ]
+ },
+ "doors": [
+  {
+   "name": "상단 왼쪽",
+   "hinge": "left",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": 108
+  },
+  {
+   "name": "상단 오른쪽",
+   "hinge": "right",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": 108
+  },
+  {
+   "name": "하단 왼쪽",
+   "hinge": "left",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": 108
+  },
+  {
+   "name": "하단 오른쪽",
+   "hinge": "right",
+   "width": 454.0,
+   "thickness": null,
+   "max_angle": 108
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "width_open_max": 1157.0,
+  "door_side_protrusion_max": 124.5,
+  "depth_open_at_angle": {
+   "angle": 108,
+   "depth": 1093.0
+  }
+ },
+ "clearance": {
+  "rear": null,
+  "side": 4.0,
+  "top": 20.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-02-01_v4.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "683mm는 후면 전장박스와 도어부 포함 깊이이고, 후면 전장박스 돌출은 17mm로 표기되어 있습니다. 610mm는 도어를 제외한 본체 깊이로 추정했습니다. 912mm는 도어부 폭으로 보이며 제품 폭은 908mm로 기재했습니다. 1093mm는 108° 개방 시 깊이로 판단했고, 1157mm는 문을 열었을 때의 전체 폭으로 판단했습니다. 108° 각도는 좌측 도어에만 표시되어 있습니다. 700mm는 냉장고장 깊이 기준 치수로 추정되며, 6mm는 도어가 닫혀 있을 때 기준의 치수입니다. 916mm는 좌우 여유 공간을 포함한 폭, 1873mm는 상부 여유 공간 20mm를 포함한 높이입니다. 도면 양식상 제조사는 삼성으로 추정했습니다. 해당 값이 없는 칸은 null 대신 빈 문자열로 표기했습니다.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-02-01_v4.jpg"
+  ],
+  "matched_by": "RM***63*,RM***64*",
+  "cost_usd": 0.0,
+  "shared_with": "RM70F63M2A",
+  "page_url": "https://www.samsung.com/sec/refrigerators/french-door-rm90h64p2w-d2c/RM90H64P2W/"
+ }
+}

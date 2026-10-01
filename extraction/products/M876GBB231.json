@@ -1,0 +1,71 @@
+{
+ "model": "M876GBB231",
+ "maker": null,
+ "body": {
+  "width": 914.0,
+  "depth_total": 918.0,
+  "depth_without_door": null,
+  "height": 1860.0,
+  "page_size_mm": [
+   914,
+   1860,
+   918
+  ]
+ },
+ "doors": [
+  {
+   "name": "상단 왼쪽",
+   "hinge": "left",
+   "width": 457.0,
+   "thickness": 111.0,
+   "max_angle": 135
+  },
+  {
+   "name": "상단 오른쪽",
+   "hinge": "right",
+   "width": 457.0,
+   "thickness": 111.0,
+   "max_angle": 135
+  },
+  {
+   "name": "하단 왼쪽",
+   "hinge": "left",
+   "width": 457.0,
+   "thickness": 111.0,
+   "max_angle": 145
+  },
+  {
+   "name": "하단 오른쪽",
+   "hinge": "right",
+   "width": 457.0,
+   "thickness": 111.0,
+   "max_angle": 145
+  }
+ ],
+ "drawers": [],
+ "result_values": {},
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": 20.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2"
+  ],
+  "note": "깊이 918은 후면에서 문 앞면까지로 표시되어 depth_total로 기재했습니다. 도어 두께 111은 문 앞면 기준 표기입니다. 30은 상하 도어 사이 간격, 845는 하단 도어 높이로 해당 칸이 없어 제외했습니다. 제조사 표기가 없어 maker는 비워 두었습니다. 각도별 열린 깊이가 없어 depth_open_at_angle은 angle 0, depth 빈 값으로 두었습니다(값 없음). 평면도에서는 오른쪽 문만 열린 모습이 그려져 있어 열림 각도를 오른쪽 문 기준으로 기재했습니다.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_03.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_04.png"
+  ],
+  "matched_by": "M876",
+  "cost_usd": 0.103,
+  "page_url": "https://www.lge.co.kr/refrigerators/m876gbb231"
+ }
+}
