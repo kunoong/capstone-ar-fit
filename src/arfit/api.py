@@ -9,7 +9,7 @@
 - PUT  /products/{id}    product.json 넣거나 바꾸기
 - /web/, /examples/      화면과 샘플 파일도 같이 내보낸다 — 화면과 API 가 같은 주소라 따로 설정할 게 없다
 
-제품 DB 파일은 환경 변수 ARFIT_DB, 없으면 data/products.db. 비어 있으면 샘플 제품 두 개를 넣고 시작한다.
+제품 DB 파일은 환경 변수 ARFIT_DB, 없으면 data/products.db. 켤 때 샘플 두 개와 extraction/products 의 제품 중 없는 것을 채운다.
 """
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ def get_db() -> ProductDB:
     if _db is None:
         _db = ProductDB(os.environ.get("ARFIT_DB", DEFAULT_PATH))
         _db.seed_samples()
+        _db.seed_library()
     return _db
 
 

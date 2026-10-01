@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 209개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 210개가 통과한다.
 실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
@@ -105,7 +105,7 @@ uv run uvicorn arfit.api:app --reload            # 저장소 루트에서
 
 ### 제품 DB
 
-product.json 을 SQLite 파일 하나(`data/products.db`, git 에 안 올림)에 JSON 그대로 저장한다. 서버를 켜면 샘플 제품 두 개(`s836`, `rm70f90`)가 없을 때 채워 넣는다.
+product.json 을 SQLite 파일 하나(`data/products.db`, git 에 안 올림)에 JSON 그대로 저장한다. 서버를 켜면 샘플 제품 두 개(`s836`, `rm70f90`)와 `extraction/products` 의 실제 판매 모델 product.json 중 DB 에 없는 것을 채워 넣는다(있는 것은 안 건드림).
 
 ```bash
 uv run python -m arfit.productdb import extraction/products                                        # product.json 넣기
@@ -114,6 +114,23 @@ uv run python -m arfit.productdb list --maker 삼성 --q rf                     
 ```
 
 다른 DB 파일을 쓰려면 환경 변수 `ARFIT_DB` 나 `--db` 로 경로를 준다.
+
+### 시연용 공개 주소 (Render)
+
+휴대폰에서 열고 발표장에서 시연하려고 판정 API 와 웹 화면을 한 컨테이너로 Render 무료 플랜에 올린다(`Dockerfile`, `render.yaml`). HTTPS 는 Render 가 붙여 준다. 비밀값은 필요 없다(API 키는 도면 추출에만 쓴다).
+
+처음 한 번:
+
+1. https://render.com 에 GitHub 계정으로 가입
+2. 저장소가 비공개라 **저장소 주인(kunoong)이** Render 의 GitHub 앱에 이 저장소 접근을 허락해야 한다 (GitHub → Settings → Applications → Render → Repository access)
+3. Render 대시보드 → **New → Blueprint** → 이 저장소 고르기 → `render.yaml` 대로 `arfit` 서비스가 만들어진다
+4. 몇 분 뒤 `https://arfit-xxxx.onrender.com/web/room.html` 같은 주소가 생긴다
+
+그 뒤로는 master 에 머지될 때마다 알아서 다시 올라간다.
+
+- **무료 플랜은 15분 동안 요청이 없으면 잠든다.** 처음 열 때 30초~1분 걸리니 발표 전에 한 번 열어 둔다
+- 제품 DB 는 컨테이너 안의 임시 파일이라 **다시 올라갈 때마다 처음 상태**(샘플 2 + `extraction/products`)로 돌아간다. `POST /products` 로 넣은 것은 사라진다 — 시연용이라 그대로 둔다
+- 같은 구성을 내 컴퓨터에서: `docker build -t arfit . && docker run -p 8000:8000 arfit`
 
 ## 문서
 
