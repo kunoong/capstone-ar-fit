@@ -1,7 +1,7 @@
 import argparse
 import csv
-import re
 import pathlib
+import re
 import time
 import urllib.request
 
