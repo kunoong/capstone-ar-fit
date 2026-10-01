@@ -75,24 +75,6 @@ uv run uvicorn arfit.api:app --reload
 | 요청 | 하는 일 |
 |---|---|
 | `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
-| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
-| `GET /products/{id}` | product.json 하나 |
-
-- 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
-- 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
-
-### 판정 API
-
-판정기를 웹에서 부르는 서버(FastAPI)다. 화면 파일(`/web/`)도 같이 내보내므로, 이걸 띄우면 위의 `http.server` 대신 쓸 수 있다.
-
-```bash
-uv pip install -e ".[server]"                    # 처음 한 번 (dev 에도 들어 있음)
-uv run uvicorn arfit.api:app --reload            # 저장소 루트에서
-```
-
-| 요청 | 하는 일 |
-|---|---|
-| `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
 | `GET /products?maker=LG&q=G646` | 제품 찾기 — 제조사(정확히), 모델명 일부. 둘 다 없으면 전부. `human_checked` 가 거짓이면 사람 확인 전 |
 | `GET /products/{id}` | product.json 하나 |
 | `POST /products?id=...` | product.json **새로** 넣기 (201). id 를 안 주면 모델명으로 만든다. 같은 id 가 이미 있으면 **409** — 모르고 덮어쓰지 않도록 |
