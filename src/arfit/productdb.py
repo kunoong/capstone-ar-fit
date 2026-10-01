@@ -38,21 +38,36 @@ CREATE TABLE IF NOT EXISTS products (
 """
 
 
+class AlreadyExists(Exception):
+    """id 가 이미 있다 — 바꾸려면 put(replace=True)"""
+
+
 def make_id(text: str) -> str:
-    """모델명·파일 이름 → 주소에 쓰기 좋은 id (소문자, 영문·숫자·_·- 만)"""
-    pid = re.sub(r"[^a-z0-9_-]+", "_", text.strip().lower()).strip("_")
+    """모델명·파일 이름 → 주소에 쓰기 좋은 id (소문자, 글자·숫자·_·- 만. 한글도 글자)"""
+    pid = re.sub(r"[^\w-]+", "_", text.strip().lower()).strip("_")
     if not pid:
         raise ValueError(f"'{text}' 로는 id 를 만들 수 없습니다")
     return pid
 
 
 def check_product(product: dict) -> None:
-    """판정기가 읽을 수 있는 product.json 인지 본다. 못 읽으면 ValueError"""
-    if not isinstance(product, dict) or not product.get("model"):
-        raise ValueError("product.json 에 model 이 없습니다")
+    """저장해도 되는 product.json 인지 본다 — 판정기가 읽을 수 있고, 다시 JSON 으로 꺼낼 수 있어야 한다. 아니면 ValueError"""
+    if not isinstance(product, dict):
+        raise ValueError("product.json 은 {...} 모양이어야 합니다")
+    if not isinstance(product.get("model"), str) or not product["model"].strip():
+        raise ValueError("product.json 의 model 은 비어 있지 않은 글자여야 합니다")
+    if not isinstance(product.get("maker") or "", str):
+        raise ValueError("product.json 의 maker 는 글자여야 합니다")
+    if not isinstance(product.get("provenance") or {}, dict):
+        raise ValueError("product.json 의 provenance 는 {...} 모양이어야 합니다")
+    # 판정기가 안 보는 칸이라도 NaN·무한대가 있으면 응답 JSON 을 못 만들어 꺼낼 때 500 이 된다
+    try:
+        json.dumps(product, allow_nan=False)
+    except ValueError as e:
+        raise ValueError("product.json 에 NaN·무한대가 들어 있습니다") from e
     try:
         normalize(product)
-    except (KeyError, TypeError, ValueError) as e:
+    except (KeyError, TypeError, AttributeError, ValueError) as e:
         raise ValueError(f"판정기가 읽을 수 없는 product.json 입니다: {e}") from e
 
 
@@ -79,20 +94,23 @@ class ProductDB:
         finally:
             con.close()
 
-    def put(self, product: dict, pid: str | None = None) -> dict:
-        """넣기. 같은 id 가 있으면 바꾼다"""
+    def put(self, product: dict, pid: str | None = None, replace: bool = True) -> dict:
+        """넣기. 같은 id 가 있으면 replace 면 바꾸고, 아니면 AlreadyExists"""
         check_product(product)
         pid = make_id(pid or product["model"])
-        checked = bool(product.get("provenance", {}).get("human_checked", False))
+        checked = bool((product.get("provenance") or {}).get("human_checked", False))
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        with self._connect() as con:
-            con.execute(
-                "INSERT INTO products (id, model, maker, human_checked, data, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
-                "ON CONFLICT(id) DO UPDATE SET model=excluded.model, maker=excluded.maker, "
-                "human_checked=excluded.human_checked, data=excluded.data, updated_at=excluded.updated_at",
-                (pid, product["model"], product.get("maker") or "", int(checked),
-                 json.dumps(product, ensure_ascii=False), now),
-            )
+        sql = "INSERT INTO products (id, model, maker, human_checked, data, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
+        if replace:
+            sql += (" ON CONFLICT(id) DO UPDATE SET model=excluded.model, maker=excluded.maker, "
+                    "human_checked=excluded.human_checked, data=excluded.data, updated_at=excluded.updated_at")
+        try:
+            with self._connect() as con:
+                con.execute(sql, (pid, product["model"], product.get("maker") or "", int(checked),
+                                  json.dumps(product, ensure_ascii=False, allow_nan=False), now))
+        except sqlite3.IntegrityError as e:
+            # 있는지 먼저 보고 넣으면 그 사이에 다른 요청이 넣을 수 있어서, DB 가 막은 것을 받는다
+            raise AlreadyExists(pid) from e
         return {"id": pid, "model": product["model"], "maker": product.get("maker") or "", "human_checked": checked}
 
     def get_by_id(self, pid: str) -> dict | None:

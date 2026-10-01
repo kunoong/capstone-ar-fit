@@ -5,7 +5,8 @@
 - POST /judge            {product, room, placement} → verdict.json 그대로
 - GET  /products         제품 찾기 (?maker=LG&q=G646) — 제품 DB(#9)
 - GET  /products/{id}    product.json 하나
-- POST /products         product.json 넣기 (같은 id 면 바꿈)
+- POST /products         product.json 새로 넣기 (같은 id 가 있으면 409)
+- PUT  /products/{id}    product.json 넣거나 바꾸기
 - /web/, /examples/      화면과 샘플 파일도 같이 내보낸다 — 화면과 API 가 같은 주소라 따로 설정할 게 없다
 
 제품 DB 파일은 환경 변수 ARFIT_DB, 없으면 data/products.db. 비어 있으면 샘플 제품 두 개를 넣고 시작한다.
@@ -24,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .judge import judge
-from .productdb import DEFAULT_PATH, ProductDB, check_product, make_id
+from .productdb import DEFAULT_PATH, AlreadyExists, ProductDB, check_product, make_id
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -87,18 +88,31 @@ def get_product(pid: str, db: ProductDB = Depends(get_db)):
     return _find_product(db, pid)
 
 
-@app.post("/products", summary="product.json 넣기", status_code=201)
-def post_product(product: dict[str, Any], response: Response, id: str | None = None, db: ProductDB = Depends(get_db)):
-    """id 를 안 주면 모델명으로 만든다. 같은 id 가 이미 있으면 바꾸고 200 을 돌려준다."""
+@app.post("/products", summary="product.json 새로 넣기", status_code=201)
+def post_product(product: dict[str, Any], id: str | None = None, db: ProductDB = Depends(get_db)):
+    """새 제품만 넣는다. id 를 안 주면 모델명으로 만든다(소문자, 기호는 _).
+    같은 id 가 이미 있으면 409 — 모르고 덮어쓰지 않도록. 바꾸려면 PUT /products/{id}."""
     try:
         check_product(product)
-        pid = make_id(id or product["model"])
+        return db.put(product, make_id(id or product["model"]), replace=False)
+    except AlreadyExists as e:
+        raise HTTPException(409, f"제품 '{e.args[0]}' 이 이미 있습니다. 바꾸려면 PUT /products/{e.args[0]}") from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.put("/products/{pid}", summary="product.json 넣거나 바꾸기")
+def put_product(pid: str, product: dict[str, Any], response: Response, db: ProductDB = Depends(get_db)):
+    """이 id 로 넣는다. 없으면 새로 넣고 201, 있으면 바꾸고 200."""
+    try:
+        if make_id(pid) != pid:
+            raise ValueError(f"id '{pid}' 는 소문자·숫자·_·- 만 쓸 수 있습니다 (예: {make_id(pid)})")
+        check_product(product)
         existed = db.get_by_id(pid) is not None
         saved = db.put(product, pid)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
-    if existed:
-        response.status_code = 200
+    response.status_code = 200 if existed else 201
     return saved
 
 

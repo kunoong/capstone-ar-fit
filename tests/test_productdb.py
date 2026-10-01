@@ -4,7 +4,7 @@ import pathlib
 import pytest
 
 from arfit.convert import from_extraction
-from arfit.productdb import ProductDB, main, make_id
+from arfit.productdb import AlreadyExists, ProductDB, main, make_id
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 MAIN_RUN = REPO / "extraction" / "runs" / "2026-09-28_claude_blind_main_v2"
@@ -58,8 +58,17 @@ def test_사람이_확인한_제품은_표시된다(db):
 def test_id_만들기():
     assert make_id("RM70F90M2D") == "rm70f90m2d"
     assert make_id(" LG S836 / 2024 ") == "lg_s836_2024"
+    assert make_id("삼성 비스포크") == "삼성_비스포크"
     with pytest.raises(ValueError):
         make_id("///")
+
+
+def test_replace_가_아니면_있는_id_는_AlreadyExists(db):
+    p = main_products()[0]
+    db.put(p)
+    with pytest.raises(AlreadyExists):
+        db.put(dict(p, maker="바뀜"), replace=False)
+    assert db.get("lg_g646")["maker"] == "LG"
 
 
 def test_샘플은_없는_것만_채우고_고친_것은_덮어쓰지_않는다(db):
