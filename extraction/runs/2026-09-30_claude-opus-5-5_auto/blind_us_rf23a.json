@@ -1,0 +1,37 @@
+{
+ "doc": "us_rf23a",
+ "width": "35 7/8",
+ "height": 73,
+ "depth_total": "28 3/4",
+ "depth_body": null,
+ "depth_without_door": 24,
+ "depth_open90": 43,
+ "width_open_max": 59,
+ "width_open90": null,
+ "door_thickness": null,
+ "door_side_protrusion_max": null,
+ "side_clearance_open90": "3 3/4",
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 2,
+ "top_clearance": "3/8",
+ "side_clearance": "3/8",
+ "drawer_pullout": null,
+ "maker": "Samsung",
+ "unit": "in",
+ "open_angle_max": {
+  "상단 왼쪽": 125,
+  "상단 오른쪽": 125
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 좌우 4문",
+ "door_widths": null,
+ "note": "도면 파일 us_rf23a.pdf (Samsung RF23A9675, 22.8 cu. ft. BESPOKE 4-Door Flex). 스키마상 null을 쓸 수 없어 값이 없는 칸은 빈 문자열(\"\")로 표기함. height는 경첩 포함 높이 73\"를 적었고, 경첩 제외 높이는 70 3/4\"임. depth_total 28 3/4\"는 도면 표기 'DEPTH TO DOOR'(문 앞면까지)로, 손잡이 포함 여부는 명시되어 있지 않음. depth_without_door 24\"는 본체 깊이에 해당할 수 있으나, 추측을 피하려고 depth_body는 비워 둠. width_open_max 59\"는 문을 125°로 열었을 때의 전체 폭임. 125°는 상단 평면도(TOP OF REFRIGERATOR)에 표시된 값이라 상단 좌우 문에 적용했고, 하단 문의 최대 개방 각도는 표기가 없음. 90°가 아닌 각도로 연 깊이는 도면에 없어 depth_open_at_angle은 angle 0, depth 빈 값으로 둠. side_clearance_open90 3 3/4\"는 벽 옆에 설치할 때 손잡이가 벽에 닿지 않고 문을 90° 열기 위한 여유 공간임.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 4646,
+  "output_tokens": 1313,
+  "usd": 0.0448,
+  "request_id": "req_011CfZ5udhGqNMg4Lde5uVgc"
+ }
+}

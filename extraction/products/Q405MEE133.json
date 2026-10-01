@@ -1,0 +1,56 @@
+{
+ "model": "Q405MEE133",
+ "maker": null,
+ "body": {
+  "width": 697.0,
+  "depth_total": 696.0,
+  "depth_without_door": null,
+  "height": 1860.0,
+  "page_size_mm": [
+   697,
+   1860,
+   696
+  ]
+ },
+ "doors": [
+  {
+   "name": "상단 문",
+   "hinge": "right",
+   "width": 697.0,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "하단 문",
+   "hinge": "right",
+   "width": 697.0,
+   "thickness": 66.0,
+   "max_angle": 110
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "door_side_protrusion_max": 212.3
+ },
+ "clearance": {
+  "rear": 4.0,
+  "side": 4.0,
+  "top": 9.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [],
+  "note": "도면에 없는 값은 빈 문자열로 표기함. 제조사 표기 없음. 697은 도어부 너비이며, 냉장고 장 폭은 705, 장 높이는 1869, 장 깊이는 700 이상. 하단 문 높이는 805, 상하 문 사이 간격은 40.5. 110° 열림 시 문 앞면에서 문 끝까지 657이 적혀 있으나 전체 깊이가 아니므로 depth_open_at_angle 깊이는 비워 둠. 212.3은 110° 열림 시 측면 최소 필요 거리임. 열림 각도 110°는 평면도 하나에만 표시되어 있어 상단·하단 문에 모두 적용된다고 가정함. 경첩은 평면도에서 오른쪽으로 판단함.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Q405_03.png"
+  ],
+  "matched_by": "Q405",
+  "cost_usd": 0.0973,
+  "page_url": "https://www.lge.co.kr/refrigerators/q405mee133"
+ }
+}

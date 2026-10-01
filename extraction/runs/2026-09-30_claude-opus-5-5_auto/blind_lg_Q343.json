@@ -1,0 +1,37 @@
+{
+ "doc": "lg_Q343",
+ "width": 595,
+ "height": 1860,
+ "depth_total": 676,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": null,
+ "width_open90": null,
+ "door_thickness": 66,
+ "door_side_protrusion_max": null,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": 24,
+ "top_clearance": 20,
+ "side_clearance": 22,
+ "drawer_pullout": null,
+ "maker": "LG",
+ "unit": "mm",
+ "open_angle_max": {
+  "상단 오른쪽": 108,
+  "하단 오른쪽": 108
+ },
+ "depth_open_at_angle": null,
+ "door_layout": "상하 1문씩 오른쪽 경첩",
+ "door_widths": null,
+ "note": "본체 너비 595, 도어부 너비 584로 표기됨(width에는 본체 595 기재). 측면 여유는 도어부 기준 22, 본체 기준 16.5로 표기됨. 설치 공간(냉장고 장) 기준: 폭 628, 높이 1880, 깊이 700 이상. 열림 각도 108°는 평면도에 하나만 표시되어 상·하단 도어 모두 동일한 것으로 기재함(확신 낮음). 108° 열림 시 전체 깊이는 도면에 표기되지 않아 depth_open_at_angle의 depth는 비워 둠. 문 두께 66이 포함된 전체 깊이는 676.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 16553,
+  "output_tokens": 904,
+  "usd": 0.0843,
+  "request_id": null
+ }
+}

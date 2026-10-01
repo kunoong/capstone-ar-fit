@@ -1,0 +1,542 @@
+[
+ {
+  "model": "M876GBB231",
+  "maker": "LG",
+  "category": "4도어 냉장고 (상냉장·하냉동)",
+  "page": [
+   914,
+   1860,
+   918
+  ],
+  "extracted": [
+   914.0,
+   1860.0,
+   918.0
+  ],
+  "result": "맞음",
+  "doors": 4,
+  "defaults": 1
+ },
+ {
+  "model": "G646GBB341",
+  "maker": "LG",
+  "category": "4도어 냉장고 Fit & Max (빌트인형)",
+  "page": [
+   914,
+   1860,
+   709
+  ],
+  "extracted": [
+   911.0,
+   1860.0,
+   698.0
+  ],
+  "result": "다름(최대 11mm)",
+  "doors": 4,
+  "defaults": 2
+ },
+ {
+  "model": "D646GBB021",
+  "maker": "LG",
+  "category": "4도어 냉장고 Fit & Max (컨버터블 드로어)",
+  "page": [
+   914,
+   1860,
+   709
+  ],
+  "extracted": [
+   911.0,
+   1860.0,
+   698.0
+  ],
+  "result": "다름(최대 11mm)",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "Q405MEE133",
+  "maker": "LG",
+  "category": "2도어 냉장고 Fit & Max",
+  "page": [
+   697,
+   1860,
+   696
+  ],
+  "extracted": [
+   697.0,
+   1860.0,
+   696.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 0
+ },
+ {
+  "model": "S836MDS002",
+  "maker": "LG",
+  "category": "양문형 냉장고",
+  "page": [
+   913,
+   1790,
+   913
+  ],
+  "extracted": [
+   913.0,
+   1790.0,
+   913.0
+  ],
+  "result": "맞음",
+  "doors": 4,
+  "defaults": 1
+ },
+ {
+  "model": "X324SS7SK",
+  "maker": "LG",
+  "category": "1도어 컨버터블 냉장고 Fit & Max (냉장전용)",
+  "page": [
+   598,
+   1860,
+   670
+  ],
+  "extracted": [
+   598.0,
+   1860.0,
+   660.0
+  ],
+  "result": "맞음",
+  "doors": 1,
+  "defaults": 0
+ },
+ {
+  "model": "Z334GBB122",
+  "maker": "LG",
+  "category": "김치냉장고 스탠드형 Fit & Max (3도어)",
+  "page": [
+   666,
+   1860,
+   685
+  ],
+  "extracted": [
+   663.0,
+   1860.0,
+   675.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 0
+ },
+ {
+  "model": "Z386MEE221",
+  "maker": "LG",
+  "category": "김치냉장고 스탠드형 Fit & Max",
+  "page": [
+   697,
+   1860,
+   696
+  ],
+  "extracted": [
+   697.0,
+   1860.0,
+   696.0
+  ],
+  "result": "맞음",
+  "doors": 1,
+  "defaults": 0
+ },
+ {
+  "model": "Z484GBB152",
+  "maker": "LG",
+  "category": "김치냉장고 스탠드형 Fit & Max",
+  "page": [
+   835,
+   1860,
+   685
+  ],
+  "extracted": [
+   835.0,
+   1860.0,
+   675.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "Z509MEEF33",
+  "maker": "LG",
+  "category": "김치냉장고 스탠드형",
+  "page": [
+   835,
+   1787,
+   730
+  ],
+  "extracted": [
+   835.0,
+   1787.0,
+   730.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 1
+ },
+ {
+  "model": "Z330MEEF11",
+  "maker": "LG",
+  "category": "김치냉장고 스탠드형",
+  "page": [
+   666,
+   1787,
+   737
+  ],
+  "extracted": [
+   666.0,
+   1787.0,
+   737.0
+  ],
+  "result": "맞음",
+  "doors": 1,
+  "defaults": 0
+ },
+ {
+  "model": "Z135MEE123",
+  "maker": "LG",
+  "category": "김치냉장고 뚜껑형 (1도어)",
+  "page": [
+   666,
+   900,
+   612
+  ],
+  "extracted": [
+   666.0,
+   900.0,
+   612.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RM70F63M2A",
+  "maker": "삼성",
+  "category": "4도어 냉장고 키친핏 Max",
+  "page": [
+   912,
+   1853,
+   697
+  ],
+  "extracted": [
+   908.0,
+   1853.0,
+   683.0
+  ],
+  "result": "다름(최대 14mm)",
+  "doors": 4,
+  "defaults": 2
+ },
+ {
+  "model": "RM80F64L2A",
+  "maker": "삼성",
+  "category": "4도어 냉장고 키친핏 Max",
+  "page": [
+   912,
+   1853,
+   697
+  ],
+  "extracted": [
+   908.0,
+   1853.0,
+   683.0
+  ],
+  "result": "다름(최대 14mm)",
+  "doors": 4,
+  "defaults": 2
+ },
+ {
+  "model": "RM90H64P2W",
+  "maker": "삼성",
+  "category": "4도어 냉장고 키친핏 Max (패밀리허브)",
+  "page": [
+   912,
+   1853,
+   683
+  ],
+  "extracted": [
+   908.0,
+   1853.0,
+   683.0
+  ],
+  "result": "맞음",
+  "doors": 4,
+  "defaults": 2
+ },
+ {
+  "model": "RM70F90M2D",
+  "maker": "삼성",
+  "category": "4도어 냉장고",
+  "page": [
+   912,
+   1853,
+   930
+  ],
+  "extracted": [
+   912.0,
+   1830.0,
+   922.0
+  ],
+  "result": "다름(최대 23mm)",
+  "doors": 4,
+  "defaults": 1
+ },
+ {
+  "model": "RM70H91RMA",
+  "maker": "삼성",
+  "category": "4도어 냉장고",
+  "page": [
+   912,
+   1853,
+   916
+  ],
+  "extracted": [
+   912.0,
+   1853.0,
+   930.0
+  ],
+  "result": "다름(최대 14mm)",
+  "doors": 4,
+  "defaults": 1
+ },
+ {
+  "model": "RM80F91H1W",
+  "maker": "삼성",
+  "category": "4도어 냉장고",
+  "page": [
+   912,
+   1853,
+   930
+  ],
+  "extracted": [
+   912.0,
+   1853.0,
+   930.0
+  ],
+  "result": "맞음",
+  "doors": 4,
+  "defaults": 1
+ },
+ {
+  "model": "RS84DB5002CW",
+  "maker": "삼성",
+  "category": "양문형 냉장고",
+  "page": [
+   912,
+   1780,
+   892
+  ],
+  "extracted": [
+   912.0,
+   1780.0,
+   915.0
+  ],
+  "result": "다름(최대 23mm)",
+  "doors": 2,
+  "defaults": 1
+ },
+ {
+  "model": "RS84DG5202B4",
+  "maker": "삼성",
+  "category": "양문형 냉장고",
+  "page": [
+   912,
+   1780,
+   892
+  ],
+  "extracted": [
+   912.0,
+   1786.0,
+   915.0
+  ],
+  "result": "다름(최대 23mm)",
+  "doors": 2,
+  "defaults": 1
+ },
+ {
+  "model": "RS70F65Q2F",
+  "maker": "삼성",
+  "category": "양문형 냉장고",
+  "page": [
+   912,
+   1786,
+   716
+  ],
+  "extracted": [
+   912.0,
+   1786.0,
+   716.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RS80F64J3F",
+  "maker": "삼성",
+  "category": "양문형 냉장고",
+  "page": [
+   912,
+   1786,
+   716
+  ],
+  "extracted": [
+   912.0,
+   1786.0,
+   716.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RR40C7905AP",
+  "maker": "삼성",
+  "category": "1도어 냉장고 키친핏 (냉장전용, 컨버터블)",
+  "page": [
+   595,
+   1853,
+   688
+  ],
+  "extracted": [
+   595.0,
+   1853.0,
+   688.0
+  ],
+  "result": "맞음",
+  "doors": 1,
+  "defaults": 1
+ },
+ {
+  "model": "RR40C9981APG",
+  "maker": "삼성",
+  "category": "1도어 냉장고 키친핏 (정수기, 냉장전용)",
+  "page": [
+   595,
+   1855,
+   688
+  ],
+  "extracted": [
+   595.0,
+   1853.0,
+   688.0
+  ],
+  "result": "맞음",
+  "doors": 1,
+  "defaults": 1
+ },
+ {
+  "model": "RK70F42F2X",
+  "maker": "삼성",
+  "category": "김치냉장고 스탠드형 4도어 키친핏 Max",
+  "page": [
+   799,
+   1853,
+   697
+  ],
+  "extracted": [
+   795.0,
+   1853.0,
+   683.0
+  ],
+  "result": "다름(최대 14mm)",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RK70F49M1A",
+  "maker": "삼성",
+  "category": "김치냉장고 스탠드형 4도어",
+  "page": [
+   799,
+   1853,
+   794
+  ],
+  "extracted": [
+   799.0,
+   1853.0,
+   794.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RK80F58B1A",
+  "maker": "삼성",
+  "category": "김치냉장고 스탠드형 4도어",
+  "page": [
+   799,
+   1853,
+   892
+  ],
+  "extracted": [
+   799.0,
+   1853.0,
+   892.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RQ49DB9411AP",
+  "maker": "삼성",
+  "category": "김치냉장고 스탠드형 4도어",
+  "page": [
+   795,
+   1853,
+   794
+  ],
+  "extracted": [
+   795.0,
+   1853.0,
+   794.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 2
+ },
+ {
+  "model": "RP22C3111Z1",
+  "maker": "삼성",
+  "category": "김치냉장고 뚜껑형",
+  "page": [
+   925,
+   973,
+   702
+  ],
+  "extracted": [
+   925.0,
+   973.0,
+   702.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 1
+ },
+ {
+  "model": "RP22C3231Z3",
+  "maker": "삼성",
+  "category": "김치냉장고 뚜껑형",
+  "page": [
+   925,
+   973,
+   702
+  ],
+  "extracted": [
+   925.0,
+   973.0,
+   702.0
+  ],
+  "result": "맞음",
+  "doors": 2,
+  "defaults": 1
+ }
+]

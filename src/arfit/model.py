@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass, field
 
@@ -47,10 +48,30 @@ class Product:
     side_hinge_extra: float
     defaults_used: list[str] = field(default_factory=list)
     calibration: dict = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+    depth_without_door: float | None = None
 
 
-def _num(v):
-    return None if v is None else float(v)
+class InputError(ValueError):
+    """입력 모양이 약속(docs/02_설계.md)과 다를 때. API 는 이것을 400 으로 돌려준다."""
+
+
+def _num(v, name: str = "숫자 칸"):
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+        raise InputError(f"{name} 은(는) 숫자여야 합니다 (받은 값: {v!r})")
+    f = float(v)
+    if not math.isfinite(f):
+        raise InputError(f"{name} 에 NaN·무한대가 들어 있습니다")
+    return f
+
+
+def _positive(v, name: str):
+    f = _num(v, name)
+    if f is not None and f <= 0:
+        raise InputError(f"{name} 은(는) 0 보다 커야 합니다 (받은 값: {f:g})")
+    return f
 
 
 def _ok(v, rng):
@@ -103,15 +124,75 @@ def calibrate_at_angle(door: Door, depth_total: float, angle: float, depth: floa
     return f"{angle:.0f}° 열린 깊이 {depth:.0f}mm 로 경첩 축을 문 뒷면에서 {door.pivot:.0f}mm 안쪽에 둠"
 
 
+PAGE_SIZE_TOL = 1.0
+
+
+def apply_page_size(raw: dict) -> tuple[dict, list[str]]:
+    """도면 크기와 제조사 제품 페이지 크기(body.page_size_mm = [가로, 높이, 깊이])가 다르면 큰 쪽을 쓴다.
+
+    작은 값을 쓰면 틀린 "들어갑니다"가 나올 수 있기 때문이다(docs/09_로그.md 2026-09-30, RM70F90M2D 높이 23mm).
+    깊이가 커지면 도면의 뒤쪽 기준 깊이 값(문 뺀 깊이, 90° 깊이, 각도별 깊이)도 같은 만큼 민다 — 본체가 뒤로 그만큼
+    더 깊다고 보는 것이라, 문이 앞으로 나오는 거리는 도면 그대로이고 뒷벽에서 본 위치만 앞으로 간다.
+    가로가 커지면 오른쪽으로 넓힌다(오른쪽 문 경첩도 같이 간다).
+    """
+    body = raw.get("body") or {}
+    page = body.get("page_size_mm")
+    if page is None:
+        return raw, []
+    if not isinstance(page, (list, tuple)) or len(page) != 3:
+        raise InputError("body.page_size_mm 은 [가로, 높이, 깊이] 세 숫자여야 합니다")
+    pw, ph, pd = (_positive(v, "body.page_size_mm") for v in page)
+    out = json.loads(json.dumps(raw))
+    b, rv = out["body"], out.setdefault("result_values", {}) or {}
+    notes = []
+
+    def bigger(key, page_v, label):
+        cur = _num(b.get(key), f"body.{key}")
+        if page_v is None or (cur is not None and page_v <= cur + PAGE_SIZE_TOL):
+            return 0.0
+        b[key] = page_v
+        if cur is None:
+            notes.append(f"도면에 {label}가 없어 제품 페이지 값 {page_v:.0f}mm 를 씀")
+            return 0.0
+        notes.append(f"도면({cur:.0f}mm)과 제품 페이지({page_v:.0f}mm)의 {label}가 달라 큰 값으로 판정함")
+        return page_v - cur
+
+    bigger("width", pw, "가로")
+    bigger("height", ph, "높이")
+    dd = bigger("depth_total", pd, "깊이")
+    if dd:
+        if b.get("depth_without_door") is not None:
+            b["depth_without_door"] = _num(b["depth_without_door"]) + dd
+        if rv.get("depth_open90") is not None:
+            rv["depth_open90"] = _num(rv["depth_open90"]) + dd
+        at = rv.get("depth_open_at_angle")
+        if isinstance(at, dict) and at.get("depth") is not None:
+            at["depth"] = _num(at["depth"]) + dd
+    return out, notes
+
+
 def normalize(raw: dict) -> Product:
+    if not isinstance(raw, dict):
+        raise InputError("product 는 {...} 모양이어야 합니다")
     body = raw.get("body", {})
     rv = raw.get("result_values", {}) or {}
     clr = raw.get("clearance", {}) or {}
+    for name, part in (("body", body), ("result_values", rv), ("clearance", clr)):
+        if not isinstance(part, dict):
+            raise InputError(f"{name} 는 {{...}} 모양이어야 합니다")
+    if not isinstance(raw.get("doors") or [], list) or not all(isinstance(d, dict) for d in raw.get("doors") or []):
+        raise InputError("doors 는 [{...}, ...] 모양이어야 합니다")
+    if not isinstance(raw.get("drawers") or [], list) or not all(isinstance(d, dict) for d in raw.get("drawers") or []):
+        raise InputError("drawers 는 [{...}, ...] 모양이어야 합니다")
+    raw, size_notes = apply_page_size(raw)
+    body = raw.get("body", {})
+    rv = raw.get("result_values", {}) or {}
     used: list[str] = []
     calib: dict = {}
 
-    width = _num(body.get("width"))
-    depth_total = _num(body.get("depth_total"))
+    width = _positive(body.get("width"), "body.width")
+    depth_total = _positive(body.get("depth_total"), "body.depth_total")
+    _positive(body.get("height"), "body.height")
     if width is None or depth_total is None:
         raise ValueError("body.width 와 body.depth_total 은 반드시 있어야 합니다")
     depth_wo_door = _num(body.get("depth_without_door"))
@@ -201,4 +282,6 @@ def normalize(raw: dict) -> Product:
         side_hinge_extra=side_hinge_extra,
         defaults_used=used + list((raw.get("provenance") or {}).get("defaults_used", [])),
         calibration=calib,
+        notes=size_notes,
+        depth_without_door=_num(body.get("depth_without_door")),
     )

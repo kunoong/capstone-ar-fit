@@ -1,0 +1,74 @@
+{
+ "model": "G646GBB341",
+ "maker": null,
+ "body": {
+  "width": 911.0,
+  "depth_total": 698.0,
+  "depth_without_door": null,
+  "height": 1860.0,
+  "page_size_mm": [
+   914,
+   1860,
+   709
+  ]
+ },
+ "doors": [
+  {
+   "name": "상단 왼쪽",
+   "hinge": "left",
+   "width": 455.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "상단 오른쪽",
+   "hinge": "right",
+   "width": 455.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "하단 왼쪽",
+   "hinge": "left",
+   "width": 455.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  },
+  {
+   "name": "하단 오른쪽",
+   "hinge": "right",
+   "width": 455.5,
+   "thickness": 66.0,
+   "max_angle": 110
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "door_side_protrusion_max": 135.0,
+  "depth_open90": 1140.0
+ },
+ "clearance": {
+  "rear": 2.0,
+  "side": 4.0,
+  "top": 9.0
+ },
+ "unused": {},
+ "provenance": {
+  "source": "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_01.png",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.depth_open90=전체 깊이 698 + 90° 앞 돌출 442 로 계산"
+  ],
+  "note": "도면에 제조사 표기가 없어 maker는 비워 둠. 442는 90°로 연 오른쪽 문이 닫힌 문 앞면보다 앞으로 튀어나온 길이로 보여 door_front_protrusion_open90에 넣음. 135는 110° 열림 시 필요한 '측면 최소 필요 거리'라서 door_side_protrusion_max에 넣음. 110° 열림 각도는 평면도의 왼쪽 문에만 표시되어 있어 open_angle_max에는 왼쪽 문만 적음. 깊이 698은 문을 포함한 전체 깊이로 판단함. 도면에 적힌 기타 값: 설치 공간(냉장고 장) 폭 919, 높이 1869, 깊이 700 이상, 상하 문 사이 간격 42, 하단 문 높이 860. 측면 이격 4는 좌우 각각의 값임. 해당 각도 깊이 값이 없어 depth_open_at_angle은 angle 0, depth 빈 문자열로 둠.",
+  "drawing_files": [
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_01.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_02.png",
+   "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_03.png"
+  ],
+  "matched_by": "G646",
+  "cost_usd": 0.0887,
+  "page_url": "https://www.lge.co.kr/refrigerators/g646gbb341"
+ }
+}

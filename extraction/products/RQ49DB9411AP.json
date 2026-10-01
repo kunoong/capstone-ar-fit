@@ -1,0 +1,60 @@
+{
+ "model": "RQ49DB9411AP",
+ "maker": null,
+ "body": {
+  "width": 795.0,
+  "depth_total": 794.0,
+  "depth_without_door": null,
+  "height": 1853.0,
+  "page_size_mm": [
+   795,
+   1853,
+   794
+  ]
+ },
+ "doors": [
+  {
+   "name": "왼쪽",
+   "hinge": "left",
+   "width": 397.5,
+   "thickness": null,
+   "max_angle": 125
+  },
+  {
+   "name": "오른쪽",
+   "hinge": "right",
+   "width": 397.5,
+   "thickness": null,
+   "max_angle": 125
+  }
+ ],
+ "drawers": [],
+ "result_values": {
+  "width_open_max": 1306.0,
+  "door_side_protrusion_max": 255.5
+ },
+ "clearance": {
+  "rear": 50.0,
+  "side": 50.0,
+  "top": null
+ },
+ "unused": {
+  "depth_open_unspecified": 1294.0
+ },
+ "provenance": {
+  "source": "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-49-v3.jpg",
+  "extracted_by": "자동 추출 claude-opus-5-5",
+  "human_checked": false,
+  "defaults_used": [
+   "doors[].width=본체 폭/2",
+   "result_values.door_side_protrusion_max=최대 폭에서 계산 (좌우 대칭 가정)"
+  ],
+  "note": "depth_total 794mm는 후면핸들 포함, depth_body 780mm는 후면핸들 미포함 값. depth_open_unspecified 1294mm는 후면핸들 포함, 하실(서랍) 인출 기준 깊이. width_open_max 1306mm는 문을 125°로 열었을 때의 폭. 125°는 왼쪽 문에만 표기되어 있으나 도면상 대칭이라 오른쪽 문도 동일하게 기재함(확신 중간). 제조사명은 도면에 명시되어 있지 않아 비워 둠. 90° 개방 깊이, 문 두께, 상부 이격거리는 도면에 없음. depth_open_at_angle은 해당 값이 없어 angle 0, depth 빈 값으로 채움.",
+  "drawing_files": [
+   "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-02-02-01-49-v3.jpg"
+  ],
+  "matched_by": "RQ49*",
+  "cost_usd": 0.037,
+  "page_url": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq49db9411ap-d2c/RQ49DB9411AP/"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "doc": "ss_rr40",
+ "width": 595,
+ "height": 1853,
+ "depth_total": 688,
+ "depth_body": null,
+ "depth_without_door": null,
+ "depth_open90": null,
+ "width_open_max": 730,
+ "width_open90": null,
+ "door_thickness": null,
+ "door_side_protrusion_max": null,
+ "side_clearance_open90": null,
+ "depth_open_unspecified": null,
+ "door_front_protrusion_open90": null,
+ "rear_clearance": null,
+ "top_clearance": null,
+ "side_clearance": 12,
+ "drawer_pullout": null,
+ "maker": "Samsung",
+ "unit": "mm",
+ "open_angle_max": {
+  "오른쪽 경첩 문": 105
+ },
+ "depth_open_at_angle": {
+  "angle": 105,
+  "depth": 1240
+ },
+ "door_layout": "1문 오른쪽 경첩",
+ "door_widths": null,
+ "note": "도면에 없는 값은 스키마상 null 대신 빈 문자열로 표기함. 제조사는 파일명(ss)과 도면 스타일로 추정한 Samsung. 전면도의 1,900mm는 냉장고장(설치 공간) 높이이며 제품 높이는 1,853mm. 후면 벽에서 문 앞면 기준선까지 '최소 700mm'로 적혀 있어 설치 깊이 기준으로 보이나 후면 이격거리 자체는 명시되지 않아 rear_clearance는 비움. 688mm가 문 포함 깊이인지 불확실. 1,240mm는 문을 105° 열었을 때의 전체 깊이, 730mm는 105° 개방 시 폭. 냉장고장과의 측면 거리는 좌우 각 12mm이고, 두 제품을 나란히 설치할 때 제품 간 간격은 10mm. 전면도의 2대 병렬 설치 중 오른쪽 1도어 제품 기준으로 오른쪽 경첩으로 판단함.",
+ "_run": {
+  "model": "claude-opus-5-5",
+  "input_tokens": 3283,
+  "output_tokens": 1157,
+  "usd": 0.0363,
+  "request_id": "req_011CfZ5riqWxpuxvuQ7w58KE"
+ }
+}
