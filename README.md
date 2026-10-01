@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 211개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 217개가 통과한다.
 실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
@@ -79,6 +79,7 @@ uv run uvicorn arfit.api:app --reload
 | `GET /products/{id}` | product.json 하나 |
 | `POST /products?id=...` | product.json **새로** 넣기 (201). id 를 안 주면 모델명으로 만든다. 같은 id 가 이미 있으면 **409** — 모르고 덮어쓰지 않도록 |
 | `PUT /products/{id}` | product.json 넣거나 **바꾸기**. 없으면 201, 있으면 200 |
+| `GET /ar.usdz?req=...` | 판정 결과를 아이폰 AR Quick Look 용 **USDZ** 로. `req` 는 `POST /judge` 몸통 JSON 을 base64url 로 감싼 것 (아래 AR) |
 
 넣을 때 판정기가 못 읽는 제품, NaN·무한대가 든 제품, 폭·깊이가 0 이하인 제품은 **400** 으로 거절하고 저장하지 않는다.
 
@@ -96,6 +97,14 @@ uv run python -m arfit.productdb list --maker 삼성 --q rf                     
 ```
 
 다른 DB 파일을 쓰려면 환경 변수 `ARFIT_DB` 나 `--db` 로 경로를 준다.
+
+### AR — 아이폰에서 실제 자리 위에 띄우기
+
+배치 화면에서 판정이 나오면 **"AR 로 보기"** 링크가 생긴다. 아이폰 Safari 로 누르면 **AR Quick Look** 이 열려 냉장고와 문이 도는 영역을 실제 바닥 위에 띄운다(앱·맥 필요 없음). 다른 기기에서는 USDZ 파일을 내려받는다.
+
+- 냉장고 본체는 반투명 상자(제품 높이), 문이 도는 영역·서랍은 바닥에 깐 얇은 판(통과 파랑, 제한·경계 노랑, 실패 빨강)
+- 원점은 냉장고 바닥 가운데 — Quick Look 에서 화면을 눌러 놓은 뒤 끌고 돌려서 실제 자리에 맞춘다
+- 서버에 `usd-core` 가 필요하다(`.[server]` 와 Dockerfile 에 들어 있음). 아이폰 카메라·AR 은 **HTTPS 에서만** 되므로 공개 주소(#34)에서 연다
 
 ### 시연용 공개 주소 (Render)
 
