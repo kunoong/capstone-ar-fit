@@ -7,6 +7,7 @@
 - GET  /products/{id}    product.json 하나
 - POST /products         product.json 새로 넣기 (같은 id 가 있으면 409)
 - PUT  /products/{id}    product.json 넣거나 바꾸기
+- GET  /ar.usdz?req=     판정 결과를 아이폰 AR Quick Look 용 USDZ 로 (#33, usd-core 필요)
 - /web/, /examples/      화면과 샘플 파일도 같이 내보낸다 — 화면과 API 가 같은 주소라 따로 설정할 게 없다
 
 제품 DB 파일은 환경 변수 ARFIT_DB, 없으면 data/products.db. 켤 때 샘플 두 개와 extraction/products 의 제품 중 없는 것을 채운다.
@@ -14,15 +15,18 @@
 
 from __future__ import annotations
 
+import base64
+import json
 import os
 import pathlib
+from collections import OrderedDict
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from .judge import judge
 from .productdb import DEFAULT_PATH, AlreadyExists, ProductDB, check_product, make_id
@@ -117,15 +121,51 @@ def put_product(pid: str, product: dict[str, Any], response: Response, db: Produ
     return saved
 
 
-@app.post("/judge", summary="판정")
-def post_judge(req: JudgeRequest, db: ProductDB = Depends(get_db)):
+def _judge(req: JudgeRequest, db: ProductDB) -> tuple[dict, dict]:
+    """(product.json, verdict) — 판정기의 입력 오류는 400 으로"""
     product = _find_product(db, req.product) if isinstance(req.product, str) else req.product
     try:
-        return judge(product, req.room, req.placement)
+        return product, judge(product, req.room, req.placement)
     except KeyError as e:
         raise HTTPException(400, f"필요한 칸이 없습니다: {e.args[0]}") from e
     except (ValueError, TypeError) as e:
         raise HTTPException(400, str(e)) from e
+
+
+@app.post("/judge", summary="판정")
+def post_judge(req: JudgeRequest, db: ProductDB = Depends(get_db)):
+    return _judge(req, db)[1]
+
+
+_ar_cache: OrderedDict[str, bytes] = OrderedDict()
+AR_CACHE_SIZE = 32
+
+
+@app.get("/ar.usdz", summary="판정 결과를 AR 파일(USDZ)로", response_class=Response,
+         responses={200: {"content": {"model/vnd.usdz+zip": {}}}})
+def ar_usdz(req: str, db: ProductDB = Depends(get_db)):
+    """req = POST /judge 몸통 JSON 을 base64url 로 감싼 것.
+    아이폰 Safari 의 AR Quick Look 은 링크를 누른 순간 GET 으로 파일을 받아야 해서, 판정 입력을 주소에 담는다.
+    냉장고 본체(반투명 상자)와 문이 도는 영역(바닥 판, 판정 색)을 담는다. 원점은 냉장고 바닥 가운데."""
+    if req in _ar_cache:
+        _ar_cache.move_to_end(req)
+        data = _ar_cache[req]
+    else:
+        try:
+            body = JudgeRequest.model_validate(json.loads(base64.urlsafe_b64decode(req + "=" * (-len(req) % 4))))
+        except (ValueError, ValidationError) as e:
+            raise HTTPException(400, "req 를 읽지 못했습니다 — POST /judge 몸통 JSON 을 base64url 로 감싸 주세요") from e
+        product, verdict = _judge(body, db)
+        try:
+            from .arscene import build_usdz
+        except ImportError as e:
+            raise HTTPException(503, "AR 파일을 만들 도구(usd-core)가 서버에 없습니다 — pip install usd-core") from e
+        data = build_usdz(verdict, (product.get("body") or {}).get("height"))
+        _ar_cache[req] = data
+        if len(_ar_cache) > AR_CACHE_SIZE:
+            _ar_cache.popitem(last=False)
+    return Response(data, media_type="model/vnd.usdz+zip",
+                    headers={"Content-Disposition": 'inline; filename="arfit.usdz"', "Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/", include_in_schema=False)

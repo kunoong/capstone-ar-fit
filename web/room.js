@@ -313,6 +313,7 @@ async function sendJudge() {
     }
     if (r.ok) {
       judging.verdict = data;
+      judging.arHref = `/ar.usdz?req=${base64url(JSON.stringify(body))}`;
       showJudgeStatus("");
     } else if (r.status === 400) {
       judging.verdict = null;
@@ -330,7 +331,28 @@ async function sendJudge() {
   if (judging.verdict) renderResult(judging.verdict, { overall: $("overall"), checks: $("checks"), notes: $("notes") });
   else for (const id of ["overall", "checks", "notes"]) $(id).replaceChildren();
   $("overall").hidden = !judging.verdict;
+  showArLink(judging.verdict ? judging.arHref : null);
   drawPlan();
+}
+
+// 판정 입력(JSON, 한글 포함) → 주소에 넣을 수 있는 base64url
+function base64url(text) {
+  let bin = "";
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+// 아이폰 Safari 는 rel="ar" 링크를 AR Quick Look 으로 연다. 다른 기기에서는 USDZ 파일을 내려받는다
+const AR_QUICK_LOOK = document.createElement("a").relList.supports?.("ar") ?? false;
+
+function showArLink(href) {
+  const a = $("ar-link");
+  a.hidden = !href;
+  if (!href) return a.removeAttribute("href");
+  a.href = href;
+  $("ar-label").textContent = AR_QUICK_LOOK ? "AR 로 보기" : "AR 파일 받기 (USDZ — 아이폰에서 열면 AR)";
+  if (AR_QUICK_LOOK) a.removeAttribute("download");
+  else a.download = "arfit.usdz";
 }
 
 function showJudgeStatus(text, level = "") {
@@ -338,6 +360,7 @@ function showJudgeStatus(text, level = "") {
   $("judge-status").className = `hint ${level}`;
   if (level === "fail") {
     $("overall").hidden = true;
+    showArLink(null);
     for (const id of ["checks", "notes"]) $(id).replaceChildren();
   }
 }
