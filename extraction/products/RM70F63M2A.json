@@ -5,7 +5,12 @@
   "width": 908.0,
   "depth_total": 683.0,
   "depth_without_door": 610.0,
-  "height": 1853.0
+  "height": 1853.0,
+  "page_size_mm": [
+   912,
+   1853,
+   697
+  ]
  },
  "doors": [
   {
@@ -65,6 +70,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-02-02-01_v4.jpg"
   ],
   "matched_by": "RM***63*,RM***64*",
-  "cost_usd": 0.0369
+  "cost_usd": 0.0369,
+  "page_url": "https://www.samsung.com/sec/refrigerators/french-door-rm70f63m2a-d2c/RM70F63M2A/"
  }
 }

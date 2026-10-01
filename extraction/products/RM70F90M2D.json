@@ -5,7 +5,12 @@
   "width": 912.0,
   "depth_total": 922.0,
   "depth_without_door": 809.0,
-  "height": 1830.0
+  "height": 1830.0,
+  "page_size_mm": [
+   912,
+   1853,
+   930
+  ]
  },
  "doors": [
   {
@@ -62,6 +67,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc-set-one-refri-bespoke-4doorFs-rm70f90_d_v4.jpg"
   ],
   "matched_by": "RM70F90***D",
-  "cost_usd": 0.0373
+  "cost_usd": 0.0373,
+  "page_url": "https://www.samsung.com/sec/refrigerators/french-door-rm70f90m2d-d2c/RM70F90M2D/"
  }
 }

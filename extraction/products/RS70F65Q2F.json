@@ -5,7 +5,12 @@
   "width": 912.0,
   "depth_total": 716.0,
   "depth_without_door": null,
-  "height": 1786.0
+  "height": 1786.0,
+  "page_size_mm": [
+   912,
+   1786,
+   716
+  ]
  },
  "doors": [
   {
@@ -48,6 +53,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-04-70_v3.jpg"
   ],
   "matched_by": "RS70F65*",
-  "cost_usd": 0.0316
+  "cost_usd": 0.0316,
+  "page_url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs70f65q2f-d2c/RS70F65Q2F/"
  }
 }

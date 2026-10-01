@@ -5,7 +5,12 @@
   "width": 912.0,
   "depth_total": 915.0,
   "depth_without_door": 810.0,
-  "height": 1786.0
+  "height": 1786.0,
+  "page_size_mm": [
+   912,
+   1780,
+   892
+  ]
  },
  "doors": [
   {
@@ -47,6 +52,7 @@
    "https://images.samsung.com/kdp/static/pcd/refrigerators/new-set-guide/guide/pc01-01-03-01-52.jpg"
   ],
   "matched_by": "RS84D*52",
-  "cost_usd": 0.0376
+  "cost_usd": 0.0376,
+  "page_url": "https://www.samsung.com/sec/refrigerators/side-by-side-rs84dg5202b4-d2c/RS84DG5202B4/"
  }
 }

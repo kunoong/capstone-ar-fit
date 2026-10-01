@@ -5,7 +5,12 @@
   "width": 598.0,
   "depth_total": 660.0,
   "depth_without_door": null,
-  "height": 1860.0
+  "height": 1860.0,
+  "page_size_mm": [
+   598,
+   1860,
+   670
+  ]
  },
  "doors": [
   {
@@ -38,6 +43,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/X324_03.png"
   ],
   "matched_by": "X324",
-  "cost_usd": 0.0923
+  "cost_usd": 0.0923,
+  "page_url": "https://www.lge.co.kr/convertible-refrigerators/x324ss7sk"
  }
 }

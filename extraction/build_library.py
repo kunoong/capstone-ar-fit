@@ -56,10 +56,13 @@ def main():
             product["model"] = model
             product["provenance"]["cost_usd"] = 0.0
             product["provenance"]["shared_with"] = by_drawing[drawing]["model"]
+            product["body"]["page_size_mm"] = it.get("size_mm")
+            product["provenance"]["page_url"] = it.get("url")
             out.write_text(json.dumps(product, ensure_ascii=False, indent=1), encoding="utf-8")
         else:
             try:
-                product = product_from_model(model, cat, client, prompt, ROOT / "fixtures" / "raw" / "found" / model)
+                product = product_from_model(model, cat, client, prompt, ROOT / "fixtures" / "raw" / "found" / model,
+                                             page_size=it.get("size_mm"), page_url=it.get("url"))
             except (DrawingNotFound, RuntimeError, ValueError, anthropic.APIStatusError, anthropic.APIConnectionError) as e:
                 print(f"  {model:14} 실패: {e}")
                 continue

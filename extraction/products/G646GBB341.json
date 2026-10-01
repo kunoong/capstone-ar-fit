@@ -5,7 +5,12 @@
   "width": 911.0,
   "depth_total": 698.0,
   "depth_without_door": null,
-  "height": 1860.0
+  "height": 1860.0,
+  "page_size_mm": [
+   914,
+   1860,
+   709
+  ]
  },
  "doors": [
   {
@@ -63,6 +68,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/G646_03.png"
   ],
   "matched_by": "G646",
-  "cost_usd": 0.0887
+  "cost_usd": 0.0887,
+  "page_url": "https://www.lge.co.kr/refrigerators/g646gbb341"
  }
 }

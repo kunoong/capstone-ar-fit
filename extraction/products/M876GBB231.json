@@ -5,7 +5,12 @@
   "width": 914.0,
   "depth_total": 918.0,
   "depth_without_door": null,
-  "height": 1860.0
+  "height": 1860.0,
+  "page_size_mm": [
+   914,
+   1860,
+   918
+  ]
  },
  "doors": [
   {
@@ -60,6 +65,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/M876_04.png"
   ],
   "matched_by": "M876",
-  "cost_usd": 0.103
+  "cost_usd": 0.103,
+  "page_url": "https://www.lge.co.kr/refrigerators/m876gbb231"
  }
 }

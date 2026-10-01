@@ -5,7 +5,12 @@
   "width": 835.0,
   "depth_total": 675.0,
   "depth_without_door": null,
-  "height": 1860.0
+  "height": 1860.0,
+  "page_size_mm": [
+   835,
+   1860,
+   685
+  ]
  },
  "doors": [
   {
@@ -55,6 +60,7 @@
    "https://www.lge.co.kr/kr/story/setup-guide/images/refrigerator/Z484_04.png"
   ],
   "matched_by": "Z484",
-  "cost_usd": 0.1132
+  "cost_usd": 0.1132,
+  "page_url": "https://www.lge.co.kr/kimchi-refrigerators/z484gbb152"
  }
 }
