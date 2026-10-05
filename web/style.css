@@ -117,3 +117,7 @@ svg .fridge text.dim { fill: var(--muted); font-weight: 400; }
 .overall .badge { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 1px solid; border-radius: 999px; font-size: 13px; font-weight: 600; vertical-align: 3px; }
 svg .verdict { pointer-events: none; transition: opacity .15s; }
 svg .verdict.stale { opacity: .45; }
+
+/* AR 로 보기 (#33) */
+.ar-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; text-decoration: none; font-weight: 600; }
+.ar-link[hidden] { display: none; }
