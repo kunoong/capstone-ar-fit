@@ -90,3 +90,15 @@ def test_명령줄로_추출_결과를_넣고_찾는다(tmp_path, capsys):
     main(["--db", path, "list", "--maker", "삼성", "--q", "rf"])
     out = capsys.readouterr().out
     assert "ss_rf75c" in out and "확인 전" in out and out.rstrip().endswith("4개")
+
+
+def test_제품_목록_폴더는_없는_것만_채운다(db, tmp_path):
+    folder = tmp_path / "products"
+    folder.mkdir()
+    for p in main_products()[:3]:
+        (folder / f"{p['model']}.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+    (folder / "broken.json").write_text("{", encoding="utf-8")                 # 못 읽는 파일은 건너뜀
+    db.put(dict(main_products()[0], maker="고친 것"))
+    assert db.seed_library(folder) == 2
+    assert db.count() == 3
+    assert db.get("lg_g646")["maker"] == "고친 것"

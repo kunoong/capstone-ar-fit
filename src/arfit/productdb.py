@@ -25,6 +25,7 @@ from .model import normalize
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_PATH = REPO / "data" / "products.db"
 SAMPLES = REPO / "examples" / "samples"
+LIBRARY = REPO / "extraction" / "products"     # 추출기가 만든 실제 판매 모델 product.json
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS products (
@@ -155,6 +156,17 @@ class ProductDB:
             pid = p.stem.removeprefix("product_")
             if self.get_by_id(pid) is None:
                 self.put(json.loads(p.read_text(encoding="utf-8")), pid)
+
+    def seed_library(self, folder: pathlib.Path = LIBRARY) -> int:
+        """extraction/products 의 product.json 중 DB 에 없는 것을 넣는다 (id 는 모델명). 넣은 개수"""
+        added = 0
+        for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            try:
+                self.put(json.loads(p.read_text(encoding="utf-8")), replace=False)
+                added += 1
+            except (AlreadyExists, ValueError, json.JSONDecodeError):
+                pass
+        return added
 
 
 def _files(paths: list[str]) -> list[pathlib.Path]:
