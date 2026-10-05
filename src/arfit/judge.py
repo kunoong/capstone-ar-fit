@@ -21,6 +21,10 @@ OVERALL_ORDER = [
 
 
 ROTATIONS = (0, 90, 180, 270)
+# 공개 주소에서 요청 하나가 서버를 오래 붙잡지 않게(PR #48 리뷰: 장애물 5,000개면 28초). 실제 방은 수십 개다
+MAX_WALL_POINTS = 200
+MAX_OBSTACLES = 200
+MAX_ROUTE = 50
 
 
 def _point(p, name):
@@ -35,6 +39,8 @@ def load_room(raw: dict):
     walls = raw.get("walls")
     if not isinstance(walls, list) or len(walls) < 3:
         raise InputError("walls 는 점 3개 이상의 목록이어야 합니다")
+    if len(walls) > MAX_WALL_POINTS:
+        raise InputError(f"walls 는 점 {MAX_WALL_POINTS}개까지입니다 (받은 개수: {len(walls)})")
     room = Polygon([_point(p, f"walls[{i}]") for i, p in enumerate(walls)])
     if not room.is_valid or room.area <= 0:
         raise ValueError("walls 가 올바른 다각형이 아닙니다")
@@ -42,6 +48,8 @@ def load_room(raw: dict):
     obstacles = raw.get("obstacles", [])
     if not isinstance(obstacles, list) or not all(isinstance(o, dict) for o in obstacles):
         raise InputError("obstacles 는 [{...}, ...] 모양이어야 합니다")
+    if len(obstacles) > MAX_OBSTACLES:
+        raise InputError(f"obstacles 는 {MAX_OBSTACLES}개까지입니다 (받은 개수: {len(obstacles)})")
     for i, o in enumerate(obstacles):
         rect = o.get("rect")
         if not isinstance(rect, (list, tuple)) or len(rect) != 4:
@@ -167,6 +175,8 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
     elif c == BORDER:
         flags.add("border")
 
+    if isinstance(room_raw.get("route"), list) and len(room_raw["route"]) > MAX_ROUTE:
+        raise InputError(f"route 는 {MAX_ROUTE}곳까지입니다")
     route = parse_route(room_raw.get("route"))
     for rc in check_route(route, p.width, p.depth_total, p.depth_without_door, p.height, err):
         checks.append(rc)
@@ -266,5 +276,8 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
             "defaults_used": p.defaults_used,
             "calibration": p.calibration,
             "notes": notes,
+            # 판정기가 실제로 쓴 크기(도면과 제품 페이지 중 큰 값). 화면·AR 은 이 값으로 그린다 (PR #49·#50 리뷰)
+            "product_size": {"width": p.width, "depth": p.depth_total, "height": p.height,
+                             "depth_without_door": p.depth_without_door},
         },
     }

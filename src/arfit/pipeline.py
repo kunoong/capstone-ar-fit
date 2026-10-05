@@ -50,6 +50,7 @@ def product_from_model(model: str, catalog: list[dict], client, prompt: str, fol
     rec = extract(client, files, prompt, name)
     rec["model"] = name
     product = from_extraction(rec, source=hit["files"][0], run=f"자동 추출 {rec['_run']['model']}")
+    product["maker"] = product.get("maker") or hit["maker"]
     product["provenance"].update({
         "drawing_files": hit["files"],
         "matched_by": hit["matched_by"],
