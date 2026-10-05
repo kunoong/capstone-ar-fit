@@ -39,6 +39,16 @@ CREATE TABLE IF NOT EXISTS products (
 """
 
 
+# 같은 회사를 여러 이름으로 적은 것 — 찾기용 maker 칸만 하나로 맞춘다 (product.json 원본은 그대로)
+MAKER_ALIASES = {"samsung": "삼성", "삼성전자": "삼성", "samsung electronics": "삼성",
+                 "lg": "LG", "lg전자": "LG", "엘지": "LG", "lg electronics": "LG"}
+
+
+def canonical_maker(maker) -> str:
+    text = str(maker or "").strip()
+    return MAKER_ALIASES.get(text.lower(), text)
+
+
 class AlreadyExists(Exception):
     """id 가 이미 있다 — 바꾸려면 put(replace=True)"""
 
@@ -107,12 +117,12 @@ class ProductDB:
                     "human_checked=excluded.human_checked, data=excluded.data, updated_at=excluded.updated_at")
         try:
             with self._connect() as con:
-                con.execute(sql, (pid, product["model"], product.get("maker") or "", int(checked),
+                con.execute(sql, (pid, product["model"], canonical_maker(product.get("maker")), int(checked),
                                   json.dumps(product, ensure_ascii=False, allow_nan=False), now))
         except sqlite3.IntegrityError as e:
             # 있는지 먼저 보고 넣으면 그 사이에 다른 요청이 넣을 수 있어서, DB 가 막은 것을 받는다
             raise AlreadyExists(pid) from e
-        return {"id": pid, "model": product["model"], "maker": product.get("maker") or "", "human_checked": checked}
+        return {"id": pid, "model": product["model"], "maker": canonical_maker(product.get("maker")), "human_checked": checked}
 
     def get_by_id(self, pid: str) -> dict | None:
         with self._connect() as con:
@@ -133,7 +143,7 @@ class ProductDB:
         sql, args = "SELECT id, model, maker, human_checked FROM products WHERE 1=1", []
         if maker:
             sql += " AND lower(maker) = lower(?)"
-            args.append(maker)
+            args.append(canonical_maker(maker))
         if q:
             sql += " AND (lower(model) LIKE ? ESCAPE '\\' OR id LIKE ? ESCAPE '\\')"
             pattern = "%" + re.sub(r"([%_\\])", r"\\\1", q.lower()) + "%"

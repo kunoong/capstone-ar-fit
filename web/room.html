@@ -70,14 +70,14 @@
     <fieldset>
       <legend>냉장고 배치</legend>
       <div class="row">
-        <label>제품 <select id="product"><option value="">놓지 않음</option></select></label>
+        <label>제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
       </div>
       <div id="fridge-fields" class="row" hidden>
         <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
         <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
         <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
       </div>
-      <p id="fridge-note" class="hint">지금은 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).</p>
+      <p id="fridge-note" class="hint"></p>
     </fieldset>
 
     <ul id="problems" class="problems" aria-live="polite"></ul>

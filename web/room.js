@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 let state = loadDraft() ?? newRoom();
 let selected = -1;
 let fileName = "room.json";
-// 놓인 냉장고 — { file, box: productBox(), p: {x, y, rotation} }, 안 놓았으면 null
+// 놓인 냉장고 — { id, box: productBox(), checked: 사람 확인 여부, p: {x, y, rotation} }, 안 놓았으면 null
 let fridge = null;
 // 판정 API(/judge) 결과 — 배치나 방이 바뀌면 다시 묻는다
 const judging = { verdict: null, sentKey: null, busy: false, next: null };
@@ -39,7 +39,7 @@ function loadDraft() {
 function saveDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(toRoomJson(state)));
-    localStorage.setItem(PLACEMENT_KEY, JSON.stringify(fridge && { file: fridge.file, ...fridge.p }));
+    localStorage.setItem(PLACEMENT_KEY, JSON.stringify(fridge && { id: fridge.id, ...fridge.p }));
   } catch {}
 }
 function loadPlacementDraft() {
@@ -286,7 +286,7 @@ function requestJudge(roomHasErrors) {
     return;
   }
   const body = {
-    product: fridge.file.replace(/^product_|\.json$/g, ""),
+    product: fridge.id,
     room: toRoomJson(state),
     placement: { x: fridge.p.x, y: fridge.p.y, rotation: fridge.p.rotation },
   };
@@ -349,35 +349,77 @@ function setFridge(p) {
   refresh();
 }
 
+function catalogNote() {
+  return catalog.fromDb
+    ? `제품 DB 의 ${catalog.items.length}개 중에서 고릅니다.`
+    : "판정 서버가 없어 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).";
+}
+
 function syncFridge() {
   $("fridge-fields").hidden = !fridge;
-  $("product").value = fridge?.file ?? "";
+  $("product").value = fridge?.id ?? "";
   if (!fridge) {
-    $("fridge-note").textContent = "지금은 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).";
+    $("fridge-note").textContent = catalogNote();
     return;
   }
-  const { p, box } = fridge;
+  const { p, box, checked } = fridge;
   $("px").value = p.x;
   $("py").value = p.y;
   for (const b of $("rotations").children) b.setAttribute("aria-pressed", String(Number(b.dataset.rotation) === p.rotation));
   $("fridge-note").textContent = `${box.maker} ${box.model} — 폭 ${box.w} × 깊이 ${box.d}mm (문 포함). ` +
-    `x, y 는 냉장고 뒷면 왼쪽 모서리(평면도의 빨간 점)입니다. 문 쪽: ${frontSide(p.rotation)}.`;
+    `x, y 는 냉장고 뒷면 왼쪽 모서리(평면도의 빨간 점)입니다. 문 쪽: ${frontSide(p.rotation)}.` +
+    (checked ? "" : " ⚠ 확인 전 — 사람이 도면과 아직 대조하지 않은 제품이라 치수가 틀릴 수 있습니다.");
 }
 
-async function chooseProduct(file, p = null) {
-  if (!file) {
+// ── 제품 목록 — 판정 서버의 제품 DB(GET /products). 서버가 없으면(http.server) 샘플 파일 두 개 ──
+const catalog = { fromDb: false, items: [] };
+
+async function loadCatalog() {
+  try {
+    const r = await fetch("/products");
+    if (!r.ok) throw new Error(`${r.status}`);
+    // 제조사 이름순, 제조사가 비어 있는 것은 맨 뒤
+    catalog.items = (await r.json()).sort((a, b) =>
+      (!a.maker - !b.maker) || a.maker.localeCompare(b.maker, "ko") || a.model.localeCompare(b.model));
+    catalog.fromDb = true;
+  } catch {
+    catalog.items = SAMPLE_PRODUCTS.map((file) => ({ id: file.replace(/^product_|\.json$/g, ""), model: "", maker: "샘플", human_checked: false }));
+    catalog.fromDb = false;
+  }
+  const select = $("product");
+  select.replaceChildren(Object.assign(document.createElement("option"), { value: "", textContent: "놓지 않음" }));
+  // 제조사별로 묶는다. 사람 확인 전인 제품은 이름 뒤에 표시
+  const groups = new Map();
+  for (const it of catalog.items) {
+    if (!groups.has(it.maker)) groups.set(it.maker, Object.assign(document.createElement("optgroup"), { label: it.maker || "제조사 모름" }));
+    const label = (it.model || it.id) + (catalog.fromDb && !it.human_checked ? " · 확인 전" : "");
+    groups.get(it.maker).append(Object.assign(document.createElement("option"), { value: it.id, textContent: label }));
+  }
+  select.append(...groups.values());
+  select.disabled = false;
+  syncFridge();
+}
+
+async function fetchProduct(id) {
+  const url = catalog.fromDb ? `/products/${encodeURIComponent(id)}` : `${PRODUCT_DIR}product_${id}.json`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status}`);
+  return r.json();
+}
+
+async function chooseProduct(id, p = null) {
+  if (!id) {
     fridge = null;
   } else {
     try {
-      const r = await fetch(PRODUCT_DIR + file);
-      if (!r.ok) throw new Error(`${r.status}`);
-      const box = productBox(await r.json());
-      fridge = { file, box, p: p ?? initialPlacement(box, state, snap) };
+      const raw = await fetchProduct(id);
+      const box = productBox(raw);
+      fridge = { id, box, checked: Boolean(raw.provenance?.human_checked), p: p ?? initialPlacement(box, state, snap) };
     } catch (e) {
       fridge = null;
       syncFridge();
       refresh();
-      showNotes([`${file} 을 읽지 못했습니다 (${e.message}) — 서버를 저장소 루트(capstone-ar-fit 폴더)에서 띄웠는지 확인하세요`], "fail");
+      showNotes([`제품 '${id}' 을 읽지 못했습니다 (${e.message}) — 서버를 저장소 루트(capstone-ar-fit 폴더)에서 띄웠는지 확인하세요`], "fail");
       return;
     }
   }
@@ -386,9 +428,6 @@ async function chooseProduct(file, p = null) {
 }
 
 function buildFridgeControls() {
-  for (const file of SAMPLE_PRODUCTS) {
-    $("product").append(Object.assign(document.createElement("option"), { value: file, textContent: file.replace(/^product_|\.json$/g, "") }));
-  }
   $("product").addEventListener("change", () => chooseProduct($("product").value));
   for (const rot of ROTATIONS) {
     const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${rot}°` });
@@ -492,10 +531,13 @@ syncForm();
 buildRows();
 refresh();
 
-// 저장해 둔 냉장고가 있으면 다시 놓는다
-if (placementDraft && SAMPLE_PRODUCTS.includes(placementDraft.file)) {
+// 제품 목록을 받은 뒤, 저장해 둔 냉장고가 있으면 다시 놓는다.
+// 예전 임시 저장은 { file: "product_s836.json" } 모양이라 id 로 바꿔 읽는다
+loadCatalog().then(() => {
+  const id = placementDraft?.id ?? placementDraft?.file?.replace(/^product_|\.json$/g, "");
+  if (!id || !catalog.items.some((it) => it.id === id)) return;
   try {
     const { x, y, rotation } = fromPlacementJson(placementDraft);
-    chooseProduct(placementDraft.file, { x, y, rotation });
+    chooseProduct(id, { x, y, rotation });
   } catch {}
-}
+});
