@@ -61,9 +61,19 @@ def _num(v, name: str = "숫자 칸"):
         return None
     if isinstance(v, bool) or not isinstance(v, (int, float, str)):
         raise InputError(f"{name} 은(는) 숫자여야 합니다 (받은 값: {v!r})")
-    f = float(v)
+    try:
+        f = float(v)
+    except OverflowError:
+        raise InputError(f"{name} 이(가) 너무 큽니다") from None
     if not math.isfinite(f):
         raise InputError(f"{name} 에 NaN·무한대가 들어 있습니다")
+    return f
+
+
+def _nonneg(v, name: str):
+    f = _num(v, name)
+    if f is not None and f < 0:
+        raise InputError(f"{name} 은(는) 0 이상이어야 합니다 (받은 값: {f:g})")
     return f
 
 
@@ -125,6 +135,7 @@ def calibrate_at_angle(door: Door, depth_total: float, angle: float, depth: floa
 
 
 PAGE_SIZE_TOL = 1.0
+MAX_DOORS = 8
 
 
 def apply_page_size(raw: dict) -> tuple[dict, list[str]]:
@@ -141,6 +152,8 @@ def apply_page_size(raw: dict) -> tuple[dict, list[str]]:
         return raw, []
     if not isinstance(page, (list, tuple)) or len(page) != 3:
         raise InputError("body.page_size_mm 은 [가로, 높이, 깊이] 세 숫자여야 합니다")
+    if any(v is None for v in page):
+        raise InputError("body.page_size_mm 에 빈 값이 있습니다 — [가로, 높이, 깊이] 세 숫자여야 합니다")
     pw, ph, pd = (_positive(v, "body.page_size_mm") for v in page)
     out = json.loads(json.dumps(raw))
     b, rv = out["body"], out.setdefault("result_values", {}) or {}
@@ -195,7 +208,9 @@ def normalize(raw: dict) -> Product:
     _positive(body.get("height"), "body.height")
     if width is None or depth_total is None:
         raise ValueError("body.width 와 body.depth_total 은 반드시 있어야 합니다")
-    depth_wo_door = _num(body.get("depth_without_door"))
+    depth_wo_door = _positive(body.get("depth_without_door"), "body.depth_without_door")
+    if len(raw.get("doors") or []) > MAX_DOORS or len(raw.get("drawers") or []) > MAX_DOORS:
+        raise InputError(f"문·서랍은 각각 {MAX_DOORS}개까지입니다")
 
     raw_doors = raw.get("doors") or []
     if not raw_doors:
@@ -206,7 +221,9 @@ def normalize(raw: dict) -> Product:
     doors: list[Door] = []
     known: dict[int, bool] = {}
     for i, d in enumerate(raw_doors):
-        thickness = _num(d.get("thickness"))
+        if d.get("hinge", "left") not in ("left", "right"):
+            raise InputError(f"doors[{i}].hinge 는 left 또는 right 여야 합니다 (받은 값: {d.get('hinge')!r})")
+        thickness = _positive(d.get("thickness"), f"doors[{i}].thickness")
         known[i] = thickness is not None
         if thickness is None:
             if depth_wo_door is not None and _ok(depth_total - depth_wo_door, THICKNESS_RANGE):
@@ -215,11 +232,13 @@ def normalize(raw: dict) -> Product:
             else:
                 thickness = DEFAULT_DOOR_THICKNESS
                 used.append(f"doors[{i}].thickness=기본값")
-        max_angle = _num(d.get("max_angle"))
+        max_angle = _positive(d.get("max_angle"), f"doors[{i}].max_angle")
+        if max_angle is not None and max_angle > 180:
+            raise InputError(f"doors[{i}].max_angle 은(는) 180° 이하여야 합니다 (받은 값: {max_angle:g})")
         if max_angle is None:
             max_angle = DEFAULT_MAX_ANGLE
             used.append(f"doors[{i}].max_angle=기본값")
-        length = _num(d.get("width"))
+        length = _positive(d.get("width"), f"doors[{i}].width")
         if length is None:
             length = width / door_count
             used.append(f"doors[{i}].width=본체 폭/문 수")
@@ -233,14 +252,14 @@ def normalize(raw: dict) -> Product:
             inset=0.0,
         ))
 
-    depth_open90 = _num(rv.get("depth_open90"))
-    protrusion = _num(rv.get("door_side_protrusion_max"))
+    depth_open90 = _positive(rv.get("depth_open90"), "result_values.depth_open90")
+    protrusion = _nonneg(rv.get("door_side_protrusion_max"), "result_values.door_side_protrusion_max")
     if depth_open90 is not None:
         for i, door in enumerate(doors):
             calib[door.name] = calibrate(door, depth_total, depth_open90, protrusion, known[i])
     else:
         at = rv.get("depth_open_at_angle") or {}
-        if at.get("angle") and at.get("depth") and float(at["angle"]) > 90:
+        if at.get("angle") and at.get("depth") and _positive(at["angle"], "depth_open_at_angle.angle") > 90:
             for door in doors:
                 if door.max_angle >= float(at["angle"]):
                     calib[door.name] = calibrate_at_angle(door, depth_total, float(at["angle"]), float(at["depth"]))
@@ -254,19 +273,19 @@ def normalize(raw: dict) -> Product:
     if depth_wo_door is not None:
         front = min(front, depth_wo_door)
 
-    rear = _num(clr.get("rear"))
+    rear = _nonneg(clr.get("rear"), "clearance.rear")
     if rear is None:
         rear = 0.0
         used.append("clearance.rear=0")
-    top = _num(clr.get("top"))
+    top = _nonneg(clr.get("top"), "clearance.top")
     if top is None:
         top = 0.0
         used.append("clearance.top=0")
-    side = _num(clr.get("side")) or 0.0
-    side_hinge_extra = _num(rv.get("side_clearance_open90")) or 0.0
+    side = _nonneg(clr.get("side"), "clearance.side") or 0.0
+    side_hinge_extra = _nonneg(rv.get("side_clearance_open90"), "result_values.side_clearance_open90") or 0.0
 
-    drawers = [Drawer(x.get("name", "서랍"), float(x["pullout"]))
-               for x in (raw.get("drawers") or []) if x.get("pullout") is not None]
+    drawers = [Drawer(x.get("name", "서랍"), _positive(x["pullout"], f"drawers[{i}].pullout"))
+               for i, x in enumerate(raw.get("drawers") or []) if x.get("pullout") is not None]
 
     return Product(
         model=raw.get("model", "제품"),

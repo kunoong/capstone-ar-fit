@@ -24,6 +24,8 @@
       </ul>
       <p id="judge-status" class="hint"></p>
       <div id="overall" class="overall" hidden></div>
+      <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
+      <a id="ar-link" class="ar-link button" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">AR 로 보기</span></a>
       <ul id="checks" class="checks"></ul>
       <ul id="notes" class="notes"></ul>
     </section>
@@ -70,14 +72,14 @@
     <fieldset>
       <legend>냉장고 배치</legend>
       <div class="row">
-        <label>제품 <select id="product"><option value="">놓지 않음</option></select></label>
+        <label>제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
       </div>
       <div id="fridge-fields" class="row" hidden>
         <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
         <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
         <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
       </div>
-      <p id="fridge-note" class="hint">지금은 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).</p>
+      <p id="fridge-note" class="hint"></p>
     </fieldset>
 
     <ul id="problems" class="problems" aria-live="polite"></ul>

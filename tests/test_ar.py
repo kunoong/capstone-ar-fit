@@ -1,0 +1,135 @@
+import base64
+import io
+import json
+import pathlib
+import shutil
+import struct
+import tempfile
+import zipfile
+
+import pytest
+
+pytest.importorskip("pxr")
+from pxr import Usd, UsdGeom, UsdShade, UsdValidation
+
+from arfit import judge
+from arfit.arscene import _ascii_tmpdir, build_usdz
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+SAMPLES = REPO / "examples" / "samples"
+
+
+def load(name):
+    return json.loads((SAMPLES / name).read_text(encoding="utf-8"))
+
+
+def kitchen_verdict(obstacles=()):
+    room = dict(load("room_kitchen.json"), obstacles=list(obstacles))
+    return judge(load("product_rm70f90.json"), room, {"x": 1000, "y": 100, "rotation": 0})
+
+
+_tmp_dirs = []
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup():
+    yield
+    for d in _tmp_dirs:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def open_usdz(data: bytes):
+    # USD 는 Windows 에서 한글 경로를 못 열어서 영문 경로의 임시 폴더에 (모듈이 끝나면 지운다)
+    tmp = pathlib.Path(tempfile.mkdtemp(dir=_ascii_tmpdir()))
+    _tmp_dirs.append(tmp)
+    f = tmp / "t.usdz"
+    f.write_bytes(data)
+    return Usd.Stage.Open(str(f))
+
+
+def test_ARKit_규칙대로_만든다():
+    # usd-core 26 에는 예전 ARKit 검사기(ComplianceChecker)가 없어서, 그 검사가 보던 것을 직접 본다
+    data = build_usdz(kitchen_verdict(), 1830)
+    z = zipfile.ZipFile(io.BytesIO(data))
+    infos = z.infolist()
+    assert infos[0].filename.endswith(".usdc")                       # 첫 파일(루트 레이어)은 usdc
+    assert all(i.compress_type == zipfile.ZIP_STORED for i in infos)   # 압축하지 않음
+    for i in infos:                                                    # 각 파일 데이터가 64바이트 경계에서 시작
+        name_len, extra_len = struct.unpack("<HH", data[i.header_offset + 26:i.header_offset + 30])
+        assert (i.header_offset + 30 + name_len + extra_len) % 64 == 0
+    stage = open_usdz(data)
+    assert {p.GetTypeName() for p in stage.Traverse()} <= {"Xform", "Scope", "Mesh", "Material", "Shader"}
+    assert {UsdShade.Shader(p).GetIdAttr().Get() for p in stage.Traverse() if p.GetTypeName() == "Shader"} == {"UsdPreviewSurface"}
+    assert UsdGeom.GetStageUpAxis(stage) == "Y" and UsdGeom.GetStageMetersPerUnit(stage) == 1.0
+
+
+def test_USD_일반_검사를_통과한다():
+    stage = open_usdz(build_usdz(kitchen_verdict(), 1830))
+    reg = UsdValidation.ValidationRegistry()
+    validators = [reg.GetOrLoadValidatorByName(m.name) for m in reg.GetAllValidatorMetadata() if not m.isSuite]
+    assert UsdValidation.ValidationContext(validators).Validate(stage) == []
+
+
+def test_냉장고는_원점에_서고_문_영역은_바닥에_깔린다():
+    stage = open_usdz(build_usdz(kitchen_verdict(), 1830))
+    root = stage.GetDefaultPrim()
+    assert [p.GetName() for p in root.GetChildren()] == ["Materials", "Door0", "Door1", "Body"]
+    lo, hi = UsdGeom.Mesh(root.GetChild("Body")).GetExtentAttr().Get()
+    # RM70F90M2D: 폭 912 × 깊이 922mm, 높이 1830mm. 원점은 바닥 가운데
+    assert lo == pytest.approx((-0.456, 0, -0.461), abs=1e-3)
+    assert hi == pytest.approx((0.456, 1.83, 0.461), abs=1e-3)
+    for door in ("Door0", "Door1"):
+        lo, hi = UsdGeom.Mesh(root.GetChild(door)).GetExtentAttr().Get()
+        assert 0 < lo[1] and hi[1] < 0.03                               # 바닥에 얇게
+        assert hi[2] > 0.461                                             # 냉장고 앞(방 안쪽, +Z)으로 나온다
+
+
+def test_문_결과에_따라_색이_다르다():
+    v = kitchen_verdict([{"name": "식탁", "rect": [1400, 1242, 800, 700]}])
+    outcomes = [c["outcome"] for c in v["checks"] if c["rule"].startswith("문 열림")]
+    stage = open_usdz(build_usdz(v, 1830))
+    root = stage.GetDefaultPrim()
+    colors = []
+    for door in ("Door0", "Door1"):
+        mat, _ = UsdShade.MaterialBindingAPI(root.GetChild(door)).ComputeBoundMaterial()
+        shader = UsdShade.Shader(stage.GetPrimAtPath(mat.GetPath().AppendChild("Surface")))
+        colors.append(tuple(shader.GetInput("diffuseColor").Get()))
+    assert (colors[0] == colors[1]) == (outcomes[0] == outcomes[1])
+
+
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from arfit.api import app, get_db  # noqa: E402
+from arfit.productdb import ProductDB  # noqa: E402
+
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def fresh_db(tmp_path):
+    db = ProductDB(tmp_path / "products.db")
+    db.seed_samples()
+    app.dependency_overrides[get_db] = lambda: db
+    yield
+    app.dependency_overrides.clear()
+
+
+def req_of(body) -> str:
+    return base64.urlsafe_b64encode(json.dumps(body, ensure_ascii=False).encode()).decode().rstrip("=")
+
+
+def test_주소에_판정_입력을_담아_보내면_USDZ():
+    body = {"product": "rm70f90", "room": load("room_kitchen.json"), "placement": {"x": 1000, "y": 100, "rotation": 0}}
+    r = client.get("/ar.usdz", params={"req": req_of(body)})
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "model/vnd.usdz+zip"
+    assert r.content[:2] == b"PK"
+    assert client.get("/ar.usdz", params={"req": req_of(body)}).content == r.content    # 같은 입력은 같은 파일
+
+
+def test_AR_도_판정과_같은_이유로_거절한다():
+    assert client.get("/ar.usdz", params={"req": "!!!"}).status_code == 400
+    body = {"product": "rm70f90", "room": load("room_kitchen.json"), "placement": {"x": 0, "y": 0, "rotation": 45}}
+    r = client.get("/ar.usdz", params={"req": req_of(body)})
+    assert r.status_code == 400 and "rotation" in r.json()["detail"]

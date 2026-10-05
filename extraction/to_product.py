@@ -14,7 +14,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="추출 결과 JSON 을 판정기가 먹는 product.json 으로 바꾼다")
     ap.add_argument("run", help="추출 결과 폴더 (예: runs/2026-09-28_claude_blind)")
-    ap.add_argument("--out", default=str(ROOT / "products"))
+    ap.add_argument("--out", default=str(ROOT / "products_pilot"))
     a = ap.parse_args()
 
     sources = {}
