@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API, 입력 검사까지 테스트 206개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 239개가 통과한다.
 실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
@@ -58,7 +58,7 @@ uv run uvicorn arfit.api:app --reload
 | 화면 | 주소 | 하는 일 |
 |---|---|---|
 | 판정 결과 | `/web/` | 판정 결과 샘플 4개를 평면도와 이유로 보기 |
-| 방 입력 · 배치 | `/web/room.html` | 사각형 방과 가구를 넣어 `room.json` 저장·불러오기, 가구는 끌어서 옮김. 천장 높이와 가구 아랫면·윗면(상부장)도 넣을 수 있음. 샘플 냉장고를 골라 끌어 놓고 0/90/180/270° 로 돌려 `placement.json` 저장 (x, y 는 뒷면 왼쪽 모서리). **옮길 때마다 바로 판정** — 문이 도는 영역을 결과 색으로 겹쳐 그리고, 몇 도까지 열리는지와 이유를 보여 줌 |
+| 방 입력 · 배치 | `/web/room.html` | 사각형 방과 가구를 넣어 `room.json` 저장·불러오기, 가구는 끌어서 옮김. 천장 높이와 가구 아랫면·윗면(상부장)도 넣을 수 있음. 제품 DB 의 냉장고(제조사별, 사람 확인 전이면 표시)를 골라 끌어 놓고 0/90/180/270° 로 돌려 `placement.json` 저장 (x, y 는 뒷면 왼쪽 모서리). **옮길 때마다 바로 판정** — 문이 도는 영역을 결과 색으로 겹쳐 그리고, 몇 도까지 열리는지와 이유를 보여 줌 |
 
 화면이 안 보이면 다음을 확인한다.
 
@@ -75,29 +75,53 @@ uv run uvicorn arfit.api:app --reload
 | 요청 | 하는 일 |
 |---|---|
 | `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
-| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
+| `GET /products?maker=LG&q=G646` | 제품 찾기 — 제조사(정확히), 모델명 일부. 둘 다 없으면 전부. `human_checked` 가 거짓이면 사람 확인 전 |
 | `GET /products/{id}` | product.json 하나 |
+| `POST /products?id=...` | product.json **새로** 넣기 (201). id 를 안 주면 모델명으로 만든다. 같은 id 가 이미 있으면 **409** — 모르고 덮어쓰지 않도록 |
+| `PUT /products/{id}` | product.json 넣거나 **바꾸기**. 없으면 201, 있으면 200 |
+| `GET /ar.usdz?req=...` | 판정 결과를 아이폰 AR Quick Look 용 **USDZ** 로. `req` 는 `POST /judge` 몸통 JSON 을 base64url 로 감싼 것 (아래 AR) |
+
+넣을 때 판정기가 못 읽는 제품, NaN·무한대가 든 제품, 폭·깊이가 0 이하인 제품은 **400** 으로 거절하고 저장하지 않는다.
 
 - 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
 - 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
 
-### 판정 API
+### 제품 DB
 
-판정기를 웹에서 부르는 서버(FastAPI)다. 화면 파일(`/web/`)도 같이 내보내므로, 이걸 띄우면 위의 `http.server` 대신 쓸 수 있다.
+product.json 을 SQLite 파일 하나(`data/products.db`, git 에 안 올림)에 JSON 그대로 저장한다. 서버를 켜면 샘플 제품 두 개(`s836`, `rm70f90`)와 `extraction/products` 의 실제 판매 모델 product.json 중 DB 에 없는 것을 채워 넣는다(있는 것은 안 건드림).
 
 ```bash
-uv pip install -e ".[server]"                    # 처음 한 번 (dev 에도 들어 있음)
-uv run uvicorn arfit.api:app --reload            # 저장소 루트에서
+uv run python -m arfit.productdb import extraction/products                                        # product.json 넣기
+uv run python -m arfit.productdb import --extraction extraction/runs/2026-09-28_claude_blind_main_v2  # 추출 결과를 바꿔서 넣기 (20개)
+uv run python -m arfit.productdb list --maker 삼성 --q rf                                           # 찾기
 ```
 
-| 요청 | 하는 일 |
-|---|---|
-| `POST /judge` | 몸통 `{product, room, placement}` → `verdict.json`. `product` 는 product.json 통째로, 또는 `"s836"` 같은 id·모델명 |
-| `GET /products` | 제품 목록 (지금은 `examples/samples/product_*.json`, 나중에 DB) |
-| `GET /products/{id}` | product.json 하나 |
+다른 DB 파일을 쓰려면 환경 변수 `ARFIT_DB` 나 `--db` 로 경로를 준다.
 
-- 잘못된 입력(회전 45°, `walls` 없음, 칸 빠짐)은 **400** 과 이유 문장으로 돌려준다
-- 브라우저로 http://localhost:8000/docs 를 열면 요청을 직접 보내 볼 수 있다
+### AR — 아이폰에서 실제 자리 위에 띄우기
+
+배치 화면에서 판정이 나오면 **"AR 로 보기"** 링크가 생긴다. 아이폰 Safari 로 누르면 **AR Quick Look** 이 열려 냉장고와 문이 도는 영역을 실제 바닥 위에 띄운다(앱·맥 필요 없음). 다른 기기에서는 USDZ 파일을 내려받는다.
+
+- 냉장고 본체는 반투명 상자(제품 높이), 문이 도는 영역·서랍은 바닥에 깐 얇은 판(통과 파랑, 제한·경계 노랑, 실패 빨강)
+- 원점은 냉장고 바닥 가운데 — Quick Look 에서 화면을 눌러 놓은 뒤 끌고 돌려서 실제 자리에 맞춘다
+- 서버에 `usd-core` 가 필요하다(`.[server]` 와 Dockerfile 에 들어 있음). 아이폰 카메라·AR 은 **HTTPS 에서만** 되므로 공개 주소(#34)에서 연다
+
+### 시연용 공개 주소 (Render)
+
+휴대폰에서 열고 발표장에서 시연하려고 판정 API 와 웹 화면을 한 컨테이너로 Render 무료 플랜에 올린다(`Dockerfile`, `render.yaml`). HTTPS 는 Render 가 붙여 준다. 비밀값은 필요 없다(API 키는 도면 추출에만 쓴다).
+
+처음 한 번:
+
+1. https://render.com 에 GitHub 계정으로 가입
+2. 저장소가 비공개라 **저장소 주인(kunoong)이** Render 의 GitHub 앱에 이 저장소 접근을 허락해야 한다 (GitHub → Settings → Applications → Render → Repository access)
+3. Render 대시보드 → **New → Blueprint** → 이 저장소 고르기 → `render.yaml` 대로 `arfit` 서비스가 만들어진다
+4. 몇 분 뒤 `https://arfit-xxxx.onrender.com/web/room.html` 같은 주소가 생긴다
+
+그 뒤로는 master 에 머지될 때마다 알아서 다시 올라간다.
+
+- **무료 플랜은 15분 동안 요청이 없으면 잠든다.** 처음 열 때 30초~1분 걸리니 발표 전에 한 번 열어 둔다
+- 제품 DB 는 컨테이너 안의 임시 파일이라 **다시 올라갈 때마다 처음 상태**(샘플 2 + `extraction/products`)로 돌아간다. `POST /products` 로 넣은 것은 사라진다 — 시연용이라 그대로 둔다
+- 같은 구성을 내 컴퓨터에서: `docker build -t arfit . && docker run -p 8000:8000 arfit`
 
 ## 문서
 

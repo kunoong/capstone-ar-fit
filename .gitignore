@@ -6,4 +6,5 @@ extraction/fixtures/raw/
 .env
 .DS_Store
 node_modules/
+data/
 extraction/fixtures/samsung_goods.json
