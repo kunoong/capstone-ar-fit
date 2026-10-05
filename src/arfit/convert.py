@@ -6,6 +6,20 @@ RESULT_KEYS = ("depth_open90", "width_open_max", "width_open90", "door_side_prot
 PLAUSIBLE_OPEN90_RATIO = 0.7
 
 
+MAKERS = {"삼성": ("삼성", "삼성전자", "samsung", "samsung electronics"), "LG": ("lg", "lg전자", "엘지", "lg electronics")}
+
+
+def canonical_maker(name) -> str | None:
+    """제조사 표기를 "삼성" / "LG" 로 맞춘다. 모르는 이름은 그대로, 없으면 None."""
+    if not name:
+        return None
+    key = str(name).strip().lower()
+    for canon, names in MAKERS.items():
+        if key in names:
+            return canon
+    return str(name).strip()
+
+
 def to_mm(value, unit: str) -> float | None:
     if value is None:
         return None
@@ -190,7 +204,7 @@ def from_extraction(ext: dict, source: str | None = None, run: str | None = None
 
     return {
         "model": ext.get("model") or ext.get("doc"),
-        "maker": ext.get("maker"),
+        "maker": canonical_maker(ext.get("maker")),
         "body": {
             "width": width,
             "depth_total": depth_total,
