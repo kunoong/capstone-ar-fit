@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사까지 테스트 239개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사, 스캔 파일 변환까지 테스트 262개가 통과한다.
 실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
@@ -122,6 +122,24 @@ uv run python -m arfit.productdb list --maker 삼성 --q rf                     
 - **무료 플랜은 15분 동안 요청이 없으면 잠든다.** 처음 열 때 30초~1분 걸리니 발표 전에 한 번 열어 둔다
 - 제품 DB 는 컨테이너 안의 임시 파일이라 **다시 올라갈 때마다 처음 상태**(샘플 2 + `extraction/products`)로 돌아간다. `POST /products` 로 넣은 것은 사라진다 — 시연용이라 그대로 둔다
 - 같은 구성을 내 컴퓨터에서: `docker build -t arfit . && docker run -p 8000:8000 arfit`
+
+### 스캔 파일 → room.json
+
+아이폰 LiDAR 스캔(애플 RoomPlan 의 CapturedRoom JSON)을 `room.json` 으로 바꾼다. Room Scanner 앱 파일(`roomData` 에 base64 로 감싼 것)도 그대로 넣으면 된다.
+
+- **방 모양은 바닥(`floors`)으로** 만든다. 벽은 조각나거나 붙박이장 앞에 안쪽 벽이 잡히기도 해서다. 바닥이 없을 때만 벽을 끝끼리 잇고, 이어지지 않거나 모양이 이상하면 거절한다
+- 비스듬히 찍힌 방은 벽이 가로·세로에 맞게 돌리고, 한 줄 위의 점은 합치고, 네 벽이 직각이면 반듯한 사각형으로 펴서 방 입력 화면에서 열 수 있게 한다
+- 가구 상자는 `obstacles` 로(공중에 뜬 것은 `bottom` 까지). 벽과 5° 안으로 틀어진 가구는 반듯하게 편다
+- 둘레가 아닌 안쪽 벽은 두께 50mm 장애물로 넣는다
+- 문 앞은 "문 여는 자리" 장애물로 막는다 — 열리는 쪽·짝 수를 몰라 넓은 쪽(방 쪽)으로, 한 짝이면 문 폭, 1m 넘으면 폭의 절반 깊이. 장 문짝(얇은 수납장)도 장애물로 둔다. #4 에 `keep_clear`(비워 둘 자리) 칸을 제안했고, 정해지면 그리로 옮긴다
+- 냉장고로 잡힌 물체가 하나면 놓을 자리라서 빼고(`--keep-fridge` 로 넣기), 둘 이상이면 모두 두고 알린다
+
+```bash
+uv run python -m arfit.scan 스캔.json -o room.json                 # --error 30 (measure_error), --keep-fridge
+uv run python -m arfit.scan examples/samples/scan_roomplan_가짜.json # 가짜 예시로 해 보기
+```
+
+실제 스캔(#3, 침실 3.13 × 3.32m)에서 반듯한 사각형 방과 가구 4개가 나오고 방 입력 화면에서 열리는 것을 확인했다. 실제 파일은 개인 공간 자료라 저장소에 넣지 않았고, 테스트는 지어낸 방으로 한다.
 
 ## 문서
 
