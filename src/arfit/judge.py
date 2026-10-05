@@ -25,6 +25,8 @@ ROTATIONS = (0, 90, 180, 270)
 MAX_WALL_POINTS = 200
 MAX_OBSTACLES = 200
 MAX_ROUTE = 50
+MAX_ALCOVES = 10
+ALCOVE_GAP = 20.0
 
 
 def _point(p, name):
@@ -62,11 +64,48 @@ def load_room(raw: dict):
         if top <= bottom:
             raise ValueError(f"{o.get('name', '가구')}: height 가 bottom 보다 커야 합니다")
         items.append({"poly": box(x, y, x + w, y + h), "name": o.get("name", "가구"), "bottom": bottom, "top": top})
+    room = add_alcoves(room, items, raw.get("alcoves"))
     err = _num(raw.get("measure_error", 30), "measure_error")
     if err < 0:
         raise InputError("measure_error 는 0 이상이어야 합니다")
     ceiling = _positive(raw.get("ceiling"), "ceiling")
     return room, items, err, ceiling
+
+
+def add_alcoves(room: Polygon, items: list, raw) -> Polygon:
+    """움푹한 자리(냉장고장 등)를 방에 붙인다 (#52).
+
+    스캔은 벽선 뒤로 들어간 냉장고장 안을 못 본다(지금 냉장고 앞면만 잡힌다). 줄자로 잰 자리를
+    {"name": "냉장고장", "rect": [x, y, 폭, 깊이], "top": 위 장 아랫면 높이} 로 주면 그 칸을 놓을 수 있는 곳으로 넓히고,
+    top 이 있으면 그 위를 바닥에서 top 높이부터 막힌 장으로 본다(위 여유 판정에 쓰인다).
+    """
+    if raw is None:
+        return room
+    if not isinstance(raw, list) or not all(isinstance(a, dict) for a in raw):
+        raise InputError("alcoves 는 [{...}, ...] 모양이어야 합니다")
+    if len(raw) > MAX_ALCOVES:
+        raise InputError(f"alcoves 는 {MAX_ALCOVES}곳까지입니다")
+    for i, a in enumerate(raw):
+        name = a.get("name") or f"움푹한 자리 {i + 1}"
+        rect = a.get("rect")
+        if not isinstance(rect, (list, tuple)) or len(rect) != 4:
+            raise InputError(f"alcoves[{i}].rect 는 [x, y, 폭, 깊이] 네 숫자여야 합니다")
+        x, y = _num(rect[0], f"alcoves[{i}].rect"), _num(rect[1], f"alcoves[{i}].rect")
+        w, h = _positive(rect[2], f"alcoves[{i}] 폭"), _positive(rect[3], f"alcoves[{i}] 깊이")
+        cell = box(x, y, x + w, y + h)
+        gap = cell.distance(room)
+        if gap > ALCOVE_GAP:
+            raise InputError(f"{name}: 방 둘레에서 {gap:.0f}mm 떨어져 있습니다 — 방에 붙은 자리여야 합니다")
+        # 스캔 벽선이 몇 mm 기울어 자리와 방 사이에 틈이 있으면, 둘 다에 가까운 틈만 메운다(자리를 키우지 않는다)
+        bridge = cell.buffer(ALCOVE_GAP).intersection(room.buffer(ALCOVE_GAP)) if gap > 0 else Polygon()
+        joined = unary_union([room, cell, bridge]).buffer(0)
+        if joined.geom_type != "Polygon":
+            raise InputError(f"{name}: 방과 이어지지 않습니다")
+        room = joined
+        top = _positive(a.get("top"), f"alcoves[{i}].top")
+        if top is not None:
+            items.append({"poly": cell, "name": f"{name} 위 장", "bottom": top, "top": math.inf})
+    return room
 
 
 def blocking(items, up_to: float | None):
