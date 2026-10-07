@@ -1,10 +1,10 @@
 // 방 입력 화면 — 사각형 방과 가구를 입력해 room.json 을, 냉장고를 놓아 placement 를 저장·불러온다.
 // 데이터 변환·검사는 room-data.js, placement-data.js, 여기는 화면만.
 
-import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange } from "./room-data.js";
+import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS } from "./room-data.js";
 import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
-  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict,
+  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, renderResult } from "./verdict-view.js";
 
@@ -55,8 +55,11 @@ function drawPlan() {
   const svg = $("plan");
   const pad = 150;
   const fp = fridge ? footprint(fridge.p, fridge.box) : null;
-  const xs = [0, state.width || 1, ...state.obstacles.flatMap((o) => [o.x, o.x + o.w]), ...(fp ? [fp[0], fp[2]] : [])].filter(Number.isFinite);
-  const ys = [0, state.depth || 1, ...state.obstacles.flatMap((o) => [o.y, o.y + o.d]), ...(fp ? [fp[1], fp[3]] : [])].filter(Number.isFinite);
+  const alcoves = state.width > 0 && state.depth > 0 ? alcoveRects(state) : [];
+  const xs = [0, state.width || 1, ...state.obstacles.flatMap((o) => [o.x, o.x + o.w]), ...alcoves.flatMap(([x, , w]) => [x, x + w]),
+    ...(fp ? [fp[0], fp[2]] : [])].filter(Number.isFinite);
+  const ys = [0, state.depth || 1, ...state.obstacles.flatMap((o) => [o.y, o.y + o.d]), ...alcoves.flatMap(([, y, , d]) => [y, y + d]),
+    ...(fp ? [fp[1], fp[3]] : [])].filter(Number.isFinite);
   const [x0, y0] = [Math.min(...xs) - pad, Math.min(...ys) - pad];
   svg.setAttribute("viewBox", `${x0} ${y0} ${Math.max(...xs) + pad - x0} ${Math.max(...ys) + pad - y0}`);
   svg.replaceChildren(el("title", { id: "plan-title" }, `방 평면도 — 가로 ${state.width}mm, 세로 ${state.depth}mm, 가구 ${state.obstacles.length}개`));
@@ -65,6 +68,7 @@ function drawPlan() {
     svg.append(el("rect", { class: "room", x: 0, y: 0, width: state.width, height: state.depth }));
     svg.append(el("text", { class: "dim", x: state.width / 2, y: -40 }, `${state.width}`));
     svg.append(el("text", { class: "dim", x: -40, y: state.depth / 2, transform: `rotate(-90 -40 ${state.depth / 2})` }, `${state.depth}`));
+    drawAlcoves(svg, alcoves);
   }
   state.obstacles.forEach((o, i) => {
     if (![o.x, o.y, o.w, o.d].every(Number.isFinite) || o.w <= 0 || o.d <= 0) return;
@@ -97,6 +101,21 @@ function drawFridge(svg, [x0, y0, x1, y1]) {
   g.append(el("text", { class: "dim", x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 70 }, `문 쪽 ${frontSide(p.rotation)}`));
   g.append(el("circle", { class: "fridge-anchor", cx: p.x, cy: p.y, r: 30 }));
   svg.append(g);
+}
+
+// 냉장고장 — 방 밖에 붙은 칸. 벽선 중 입구 부분은 지워서 방과 이어진 것처럼 그린다
+function drawAlcoves(svg, rects) {
+  const valid = (state.alcoves ?? []).filter((a) => a.width > 0 && a.depth > 0 && Number.isFinite(a.pos));
+  rects.forEach(([x, y, w, d], i) => {
+    const a = valid[i];
+    const g = el("g", { class: "alcove" });
+    g.append(el("rect", { class: "alcove-cell", x, y, width: w, height: d }));
+    const open = { 위쪽: [x, 0, x + w, 0], 아래쪽: [x, state.depth, x + w, state.depth],
+      왼쪽: [0, y, 0, y + d], 오른쪽: [state.width, y, state.width, y + d] }[a.side];
+    g.append(el("line", { class: "alcove-opening", x1: open[0], y1: open[1], x2: open[2], y2: open[3] }));
+    g.append(el("text", { x: x + w / 2, y: y + d / 2 + 30 }, (a.name || "냉장고장") + (a.top != null ? ` · 위 장 ${a.top}` : "")));
+    svg.append(g);
+  });
 }
 
 // 가구 끌어서 옮기기 — 화면 좌표를 mm 좌표로 바꿔 계산한다
@@ -262,11 +281,95 @@ function showNotes(notes, level = "warn") {
   for (const t of notes) list.append(Object.assign(document.createElement("li"), { className: level, textContent: `ⓘ ${t}` }));
 }
 
+// ── 냉장고장·반입 경로 입력 (한 줄에 한 곳, 칸마다 이름표) ──
+function labeled(text, input) {
+  const label = Object.assign(document.createElement("label"), { className: "mini" });
+  label.append(`${text} `, input);
+  return label;
+}
+
+function numberField(obj, key, placeholder = "") {
+  const input = Object.assign(document.createElement("input"), { type: "number", step: SNAP, inputMode: "numeric", placeholder, value: obj[key] ?? "" });
+  input.addEventListener("input", () => { obj[key] = num(input); refresh(); });
+  return input;
+}
+
+function textField(obj, key, placeholder = "") {
+  const input = Object.assign(document.createElement("input"), { type: "text", placeholder, value: obj[key] ?? "" });
+  input.addEventListener("input", () => { obj[key] = input.value; refresh(); });
+  return input;
+}
+
+function choiceField(obj, key, options, onChange) {
+  const select = document.createElement("select");
+  for (const [value, text] of options) select.append(Object.assign(document.createElement("option"), { value, textContent: text }));
+  select.value = obj[key];
+  select.addEventListener("change", () => { obj[key] = select.value; onChange?.(); refresh(); });
+  return select;
+}
+
+function deleteButton(list, i, what, rebuild) {
+  const b = Object.assign(document.createElement("button"), { type: "button", textContent: "✕", className: "del" });
+  b.setAttribute("aria-label", `${what} 삭제`);
+  b.addEventListener("click", () => { list.splice(i, 1); rebuild(); refresh(); });
+  return b;
+}
+
+function buildAlcoves() {
+  const ul = $("alcoves");
+  ul.replaceChildren();
+  state.alcoves ??= [];
+  state.alcoves.forEach((a, i) => {
+    const li = document.createElement("li");
+    li.append(labeled("이름", textField(a, "name", "냉장고장")),
+      labeled("벽", choiceField(a, "side", SIDES.map((s) => [s, s]))),
+      labeled("시작 위치", numberField(a, "pos")), labeled("폭", numberField(a, "width")),
+      labeled("깊이", numberField(a, "depth")), labeled("위 장 아랫면", numberField(a, "top", "없음")),
+      deleteButton(state.alcoves, i, a.name || "냉장고장", buildAlcoves));
+    ul.append(li);
+  });
+}
+
+const ROUTE_DEFAULTS = {
+  door: { kind: "door", name: "현관문", width: 900, height: 2000 },
+  hall: { kind: "hall", name: "복도", width: 1000, height: null },
+  corner: { kind: "corner", name: "복도 꺾임", width_in: 1000, width_out: 1000 },
+};
+
+function buildRoute() {
+  const ol = $("route");
+  ol.replaceChildren();
+  state.route ??= [];
+  state.route.forEach((r, i) => {
+    const li = document.createElement("li");
+    const kind = choiceField(r, "kind", Object.entries(ROUTE_KINDS), () => {
+      // 종류를 바꾸면 그 종류의 칸으로 (이름은 그대로)
+      const name = r.name;
+      for (const k of Object.keys(r)) delete r[k];
+      Object.assign(r, ROUTE_DEFAULTS[kind.value], { name });
+      buildRoute();
+    });
+    li.append(labeled("종류", kind), labeled("이름", textField(r, "name", ROUTE_KINDS[r.kind])));
+    if (r.kind === "corner") li.append(labeled("들어오는 폭", numberField(r, "width_in")), labeled("나가는 폭", numberField(r, "width_out")));
+    else li.append(labeled("폭", numberField(r, "width")), labeled("높이", numberField(r, "height", "모름")));
+    if (i > 0) {
+      const up = Object.assign(document.createElement("button"), { type: "button", textContent: "↑", className: "del" });
+      up.setAttribute("aria-label", `${r.name || ROUTE_KINDS[r.kind]} 앞으로`);
+      up.addEventListener("click", () => { [state.route[i - 1], state.route[i]] = [state.route[i], state.route[i - 1]]; buildRoute(); refresh(); });
+      li.append(up);
+    }
+    li.append(deleteButton(state.route, i, r.name || ROUTE_KINDS[r.kind], buildRoute));
+    ol.append(li);
+  });
+}
+
 function replaceState(next, notes = []) {
   state = next;
   selected = -1;
   syncForm();
   buildRows();
+  buildAlcoves();
+  buildRoute();
   refresh();
   showNotes(notes);
 }
@@ -528,6 +631,19 @@ function freeSpot(item) {
 $("width").addEventListener("input", () => { state.width = num($("width")); refresh(); });
 $("depth").addEventListener("input", () => { state.depth = num($("depth")); refresh(); });
 $("ceiling").addEventListener("input", () => { state.ceiling = num($("ceiling")); refresh(); });
+$("add-alcove").addEventListener("click", () => {
+  // 위쪽 벽 가운데에 흔한 냉장고장 크기로 — 줄자로 잰 값으로 고친다
+  (state.alcoves ??= []).push({ name: "냉장고장", side: "위쪽", pos: snap(Math.max((state.width - 950) / 2, 0)), width: 950, depth: 760, top: null });
+  buildAlcoves();
+  refresh();
+});
+for (const b of document.querySelectorAll("[data-add-route]")) {
+  b.addEventListener("click", () => {
+    (state.route ??= []).push({ ...ROUTE_DEFAULTS[b.dataset.addRoute] });
+    buildRoute();
+    refresh();
+  });
+}
 $("add").addEventListener("click", () => {
   const [name, w, d, h, b] = $("preset").value.split("|");
   const k = state.obstacles.length;
@@ -569,6 +685,8 @@ buildFridgeControls();
 enableDrag();
 syncForm();
 buildRows();
+buildAlcoves();
+buildRoute();
 refresh();
 
 // 제품 목록을 받은 뒤, 저장해 둔 냉장고가 있으면 다시 놓는다.

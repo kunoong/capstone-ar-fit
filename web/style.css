@@ -121,3 +121,14 @@ svg .verdict.stale { opacity: .45; }
 /* AR 로 보기 (#33) */
 .ar-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; text-decoration: none; font-weight: 600; }
 .ar-link[hidden] { display: none; }
+
+/* 냉장고장·반입 경로 (#52, #46) */
+.rows { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+ol.rows { list-style: decimal; padding-left: 1.4em; }
+.rows li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rows .mini { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.rows .mini input[type="number"] { width: 5.5em; }
+.rows .mini input[type="text"] { width: 8em; }
+svg .alcove-cell { fill: var(--room); stroke: var(--muted); stroke-width: 10; stroke-dasharray: 30 20; }
+svg .alcove-opening { stroke: var(--room); stroke-width: 24; }
+svg .alcove text { font-size: 70px; fill: var(--muted); }
