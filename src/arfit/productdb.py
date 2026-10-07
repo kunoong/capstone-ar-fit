@@ -71,6 +71,10 @@ def check_product(product: dict) -> None:
         raise ValueError("product.json 의 maker 는 글자여야 합니다")
     if not isinstance(product.get("provenance") or {}, dict):
         raise ValueError("product.json 의 provenance 는 {...} 모양이어야 합니다")
+    # "no" 같은 글자를 bool() 로 바꾸면 참이 되어 "사람 확인됨"으로 저장된다 — 참/거짓만 받는다
+    hc = (product.get("provenance") or {}).get("human_checked")
+    if hc is not None and not isinstance(hc, bool):
+        raise ValueError("provenance.human_checked 는 true 나 false 여야 합니다")
     # 판정기가 안 보는 칸이라도 NaN·무한대가 있으면 응답 JSON 을 못 만들어 꺼낼 때 500 이 된다
     try:
         json.dumps(product, allow_nan=False)
@@ -109,7 +113,7 @@ class ProductDB:
         """넣기. 같은 id 가 있으면 replace 면 바꾸고, 아니면 AlreadyExists"""
         check_product(product)
         pid = make_id(pid or product["model"])
-        checked = bool((product.get("provenance") or {}).get("human_checked", False))
+        checked = (product.get("provenance") or {}).get("human_checked") is True
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         sql = "INSERT INTO products (id, model, maker, human_checked, data, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
         if replace:
