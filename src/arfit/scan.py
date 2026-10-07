@@ -21,6 +21,7 @@ import pathlib
 import sys
 
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 
 # RoomPlan 가구 종류 → 이름
 NAMES = {
@@ -38,6 +39,9 @@ OBJ_SNAP_DEG = 5.0       # 가구가 벽과 이만큼 안으로 틀어져 있으
 THIN_WALL_MM = 50        # 안쪽 벽을 장애물로 넣을 때 두께
 MIN_AREA_M2 = 1.0
 DOOR_SINGLE_M = 1.0      # 이보다 넓은 문은 두 짝으로 본다 (문 여는 자리 깊이 = 폭의 절반)
+ALCOVE_NEAR_M = 0.3      # 냉장고가 문 선에서 이만큼 안에 절반 넘게 들어 있으면 그 문은 냉장고장 입구
+FLOOR_APPLIANCES = {"stove", "oven", "dishwasher", "washerDryer", "refrigerator", "sink"}
+FLOATING_APPLIANCE_M = 1.2   # 바닥에 서야 할 가전이 이보다 높이 떠 있으면 알린다
 
 
 def _kind(category) -> str:
@@ -193,6 +197,8 @@ def _outline(scan, walls, notes):
     floors = [Box(f) for f in scan.get("floors") or [] if f.get("polygonCorners")]
     if floors:
         floor = max(floors, key=lambda f: f.w * f.d)
+        if len(floors) > 1:
+            notes.append(f"바닥이 {len(floors)}개라 가장 넓은 것만 썼습니다 (#30 리뷰)")
         poly = [floor.world(c) for c in floor.corners_local]
         if len(poly) >= 3:
             notes.append("방 모양은 바닥(floors)에서 만들었습니다")
@@ -204,8 +210,10 @@ def _outline(scan, walls, notes):
     return walls, edges, False
 
 
-def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) -> tuple[dict, list[str]]:
-    """RoomPlan JSON (앱 포장째도 됨) → (room.json, 알릴 말)"""
+def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
+            route_doors: list[int] | None = None, alcove: tuple[float, float, float] | None = None) -> tuple[dict, list[str]]:
+    """RoomPlan JSON (앱 포장째도 됨) → (room.json, 알릴 말).
+    route_doors: 반입 경로에 넣을 문 번호(알림의 '문 N'), alcove: 줄자로 잰 냉장고장 (폭, 깊이, 위 장 아랫면 높이) mm"""
     scan, notes = unwrap(scan)
     walls = [Box(w) for w in scan.get("walls", [])]
     outline, edges, from_floor = _outline(scan, walls, notes)
@@ -265,35 +273,107 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
                 w.y - w.h / 2, w.y + w.h / 2)
             notes.append(f"방 둘레가 아닌 벽({w.w * 1000:.0f}mm)을 두께 {THIN_WALL_MM}mm 장애물로 넣었습니다 (붙박이장 앞 등)")
 
+    room_shape = Polygon(poly)
+
+    def free(at, direction):
+        # at 에서 direction 쪽으로 방 둘레까지 얼마나 비어 있나 (m)
+        far = (at[0] + direction[0] * 20, at[1] + direction[1] * 20)
+        hit = LineString([at, far]).intersection(room_shape)
+        return 0.0 if hit.is_empty else hit.length
+
+    if from_floor:
+        _note_open_edges(poly, [LineString([_rotate(p, turn) for p in w.segment()]) for w in walls], notes)
+
+    objects = [Box(o) for o in scan.get("objects", [])]
+    fridges = [o for o in objects if o.kind == "refrigerator"]
+    doors = [Box(d) for d in scan.get("doors") or []]
+    door_lines = [LineString([_rotate(p, turn) for p in d.segment()]) for d in doors]
+
+    # 냉장고가 "문" 입구 안에 있으면 그 문은 여닫이문이 아니라 냉장고장(움푹한 자리) 입구다 (#52) —
+    # RoomPlan 이 냉장고장·붙박이장 입구를 door 로 잡는다. 문 여는 자리도 반입 경로도 만들지 않는다
+    alcove_doors = set()
+    for f in fridges:
+        fbox = Polygon(_corners_rotated(f, turn))
+        for i, line in enumerate(door_lines):
+            if line.buffer(ALCOVE_NEAR_M).intersection(fbox).area >= 0.5 * fbox.area:
+                alcove_doors.add(i)
+
+    def side_of(pt):
+        # 방의 어느 쪽 벽인가 — 위쪽 벽이 y = 0
+        d = {"위쪽": pt[1] - by0, "아래쪽": by1 - pt[1], "왼쪽": pt[0] - bx0, "오른쪽": bx1 - pt[0]}
+        return min(d, key=d.get)
+
     # 문 앞은 막으면 안 되는 자리 — room.json 에 아직 칸이 없어서(#4 keep_clear 제안) 그동안 장애물로 넣는다.
     # RoomPlan 은 문이 어느 쪽으로 몇 짝 열리는지 안 준다: 넓은 쪽(방 쪽)으로, 한 짝이면 문 폭, 1m 넘으면 두 짝으로 보고 폭의 절반
-    room_shape = Polygon(poly)
-    for door in [Box(d) for d in scan.get("doors") or []]:
-        a, b = (_rotate(p, turn) for p in door.segment())
+    zones, described = 0, []
+    for i, (door, line) in enumerate(zip(doors, door_lines), start=1):
+        (a, b) = line.coords
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if i - 1 in alcove_doors:
+            notes.append(f"냉장고가 들어 있는 '문 {i}'(폭 {door.w * 1000:.0f}mm)은 냉장고장 입구로 보고 문 여는 자리를 만들지 "
+                         "않았습니다. 냉장고장의 폭·깊이·위 장 아랫면 높이는 스캔으로 알 수 없어, 줄자로 재서 "
+                         "--alcove 폭,깊이,위장높이 로 넣어 주세요 (#52)")
+            continue
+        described.append((i, door, f"문 {i} ({side_of(mid)} 벽, 폭 {door.w * 1000:.0f}mm)"))
         n = _unit(-(b[1] - a[1]), b[0] - a[0])          # 문 면에 수직인 방향
         want = door.w if door.w <= DOOR_SINGLE_M else door.w / 2
-
-        def free(sign):
-            # 문 가운데에서 그쪽으로 방 둘레까지 얼마나 비어 있나
-            far = (mid[0] + sign * n[0] * 10, mid[1] + sign * n[1] * 10)
-            hit = LineString([mid, far]).intersection(room_shape)
-            return 0.0 if hit.is_empty else hit.length
-
-        sign = 1 if free(1) >= free(-1) else -1
-        depth = min(want, free(sign))
+        sign = 1 if free(mid, n) >= free(mid, (-n[0], -n[1])) else -1
+        depth = min(want, free(mid, (sign * n[0], sign * n[1])))
         if depth <= 0:
             continue
         far_a = (a[0] + sign * n[0] * depth, a[1] + sign * n[1] * depth)
         far_b = (b[0] + sign * n[0] * depth, b[1] + sign * n[1] * depth)
         xs, ys = [a[0], b[0], far_a[0], far_b[0]], [a[1], b[1], far_a[1], far_b[1]]
-        add("문 여는 자리", min(xs), min(ys), max(xs), max(ys), door.y - door.h / 2, door.y + door.h / 2)
-    if scan.get("doors"):
-        notes.append(f"문 {len(scan['doors'])}개 앞을 '문 여는 자리' 장애물로 막았습니다 — 열리는 쪽·짝 수를 몰라 넓은 쪽으로, "
+        add(f"문 {i} 여는 자리", min(xs), min(ys), max(xs), max(ys), door.y - door.h / 2, door.y + door.h / 2)
+        zones += 1
+    if zones:
+        notes.append(f"문 {zones}개 앞을 '문 여는 자리' 장애물로 막았습니다 — 열리는 쪽·짝 수를 몰라 넓은 쪽으로, "
                      "한 짝이면 문 폭, 1m 넘으면 폭의 절반 깊이로 잡았습니다")
 
-    objects = [Box(o) for o in scan.get("objects", [])]
-    fridges = [o for o in objects if o.kind == "refrigerator"]
+    # 반입 경로(#46) — 판정기는 route 의 모든 곳을 지나가야 통과로 본다. 그래서 스캔의 문을 다 넣으면
+    # 안 쓰는 좁은 문(다용도실 등)까지 지나가야 한다고 보게 된다. 드나드는 문이 하나면 넣고, 여럿이면 고르게 한다
+    route = []
+    if route_doors:
+        by_no = {i: d for i, d, _ in described}
+        for no in route_doors:
+            if no not in by_no:
+                raise ValueError(f"--route-door {no}: 그런 문이 없습니다 (고를 수 있는 문: {', '.join(t for _, _, t in described) or '없음'})")
+            route.append((no, by_no[no]))
+        notes.append(f"반입 경로에 고른 문 {len(route)}개를 넣었습니다")
+    elif len(described) == 1:
+        route = [(described[0][0], described[0][1])]
+        notes.append(f"드나드는 문이 하나라 반입 경로에 넣었습니다 — {described[0][2]}")
+    elif len(described) > 1:
+        notes.append(f"드나드는 문이 {len(described)}개라 반입 경로에 넣지 않았습니다. 냉장고가 실제로 지나갈 문을 "
+                     f"--route-door 번호 로 골라 주세요: {', '.join(t for _, _, t in described)}")
+
+    alcoves = []
+    if len(fridges) == 1:
+        f = fridges[0]
+        fbox = Polygon(_corners_rotated(f, turn))
+        c = (fbox.centroid.x, fbox.centroid.y)
+        # 앞쪽 = 냉장고 깊이 방향 중 방이 더 넓게 비어 있는 쪽. 가로·세로 중 가까운 축으로 맞춘다
+        az = _rotate(f.az, turn)
+        axis = (1.0 if az[0] >= 0 else -1.0, 0.0) if abs(az[0]) >= abs(az[1]) else (0.0, 1.0 if az[1] >= 0 else -1.0)
+        front = axis if free(c, axis) >= free(c, (-axis[0], -axis[1])) else (-axis[0], -axis[1])
+        faces = {(1.0, 0.0): "오른쪽", (-1.0, 0.0): "왼쪽", (0.0, 1.0): "아래쪽", (0.0, -1.0): "위쪽"}[front]
+        notes.append(f"스캔에서 지금 냉장고 자리: 앞면 가운데 ({mm(c[0] - ox)}, {mm(c[1] - oy)})mm, 폭 {f.w * 1000:.0f}mm, "
+                     f"문이 {faces}을 봄 — 배치할 때 이 자리에 맞추세요")
+        if alcove:
+            width, depth, top = (v / 1000 for v in alcove)
+            back = (-front[0], -front[1])
+            t = free(c, back)                       # 냉장고 앞면에서 뒤쪽 방 둘레까지
+            edge = (c[0] + back[0] * t, c[1] + back[1] * t)
+            lat = (abs(front[1]), abs(front[0]))    # 벽을 따라가는 방향
+            p1 = (edge[0] - lat[0] * width / 2, edge[1] - lat[1] * width / 2)
+            p2 = (edge[0] + lat[0] * width / 2 + back[0] * depth, edge[1] + lat[1] * width / 2 + back[1] * depth)
+            x0, y0, x1, y1 = min(p1[0], p2[0]), min(p1[1], p2[1]), max(p1[0], p2[0]), max(p1[1], p2[1])
+            left, top_y = mm(x0 - ox), mm(y0 - oy)
+            alcoves.append({"name": "냉장고장", "rect": [left, top_y, mm(x1 - ox) - left, mm(y1 - oy) - top_y], "top": round(top * 1000)})
+            notes.append(f"냉장고장(폭 {alcove[0]:.0f} × 깊이 {alcove[1]:.0f}mm, 위 장 아랫면 {alcove[2]:.0f}mm)을 냉장고 뒤 벽에 붙여 넣었습니다")
+    elif alcove:
+        raise ValueError(f"--alcove: 스캔에서 냉장고를 {len(fridges)}개 찾아 어디에 붙일지 모릅니다 (하나일 때만 됩니다)")
+
     if len(fridges) == 1 and not keep_fridge:
         objects.remove(fridges[0])
         notes.append("냉장고로 잡힌 물체 하나를 가구에서 뺐습니다 (냉장고를 놓을 자리라서). 넣으려면 --keep-fridge")
@@ -318,6 +398,10 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
             x1, y1 = max(p[0] for p in pts), max(p[1] for p in pts)
             tilted.append(f"{NAMES.get(o.kind, o.kind)} {abs(off):.0f}°")
         add(NAMES.get(o.kind, o.kind or "가구"), x0, y0, x1, y1, o.y - o.h / 2, o.y + o.h / 2)
+        if o.kind in FLOOR_APPLIANCES and (o.y - o.h / 2 - floor_y) > FLOATING_APPLIANCE_M:
+            # 바닥에 서 있어야 할 가전이 높이 떠 있으면 후드 같은 다른 물체를 잘못 잡은 것일 수 있다 (#30 리뷰)
+            notes.append(f"{NAMES.get(o.kind, o.kind)}이(가) 바닥에서 {mm(o.y - o.h / 2 - floor_y)}~{mm(o.y + o.h / 2 - floor_y)}mm 에 "
+                         "떠 있습니다 — 후드 등을 잘못 잡은 것일 수 있습니다 (그대로 둠)")
         if min(o.w, o.d) * 1000 < THIN_WALL_MM:
             # 붙박이장 문짝이 얇은 수납장으로 잡히곤 한다. 빼지 않는다 — 문짝 앞에 가전을 놓지 않도록
             notes.append(f"깊이가 {min(o.w, o.d) * 1000:.0f}mm 뿐인 {NAMES.get(o.kind, o.kind)}은(는) 장 문짝으로 보고 장애물로 두었습니다")
@@ -328,6 +412,10 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
             notes.append(f"{label} {len(scan[key])}개는 아직 room.json 에 넣지 않았습니다")
 
     room = {"walls": [[mm(x - ox), mm(y - oy)] for x, y in poly], "obstacles": obstacles}
+    if alcoves:
+        room["alcoves"] = alcoves
+    if route:
+        room["route"] = [{"kind": "door", "name": f"문 {no}", "width": mm(d.w), "height": mm(d.h)} for no, d in route]
     if ceiling is not None:
         room["ceiling"] = mm(ceiling)
     room["measure_error"] = measure_error
@@ -335,12 +423,44 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False) ->
     return room, notes
 
 
+def _corners_rotated(o: Box, turn: float):
+    """상자의 바닥 네 모서리 — 방을 바로 세운 평면 좌표 (m)"""
+    return [_rotate((o.center[0] + o.ax[0] * a * o.w / 2 + o.az[0] * b * o.d / 2,
+                     o.center[1] + o.ax[1] * a * o.w / 2 + o.az[1] * b * o.d / 2), turn)
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+def _note_open_edges(poly, wall_lines, notes):
+    """바닥 둘레 중 벽이 덮지 않는 곳 — 거실 쪽으로 트인 곳을 바닥 끝에서 닫아 벽처럼 판정하게 된다 (#30 리뷰)"""
+    open_parts, total = [], 0.0
+
+    def heading(line):
+        (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+        return math.degrees(math.atan2(y1 - y0, x1 - x0))
+
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        edge = LineString([a, b])
+        # 나란한 벽만, 끝을 늘리지 않고(flat) 센다 — 모서리에서 만나는 수직 벽이나 둥근 끝이 트인 곳을 덮은 것으로 세지 않게
+        near = [w for w in wall_lines if abs((heading(w) - heading(edge) + 90) % 180 - 90) < 10]
+        covered = unary_union([edge.intersection(w.buffer(ON_EDGE_M, cap_style="flat")) for w in near]).length if near else 0.0
+        gap = edge.length - min(covered, edge.length)
+        total += edge.length
+        if gap > GAP_WARN_M:
+            open_parts.append(gap)
+    if open_parts:
+        s = sum(open_parts)
+        notes.append(f"바닥 둘레 중 벽이 없는 곳이 {len(open_parts)}곳, 합 {s:.1f}m (둘레의 {s / total * 100:.0f}%) 입니다 — "
+                     "거실 등으로 트인 곳일 수 있지만 판정에서는 벽으로 봅니다. 그 근처의 '벽에 닿음'은 실제와 다를 수 있습니다")
+
+
 def format_room(room: dict) -> str:
-    """examples/samples/room_kitchen.json 처럼 — 좌표 목록은 한 줄, 가구는 한 줄에 하나"""
+    """examples/samples/room_kitchen.json 처럼 — 좌표 목록은 한 줄, 가구·움푹한 자리·반입 경로는 한 줄에 하나"""
     one = lambda v: json.dumps(v, ensure_ascii=False, separators=(", ", ": "))  # noqa: E731
     lines = [f'  "walls": {one(room["walls"])}']
-    lines.append('  "obstacles": [\n' + ",\n".join("    " + one(o) for o in room["obstacles"]) + "\n  ]"
-                 if room["obstacles"] else '  "obstacles": []')
+    for key in ("obstacles", "alcoves", "route"):
+        if key in room:
+            lines.append(f'  "{key}": [\n' + ",\n".join("    " + one(o) for o in room[key]) + "\n  ]"
+                         if room[key] else f'  "{key}": []')
     lines += [f'  "{k}": {one(room[k])}' for k in ("ceiling", "measure_error", "source") if k in room]
     return "{\n" + ",\n".join(lines) + "\n}\n"
 
@@ -352,9 +472,24 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("-o", "--out", help="저장할 room.json (없으면 화면에 출력)")
     ap.add_argument("--error", type=float, default=30, help="measure_error mm (기본 30, #3 줄자 비교로 정함)")
     ap.add_argument("--keep-fridge", action="store_true", help="냉장고로 잡힌 물체도 가구로 넣는다")
+    ap.add_argument("--route-door", type=int, action="append", metavar="번호",
+                    help="반입 경로에 넣을 문 번호 (알림에 나오는 '문 N'). 지나가는 순서대로 여러 번 쓸 수 있다")
+    ap.add_argument("--alcove", metavar="폭,깊이,위장높이",
+                    help="줄자로 잰 냉장고장 크기(mm). 스캔의 냉장고 뒤 벽에 붙여 alcoves 로 넣는다 (#52)")
     a = ap.parse_args(argv)
 
-    room, notes = convert(json.loads(pathlib.Path(a.scan).read_text(encoding="utf-8")), a.error, a.keep_fridge)
+    alcove = None
+    if a.alcove:
+        try:
+            alcove = tuple(float(v) for v in a.alcove.split(","))
+            assert len(alcove) == 3 and all(v > 0 for v in alcove)
+        except (ValueError, AssertionError):
+            ap.error("--alcove 는 폭,깊이,위장높이 세 숫자(mm)입니다. 예: --alcove 950,760,1817")
+    try:
+        room, notes = convert(json.loads(pathlib.Path(a.scan).read_text(encoding="utf-8")), a.error, a.keep_fridge,
+                              route_doors=a.route_door, alcove=alcove)
+    except ValueError as e:
+        ap.error(str(e))
     text = format_room(room)
     if a.out:
         pathlib.Path(a.out).write_text(text, encoding="utf-8")
