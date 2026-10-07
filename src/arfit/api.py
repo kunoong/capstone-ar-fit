@@ -243,7 +243,7 @@ def ar_usdz(req: str, request: Request, db: ProductDB = Depends(get_db)):
         except ImportError as e:
             raise HTTPException(503, "AR 파일을 만들 도구(usd-core)가 서버에 없습니다 — pip install usd-core") from e
         # 판정기가 실제로 쓴 크기(도면과 제품 페이지 중 큰 값)로 세운다 — 원본 높이를 쓰면 판정과 AR 이 달라진다
-        data = build_usdz(verdict, verdict["meta"]["product_size"]["height"])
+        data = build_usdz(verdict, verdict["meta"]["product_size"]["height"], float(body.placement.get("rotation", 0) or 0))
         with _ar_lock:
             _ar_cache[key] = data
             _ar_cache.move_to_end(key)

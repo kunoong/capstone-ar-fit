@@ -458,6 +458,7 @@ const AR_QUICK_LOOK = document.createElement("a").relList.supports?.("ar") ?? fa
 function showArLink(href) {
   const a = $("ar-link");
   a.hidden = !href;
+  $("ar-note").hidden = !href;
   if (!href) return a.removeAttribute("href");
   a.href = href;
   $("ar-label").textContent = AR_QUICK_LOOK ? "AR 로 보기" : "AR 파일 받기 (USDZ — 아이폰에서 열면 AR)";

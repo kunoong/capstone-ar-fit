@@ -1,8 +1,10 @@
 """판정 결과 → USDZ (#33) — 아이폰 Safari 의 AR Quick Look 으로 실제 자리 위에 띄운다.
 
-장면: 냉장고 본체(반투명 상자, 제품 높이)와 문이 도는 영역·서랍(바닥에 깐 얇은 판, 판정 결과 색).
+장면: 냉장고 본체(반투명 상자, 제품 높이 — 본체·설치 여유·위 여유 중 가장 나쁜 결과 색), 설치 여유(본체 둘레 바닥 띠),
+문이 도는 영역·서랍(바닥에 깐 얇은 판, 판정 결과 색).
 단위 m, Y 가 위. 평면 (x, y)mm → (X, Z)m — 스캔 변환(#10)과 같은 방향이라 거울상이 아니다.
 원점은 냉장고 본체 바닥의 가운데: Quick Look 에서 놓으면 냉장고가 손가락 밑에 온다.
+방에서 냉장고를 돌려 놓았어도(rotation 90·180·270) 장면은 되돌려서 냉장고 앞면이 늘 +Z(처음 볼 때 나를 보는 쪽)를 향한다.
 
 usd-core(pxr) 가 필요하다 — pip install usd-core
 """
@@ -14,7 +16,9 @@ import pathlib
 import tempfile
 
 import shapely
+from shapely import affinity
 from shapely.geometry import MultiPolygon, Polygon
+from shapely.ops import unary_union
 from shapely.geometry.polygon import orient
 
 # 판정 결과 → (색 RGB, 불투명도). 화면(web/style.css)의 통과·제한/경계·실패 색과 맞춘다
@@ -25,6 +29,9 @@ COLORS = {
     "실패": ((0.7, 0.15, 0.12), 0.55),
 }
 BODY_COLOR = ((0.93, 0.94, 0.95), 0.6)
+SEVERITY = ["통과", "제한", "경계", "실패"]
+BODY_RULES = ("본체", "설치 여유", "위 여유")    # 냉장고 상자 색을 정하는 판정 — 반입은 AR 에 안 나온다
+CLEARANCE_ALPHA = 0.3
 SLAB_M = 0.015           # 바닥에 까는 판 두께 — 바닥과 겹쳐 깜빡이지 않게 살짝 띄운다
 LIFT_M = 0.003
 
@@ -82,7 +89,7 @@ def _prism(poly: Polygon, bottom: float, top: float, origin) -> tuple[list, list
     return points, counts, indices
 
 
-def build_stage(verdict: dict, height_mm: float | None, path: pathlib.Path):
+def build_stage(verdict: dict, height_mm: float | None, path: pathlib.Path, rotation: float = 0):
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade
 
     stage = Usd.Stage.CreateNew(str(path))
@@ -113,6 +120,12 @@ def build_stage(verdict: dict, height_mm: float | None, path: pathlib.Path):
     c = body[0].centroid
     origin = (c.x, c.y)
 
+    def upright(polys):
+        # 방에서 돌려 놓은 만큼 되돌린다 — 판정기의 place 와 같은 회전(shapely rotate)을 반대로
+        return [affinity.rotate(poly, -rotation, origin=origin) for poly in polys] if rotation else polys
+
+    body = upright(body)
+
     def mesh(path_, polys, bottom, top, mat):
         pts, counts, idx = [], [], []
         for poly in polys:
@@ -130,17 +143,29 @@ def build_stage(verdict: dict, height_mm: float | None, path: pathlib.Path):
         m.CreateExtentAttr(UsdGeom.PointBased.ComputeExtent(m.GetPointsAttr().Get()))
         UsdShade.MaterialBindingAPI.Apply(m.GetPrim()).Bind(mat)
 
-    outcome = {c_["rule"].split("— ", 1)[1]: c_["outcome"] for c_ in verdict["checks"] if c_["rule"].startswith("문 열림")}
+    rules = {c_["rule"]: c_["outcome"] for c_ in verdict["checks"]}
+    outcome = {r.split("— ", 1)[1]: o for r, o in rules.items() if r.startswith("문 열림")}
     for i, (name, coords) in enumerate((geo.get("sweeps") or {}).items()):
         rgb, alpha = COLORS.get(outcome.get(name, "통과"), COLORS["통과"])
         kind = outcome.get(name, "통과")
-        mesh(f"/arfit/Door{i}", _shapes(coords), LIFT_M, LIFT_M + SLAB_M, material(f"Door_{list(COLORS).index(kind)}", rgb, alpha))
-    drawer_out = {c_["rule"].split("— ", 1)[1]: c_["outcome"] for c_ in verdict["checks"] if c_["rule"].startswith("서랍")}
+        mesh(f"/arfit/Door{i}", upright(_shapes(coords)), LIFT_M, LIFT_M + SLAB_M, material(f"Door_{list(COLORS).index(kind)}", rgb, alpha))
+    drawer_out = {r.split("— ", 1)[1]: o for r, o in rules.items() if r.startswith("서랍")}
     for i, (name, coords) in enumerate((geo.get("drawers") or {}).items()):
         rgb, alpha = COLORS.get(drawer_out.get(name, "통과"), COLORS["통과"])
-        mesh(f"/arfit/Drawer{i}", _shapes(coords), LIFT_M * 2, LIFT_M * 2 + SLAB_M, material(f"Drawer_{i}", rgb, alpha))
+        mesh(f"/arfit/Drawer{i}", upright(_shapes(coords)), LIFT_M * 2, LIFT_M * 2 + SLAB_M, material(f"Drawer_{i}", rgb, alpha))
+    # 설치 여유 — 본체 둘레의 이격 공간을 바닥 띠로 (문 판보다 얇고 아래에)
+    clear = upright(_shapes(geo.get("clearance")))
+    ring = unary_union(clear).difference(unary_union(body)) if clear else Polygon()
+    ring_polys = [g for g in getattr(ring, "geoms", [ring]) if isinstance(g, Polygon) and not g.is_empty]
+    if ring_polys:
+        kind = rules.get("설치 여유", "통과")
+        rgb, _ = COLORS.get(kind, COLORS["통과"])
+        mesh("/arfit/Clearance", ring_polys, LIFT_M / 3, LIFT_M * 2 / 3, material(f"Clearance_{SEVERITY.index(kind) if kind in SEVERITY else 0}", rgb, CLEARANCE_ALPHA))
+    # 본체 — 본체·설치 여유·위 여유 중 가장 나쁜 결과의 색. 다 통과면 흰색
+    worst = max((rules[r] for r in BODY_RULES if r in rules), key=lambda o: SEVERITY.index(o) if o in SEVERITY else 0, default="통과")
+    body_rgb, body_alpha = (BODY_COLOR if worst == "통과" else (COLORS[worst][0], 0.6))
     top = (height_mm or 1800) / 1000
-    mesh("/arfit/Body", body, 0.0, top, material("Body", *BODY_COLOR))
+    mesh("/arfit/Body", body, 0.0, top, material(f"Body_{worst}" if worst != "통과" else "Body", body_rgb, body_alpha))
     stage.GetRootLayer().Save()
     return stage
 
@@ -157,13 +182,13 @@ def _ascii_tmpdir() -> str | None:
     return None
 
 
-def build_usdz(verdict: dict, height_mm: float | None) -> bytes:
-    """판정 결과 → USDZ 파일 내용"""
+def build_usdz(verdict: dict, height_mm: float | None, rotation: float = 0) -> bytes:
+    """판정 결과 → USDZ 파일 내용. rotation 은 placement 의 회전 — 되돌려서 앞면이 +Z 를 보게"""
     from pxr import UsdUtils
 
     with tempfile.TemporaryDirectory(dir=_ascii_tmpdir()) as tmp:
         src, dst = pathlib.Path(tmp) / "arfit.usdc", pathlib.Path(tmp) / "arfit.usdz"
-        build_stage(verdict, height_mm, src)
+        build_stage(verdict, height_mm, src, rotation)
         if not UsdUtils.CreateNewARKitUsdzPackage(str(src), str(dst)):
             raise RuntimeError("USDZ 를 만들지 못했습니다")
         return dst.read_bytes()
