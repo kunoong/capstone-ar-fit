@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arfit 화면 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #E9EAE6; font-family: 'IBM Plex Sans KR', sans-serif; color: #16181D; }
+header { max-width: 1760px; margin: 0 auto; padding: 32px 24px 8px; }
+header h1 { margin: 0 0 6px; font-size: 28px; }
+header p { margin: 0; color: #3B3F46; line-height: 1.6; }
+main { max-width: 1760px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.screen h2 { font-size: 15px; margin: 0 0 10px; color: #3B3F46; }
+.phone { border-radius: 28px; overflow: hidden; box-shadow: 0 6px 24px rgba(22,24,29,0.12); }
+a { color: #1D4ED8; }
+</style>
+</head>
+<body>
+<header>
+<h1>arfit 화면 시안 (2026-10-08)</h1>
+<p>휴대폰 기준 4단계 흐름. 보기 전용 그림이라 입력해도 판정하지 않는다. 설명과 반영 방법은 <code>docs/08_화면시안.md</code>.<br>
+숫자는 실제 판정에서 가져왔고, 계산이 필요한 값은 [N] 으로 비워 두었다.</p>
+</header>
+<main>
+<section class="screen" id="Main">
+<h2>① 모델 고르기</h2>
+<div class="phone"><div style="width: 390px; min-height: 844px; box-sizing: border-box; background: #F6F6F3; font-family: 'IBM Plex Sans KR', sans-serif; color: #16181D; display: flex; flex-direction: column">
+  <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-weight: 700; font-size: 18px; letter-spacing: -0.01em">arfit</span>
+      <span style="font-size: 13px; color: #555A63">1 / 4</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+      <div style="height: 4px; border-radius: 2px; background: #16181D"></div>
+      <div style="height: 4px; border-radius: 2px; background: #D7D8D4"></div>
+      <div style="height: 4px; border-radius: 2px; background: #D7D8D4"></div>
+      <div style="height: 4px; border-radius: 2px; background: #D7D8D4"></div>
+    </div>
+  </div>
+  <div style="padding: 8px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em">어떤 냉장고를<br>들이려고 하세요?</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #555A63">모델명만 넣으면 제조사 설치 도면을 찾아 문 크기와 열리는 각도까지 읽어 와요.</p>
+  </div>
+  <div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 8px">
+    <label for="model" style="font-size: 13px; font-weight: 600; color: #3B3F46">모델명</label>
+    <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1.5px solid #16181D; border-radius: 12px; padding: 0 14px; height: 52px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B3F46" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="model" value="RM70F90M2D" style="flex: 1; border: 0; outline: none; font: inherit; font-size: 17px; font-weight: 600; background: transparent; color: #16181D">
+    </div>
+    <span style="font-size: 12px; color: #6B7079">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요</span>
+  </div>
+  <div style="padding: 16px 20px 0">
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(22,24,29,0.06)">
+      <div style="display: flex; gap: 14px; align-items: center">
+        <div style="width: 56px; height: 72px; border-radius: 8px; background: #E9EAE6; display: flex; align-items: center; justify-content: center">
+          <svg width="30" height="46" viewBox="0 0 30 46" fill="none" stroke="#3B3F46" stroke-width="1.6" aria-hidden="true"><rect x="1" y="1" width="28" height="44" rx="3"></rect><path d="M15 1v26M1 27h28"></path></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 3px">
+          <span style="font-size: 13px; color: #555A63">삼성 · 4도어</span>
+          <span style="font-size: 18px; font-weight: 700">RM70F90M2D</span>
+          <span style="font-size: 14px; color: #3B3F46">폭 912 · 높이 1,853 · 깊이 930mm</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #ECECE8; padding-top: 12px">
+        <div style="display: flex; gap: 8px; align-items: center; font-size: 14px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          <span>제조사 설치 도면에서 문·여유 공간을 읽었어요</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; font-size: 14px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          <span>도면과 제품 페이지 중 큰 값으로 판정해요</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 0 20px 28px; display: flex; flex-direction: column; gap: 12px; align-items: stretch">
+    <a href="#Spot" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 14px; background: #16181D; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">다음 — 우리 집 자리</a>
+    <a href="#" style="text-align: center; font-size: 14px; color: #3B3F46">도면을 못 찾았나요? 직접 올리기</a>
+  </div>
+</div></div>
+</section>
+<section class="screen" id="Spot">
+<h2>② 자리 정하기</h2>
+<div class="phone"><div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #F6F6F3; font-family: 'IBM Plex Sans KR', sans-serif; color: #16181D; display: flex; flex-direction: column">
+  <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <a href="#Main" aria-label="뒤로" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -12px; color: #16181D">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <span style="font-size: 13px; color: #555A63">2 / 4</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+      <div style="height: 4px; border-radius: 2px; background: #16181D"></div>
+      <div style="height: 4px; border-radius: 2px; background: #16181D"></div>
+      <div style="height: 4px; border-radius: 2px; background: #D7D8D4"></div>
+      <div style="height: 4px; border-radius: 2px; background: #D7D8D4"></div>
+    </div>
+  </div>
+  <div style="padding: 4px 20px 0; display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em">놓을 자리를 알려 주세요</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #555A63">아이폰으로 주방을 스캔하면 벽·식탁·수납장을 알아서 잡아요.</p>
+  </div>
+  <div style="padding: 16px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <button type="button" style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font: inherit; color: #16181D; text-align: left; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"></path><path d="M8 12h8"></path></svg>
+      <span style="font-size: 15px; font-weight: 600">스캔한 주방</span>
+      <span style="font-size: 12px; color: #555A63">Kitchen · 4.8 × 7.1m</span>
+    </button>
+    <button type="button" style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border-radius: 14px; border: 1px solid #D7D8D4; background: #FFFFFF; font: inherit; color: #16181D; text-align: left; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="1.5"></rect><path d="M7 8v3M11 8v4M15 8v3M19 8v4"></path></svg>
+      <span style="font-size: 15px; font-weight: 600">직접 입력</span>
+      <span style="font-size: 12px; color: #555A63">줄자로 잰 숫자</span>
+    </button>
+  </div>
+  <div style="padding: 16px 20px 0">
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(22,24,29,0.06)">
+      <span style="font-size: 13px; font-weight: 600; color: #3B3F46">위에서 본 주방</span>
+      <svg width="322" height="200" viewBox="0 0 322 200" aria-label="주방 평면도: 왼쪽 벽 냉장고장, 가운데 식탁" role="img">
+        <rect x="8" y="8" width="306" height="184" rx="4" fill="#F1F1EE" stroke="#16181D" stroke-width="2.5"></rect>
+        <rect x="8" y="8" width="150" height="34" fill="#E2E3DF"></rect>
+        <text x="83" y="30" text-anchor="middle" font-size="11" fill="#555A63" font-family="IBM Plex Sans KR, sans-serif">하부장</text>
+        <rect x="120" y="96" width="110" height="52" rx="4" fill="#E2E3DF"></rect>
+        <text x="175" y="126" text-anchor="middle" font-size="11" fill="#555A63" font-family="IBM Plex Sans KR, sans-serif">식탁</text>
+        <rect x="8" y="78" width="56" height="62" fill="#FFFFFF" stroke="#16181D" stroke-width="1.6" stroke-dasharray="4 3"></rect>
+        <text x="36" y="104" text-anchor="middle" font-size="11" font-weight="600" fill="#16181D" font-family="IBM Plex Sans KR, sans-serif">냉장고</text>
+        <text x="36" y="119" text-anchor="middle" font-size="11" font-weight="600" fill="#16181D" font-family="IBM Plex Sans KR, sans-serif">자리</text>
+      </svg>
+      <span style="font-size: 12px; color: #555A63">지금 냉장고가 있던 자리를 찾았어요</span>
+    </div>
+  </div>
+  <div style="padding: 16px 20px 0">
+    <div style="background: #FFF7E8; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; font-weight: 700; color: #7A4A06">줄자로 세 곳만 재 주세요</span>
+        <span style="font-size: 13px; line-height: 1.5; color: #6B4A12">냉장고장 안쪽은 스캔이 볼 수 없어요. 이 값으로 판정해요.</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="w" style="font-size: 12px; color: #6B4A12">폭</label>
+          <input id="w" value="949" style="height: 44px; border-radius: 10px; border: 1px solid #E5C98F; background: #FFFFFF; font: inherit; font-size: 16px; padding: 0 10px; color: #16181D; width: 100%; box-sizing: border-box">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="d" style="font-size: 12px; color: #6B4A12">깊이</label>
+          <input id="d" placeholder="mm" style="height: 44px; border-radius: 10px; border: 1px solid #E5C98F; background: #FFFFFF; font: inherit; font-size: 16px; padding: 0 10px; color: #16181D; width: 100%; box-sizing: border-box">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="h" style="font-size: 12px; color: #6B4A12">위 장까지</label>
+          <input id="h" placeholder="mm" style="height: 44px; border-radius: 10px; border: 1px solid #E5C98F; background: #FFFFFF; font: inherit; font-size: 16px; padding: 0 10px; color: #16181D; width: 100%; box-sizing: border-box">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 13px; font-weight: 600; color: #3B3F46">들어오는 길</span>
+    <div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-radius: 12px; padding: 0 14px; height: 52px">
+      <span style="font-size: 15px">현관문 폭</span>
+      <span style="font-size: 15px; color: #6B7079">[mm]</span>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-radius: 12px; padding: 0 14px; height: 52px">
+      <span style="font-size: 15px">주방 입구 (스캔)</span>
+      <span style="font-size: 15px; font-weight: 600">933mm</span>
+    </div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 20px 20px 28px">
+    <a href="#ResultFail" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 14px; background: #16181D; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">들어갈지 보기</a>
+  </div>
+</div></div>
+</section>
+<section class="screen" id="ResultFail">
+<h2>③ 결과 — 문이 다 안 열림</h2>
+<div class="phone"><div style="width: 390px; min-height: 1120px; box-sizing: border-box; background: #F6F6F3; font-family: 'IBM Plex Sans KR', sans-serif; color: #16181D; display: flex; flex-direction: column">
+  <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <a href="#Spot" aria-label="뒤로" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -12px; color: #16181D">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <span style="font-size: 13px; color: #555A63">3 / 4 · 결과</span>
+    </div>
+  </div>
+  <div style="padding: 0 20px">
+    <div style="background: #FDECEA; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 36px; height: 36px; border-radius: 18px; background: #B42318; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </div>
+        <span style="font-size: 14px; font-weight: 600; color: #8A1C12">놓을 수는 있지만 쓰기 불편해요</span>
+      </div>
+      <h1 style="margin: 0; font-size: 24px; line-height: 1.35; font-weight: 700; letter-spacing: -0.02em; color: #16181D">오른쪽 문이 식탁에 닿아<br>54°까지만 열려요</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5C2A24">끝까지 열려면 125°가 필요해요. 반찬통을 꺼내기 어려울 수 있어요.</p>
+    </div>
+  </div>
+  <div style="padding: 16px 20px 0">
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(22,24,29,0.06)">
+      <svg width="322" height="230" viewBox="0 0 322 230" role="img" aria-label="평면도: 냉장고 오른쪽 문이 식탁에 닿는 곳에 빨간 표시">
+        <rect x="6" y="6" width="310" height="218" rx="4" fill="#F1F1EE" stroke="#16181D" stroke-width="2.5"></rect>
+        <rect x="104" y="8" width="96" height="78" fill="#16181D"></rect>
+        <text x="152" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF" font-family="IBM Plex Sans KR, sans-serif">RM70F90M2D</text>
+        <path d="M104 86 A 50 50 0 0 0 54 136 L 104 136 Z" fill="#DCE6FB" stroke="#1D4ED8" stroke-width="1.5"></path>
+        <text x="80" y="128" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8" font-family="IBM Plex Sans KR, sans-serif">125°</text>
+        <path d="M200 86 L 200 136 A 50 50 0 0 0 238 117 Z" fill="#F9D3CF" stroke="#B42318" stroke-width="1.5"></path>
+        <rect x="190" y="140" width="110" height="70" rx="4" fill="#E2E3DF"></rect>
+        <text x="245" y="180" text-anchor="middle" font-size="12" fill="#555A63" font-family="IBM Plex Sans KR, sans-serif">식탁</text>
+        <circle cx="232" cy="138" r="7" fill="#B42318"></circle>
+        <rect x="244" y="96" width="70" height="26" rx="13" fill="#B42318"></rect>
+        <text x="279" y="113" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF" font-family="IBM Plex Sans KR, sans-serif">54°에서 닿음</text>
+      </svg>
+      <span style="font-size: 12px; color: #555A63">위에서 본 모습 · 빨간 점이 문이 닿는 곳</span>
+    </div>
+  </div>
+  <div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 16px; font-weight: 700">이렇게 하면 돼요</span>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+      <div style="width: 32px; height: 32px; border-radius: 10px; background: #EEF3FE; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1D4ED8">1</div>
+      <span style="font-size: 15px; line-height: 1.4">식탁을 냉장고에서 [N]cm 더 떨어뜨리기</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+      <div style="width: 32px; height: 32px; border-radius: 10px; background: #EEF3FE; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1D4ED8">2</div>
+      <span style="font-size: 15px; line-height: 1.4">문이 작은 모델 보기 (폭 [N]mm 이하)</span>
+    </div>
+  </div>
+  <div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 16px; font-weight: 700">항목별 결과</span>
+    <div style="background: #FFFFFF; border-radius: 14px; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">본체가 자리에 들어가나</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 들어감</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">뒤·옆 띄울 공간</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 충분</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">왼쪽 문</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 125° 끝까지</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">오른쪽 문</span><span style="font-size: 14px; font-weight: 600; color: #B42318">✕ 54°까지</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px"><span style="font-size: 15px">주방 입구 지나가기</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 지나감</span></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 10px">
+    <a href="#" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 14px; background: #16181D; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>
+      실제 자리에 AR로 보기
+    </a>
+    <span style="text-align: center; font-size: 12px; color: #6B7079">도면: 삼성 설치 가이드 · 측정 오차 ±30mm 반영 · 예시 화면</span>
+  </div>
+</div></div>
+</section>
+<section class="screen" id="ResultBorder">
+<h2>④ 결과 — 줄자로 한 곳 확인</h2>
+<div class="phone"><div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #F6F6F3; font-family: 'IBM Plex Sans KR', sans-serif; color: #16181D; display: flex; flex-direction: column">
+  <div style="padding: 20px 20px 12px; display: flex; justify-content: space-between; align-items: center">
+    <a href="#Spot" aria-label="뒤로" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -12px; color: #16181D">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <span style="font-size: 13px; color: #555A63">4 / 4 · 결과</span>
+  </div>
+  <div style="padding: 0 20px">
+    <div style="background: #FFF4DB; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 36px; height: 36px; border-radius: 18px; background: #A15C07; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v8M12 18v.5"></path></svg>
+        </div>
+        <span style="font-size: 14px; font-weight: 600; color: #7A4A06">거의 맞아요 — 한 곳만 확인해 주세요</span>
+      </div>
+      <h1 style="margin: 0; font-size: 24px; line-height: 1.35; font-weight: 700; letter-spacing: -0.02em">위 수납장과의 틈이<br>재는 오차보다 작아요</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5C3C08">스캔으로 잰 값이라 ±30mm 틀릴 수 있어요. 줄자로 재면 바로 답이 나와요.</p>
+    </div>
+  </div>
+  <div style="padding: 16px 20px 0">
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(22,24,29,0.06)">
+      <span style="font-size: 16px; font-weight: 700">줄자로 여기만 재 주세요</span>
+      <div style="display: flex; gap: 16px; align-items: center">
+        <svg width="96" height="150" viewBox="0 0 96 150" role="img" aria-label="정면 그림: 바닥에서 위 수납장 아랫면까지 재는 화살표">
+          <rect x="4" y="4" width="88" height="22" fill="#E2E3DF"></rect>
+          <rect x="18" y="36" width="54" height="110" rx="3" fill="#FFFFFF" stroke="#16181D" stroke-width="1.6"></rect>
+          <path d="M84 26 V 146" stroke="#A15C07" stroke-width="2"></path>
+          <path d="M79 32 L84 26 L89 32 M79 140 L84 146 L89 140" fill="none" stroke="#A15C07" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M4 146 H 92" stroke="#16181D" stroke-width="2"></path>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; font-weight: 600">바닥 → 위 수납장 아랫면</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #3B3F46">[N]mm 넘으면 들어가요<br>(냉장고 높이 + 위 여유)</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="measured" style="font-size: 13px; color: #3B3F46">잰 값</label>
+        <div style="display: flex; gap: 8px">
+          <input id="measured" placeholder="mm" style="flex: 1; height: 50px; border-radius: 12px; border: 1px solid #D7D8D4; background: #FFFFFF; font: inherit; font-size: 17px; padding: 0 14px; color: #16181D; min-width: 0">
+          <button type="button" style="height: 50px; padding: 0 18px; border-radius: 12px; border: 0; background: #16181D; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">다시 판정</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 16px; font-weight: 700">항목별 결과</span>
+    <div style="background: #FFFFFF; border-radius: 14px; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">본체가 자리에 들어가나</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 들어감</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">위 수납장 아래 여유</span><span style="font-size: 14px; font-weight: 600; color: #A15C07">△ 줄자로 확인</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #ECECE8"><span style="font-size: 15px">문 두 짝</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 끝까지</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px"><span style="font-size: 15px">현관·주방 입구 지나가기</span><span style="font-size: 14px; font-weight: 600; color: #1D4ED8">✓ 지나감</span></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 10px">
+    <a href="#" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #16181D; color: #16181D; font-size: 17px; font-weight: 600; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>
+      실제 자리에 AR로 보기
+    </a>
+    <span style="text-align: center; font-size: 12px; color: #6B7079">예시 화면 · 숫자는 실제 판정에서 채워짐</span>
+  </div>
+</div></div>
+</section>
+</main>
+</body>
+</html>
