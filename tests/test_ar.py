@@ -133,3 +133,46 @@ def test_AR_도_판정과_같은_이유로_거절한다():
     body = {"product": "rm70f90", "room": load("room_kitchen.json"), "placement": {"x": 0, "y": 0, "rotation": 45}}
     r = client.get("/ar.usdz", params={"req": req_of(body)})
     assert r.status_code == 400 and "rotation" in r.json()["detail"]
+
+
+def body_of(product="rm70f90"):
+    return {"product": product, "room": load("room_kitchen.json"), "placement": {"x": 1000, "y": 100, "rotation": 0}}
+
+
+def body_height(data: bytes) -> float:
+    stage = open_usdz(data)          # stage 를 붙잡아 둔다 — 놓치면 prim 이 먼저 사라진다
+    return UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Body")).GetExtentAttr().Get()[1][1]
+
+
+def test_AR_상자는_판정기가_쓴_크기로_선다():
+    # #50 리뷰: 제품 페이지 높이(page_size_mm)가 더 크면 판정은 그 값으로 하는데 AR 은 도면 높이로 그리던 것
+    product = dict(load("product_rm70f90.json"))
+    product["body"] = dict(product["body"], page_size_mm=[912, 1950, 922])
+    client.put("/products/rm70f90", json=product)
+    r = client.get("/ar.usdz", params={"req": req_of(body_of())})
+    assert body_height(r.content) == pytest.approx(1.95, abs=1e-3)
+
+
+def test_제품을_고치면_같은_주소라도_새_AR_파일():
+    # #50 리뷰: 캐시 열쇠가 주소 글자뿐이라 PUT 으로 높이를 바꿔도 예전 1.83m 가 나오던 것
+    req = req_of(body_of())
+    first = client.get("/ar.usdz", params={"req": req})
+    product = dict(load("product_rm70f90.json"))
+    product["body"] = dict(product["body"], height=2000)
+    client.put("/products/rm70f90", json=product)
+    second = client.get("/ar.usdz", params={"req": req})
+    assert body_height(first.content) == pytest.approx(1.83, abs=1e-3)
+    assert body_height(second.content) == pytest.approx(2.0, abs=1e-3)
+    assert first.headers["etag"] != second.headers["etag"]
+
+
+def test_바뀐_것이_없으면_304_로_파일을_다시_안_보낸다():
+    req = req_of(body_of())
+    r = client.get("/ar.usdz", params={"req": req})
+    assert r.headers["cache-control"] == "no-cache"
+    again = client.get("/ar.usdz", params={"req": req}, headers={"If-None-Match": r.headers["etag"]})
+    assert again.status_code == 304 and again.content == b""
+
+
+def test_AR_주소가_너무_길면_414():
+    assert client.get("/ar.usdz", params={"req": "a" * 20_000}).status_code == 414

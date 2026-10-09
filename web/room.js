@@ -4,7 +4,7 @@
 import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange } from "./room-data.js";
 import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
-  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement,
+  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, renderResult } from "./verdict-view.js";
 
@@ -313,7 +313,14 @@ async function sendJudge() {
     }
     if (r.ok) {
       judging.verdict = data;
-      judging.arHref = `/ar.usdz?req=${base64url(JSON.stringify(body))}`;
+      // allowsContentScaling=0 — 실제 크기를 대 보는 것이라 Quick Look 에서 손가락으로 크기를 못 바꾸게
+      judging.arHref = `/ar.usdz?req=${base64url(JSON.stringify(body))}#allowsContentScaling=0`;
+      // 판정기가 실제로 쓴 크기(도면과 제품 페이지 중 큰 값)로 냉장고를 다시 그린다
+      const sized = fridge && sizeFromVerdict(fridge.box, data);
+      if (sized) {
+        fridge.box = sized;
+        syncFridge();
+      }
       showJudgeStatus("");
     } else if (r.status === 400) {
       judging.verdict = null;
@@ -373,9 +380,8 @@ function setFridge(p) {
 }
 
 function catalogNote() {
-  return catalog.fromDb
-    ? `제품 DB 의 ${catalog.items.length}개 중에서 고릅니다.`
-    : "판정 서버가 없어 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).";
+  if (catalog.fromDb) return `제품 DB 의 ${catalog.items.length}개 중에서 고릅니다.`;
+  return catalog.problem || "판정 서버가 없어 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).";
 }
 
 function syncFridge() {
@@ -395,19 +401,22 @@ function syncFridge() {
 }
 
 // ── 제품 목록 — 판정 서버의 제품 DB(GET /products). 서버가 없으면(http.server) 샘플 파일 두 개 ──
-const catalog = { fromDb: false, items: [] };
+const catalog = { fromDb: false, items: [], problem: "" };
 
 async function loadCatalog() {
+  catalog.problem = "";
   try {
     const r = await fetch("/products");
-    if (!r.ok) throw new Error(`${r.status}`);
+    // 판정 서버 없이 정적 서버로 연 경우(404·405·501)와 서버가 있는데 탈이 난 경우를 나눠 알린다
+    if (!r.ok) throw Object.assign(new Error(`${r.status}`), { noServer: [404, 405, 501].includes(r.status) });
     // 제조사 이름순, 제조사가 비어 있는 것은 맨 뒤
     catalog.items = (await r.json()).sort((a, b) =>
       (!a.maker - !b.maker) || a.maker.localeCompare(b.maker, "ko") || a.model.localeCompare(b.model));
     catalog.fromDb = true;
-  } catch {
+  } catch (e) {
     catalog.items = SAMPLE_PRODUCTS.map((file) => ({ id: file.replace(/^product_|\.json$/g, ""), model: "", maker: "샘플", human_checked: false }));
     catalog.fromDb = false;
+    if (e.noServer === false) catalog.problem = `제품 목록을 받지 못했습니다 (${e.message}) — 판정 서버 로그를 확인하세요. 우선 샘플 두 개로 고릅니다.`;
   }
   const select = $("product");
   select.replaceChildren(Object.assign(document.createElement("option"), { value: "", textContent: "놓지 않음" }));
@@ -430,19 +439,27 @@ async function fetchProduct(id) {
   return r.json();
 }
 
+// A 를 고르고 바로 B 를 고르면 A 의 응답이 늦게 와서 B 를 덮을 수 있다 — 마지막으로 고른 것만 받는다
+let chooseSeq = 0;
+
 async function chooseProduct(id, p = null) {
+  const seq = ++chooseSeq;
   if (!id) {
     fridge = null;
   } else {
     try {
       const raw = await fetchProduct(id);
+      if (seq !== chooseSeq) return;
       const box = productBox(raw);
-      fridge = { id, box, checked: Boolean(raw.provenance?.human_checked), p: p ?? initialPlacement(box, state, snap) };
+      fridge = { id, box, checked: raw.provenance?.human_checked === true, p: p ?? initialPlacement(box, state, snap) };
     } catch (e) {
+      if (seq !== chooseSeq) return;
       fridge = null;
       syncFridge();
       refresh();
-      showNotes([`제품 '${id}' 을 읽지 못했습니다 (${e.message}) — 서버를 저장소 루트(capstone-ar-fit 폴더)에서 띄웠는지 확인하세요`], "fail");
+      showNotes([catalog.fromDb
+        ? `제품 '${id}' 을 판정 서버에서 받지 못했습니다 (${e.message}) — 목록이 바뀌었을 수 있으니 새로 고쳐 보세요`
+        : `샘플 '${id}' 을 읽지 못했습니다 (${e.message}) — 서버를 저장소 루트(capstone-ar-fit 폴더)에서 띄웠는지 확인하세요`], "fail");
       return;
     }
   }

@@ -34,7 +34,7 @@ python fetch.py                                  # 도면 5장을 fixtures/raw/ 
 python score.py runs/2026-09-28_claude_blind     # 추출 결과 채점
 ```
 
-판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사, 스캔 파일 변환까지 테스트 271개가 통과한다.
+판정기도 있다. 본체·설치 여유·위 여유·문 열림·서랍·반입 경로를 측정 오차를 반영해 판정하고, 추출 결과를 product.json 으로 바꾸는 변환기, 문 구성·경첩 축 보정, 판정 API·제품 DB, 입력 검사, 스캔 파일 변환까지 테스트 288개가 통과한다.
 실측 채점 준비도 되어 있다: `python evaluation/score.py --with-example` (기록 방법은 `evaluation/README.md`).
 
 ```bash
@@ -98,6 +98,8 @@ uv run python -m arfit.productdb list --maker 삼성 --q rf                     
 
 다른 DB 파일을 쓰려면 환경 변수 `ARFIT_DB` 나 `--db` 로 경로를 준다.
 
+제조사 표기 정리(#49·#51) 전에 만든 로컬 `data/products.db` 에는 "Samsung" 같은 예전 표기가 남아 검색에서 빠질 수 있다. 그럴 땐 `data/products.db` 를 지우고 서버를 다시 켜면 처음부터 채운다(배포는 켤 때마다 새로 만들어 상관없다).
+
 ### AR — 아이폰에서 실제 자리 위에 띄우기
 
 배치 화면에서 판정이 나오면 **"AR 로 보기"** 링크가 생긴다. 아이폰 Safari 로 누르면 **AR Quick Look** 이 열려 냉장고와 문이 도는 영역을 실제 바닥 위에 띄운다(앱·맥 필요 없음). 다른 기기에서는 USDZ 파일을 내려받는다.
@@ -120,6 +122,8 @@ uv run python -m arfit.productdb list --maker 삼성 --q rf                     
 그 뒤로는 master 에 머지될 때마다 알아서 다시 올라간다.
 
 - **무료 플랜은 15분 동안 요청이 없으면 잠든다.** 처음 열 때 30초~1분 걸리니 발표 전에 한 번 열어 둔다
+- **읽기 전용**(`ARFIT_READONLY=1`, `render.yaml` 에 켜 둠): 공개 주소라 누구나 부를 수 있어서 `POST`/`PUT /products` 는 403. 판정·제품 보기·AR 은 그대로
+- 요청 몸통은 **1MB** 까지(넘으면 413), AR 주소의 판정 입력은 16,000자까지(넘으면 414)
 - 제품 DB 는 컨테이너 안의 임시 파일이라 **다시 올라갈 때마다 처음 상태**(샘플 2 + `extraction/products`)로 돌아간다. `POST /products` 로 넣은 것은 사라진다 — 시연용이라 그대로 둔다
 - 같은 구성을 내 컴퓨터에서: `docker build -t arfit . && docker run -p 8000:8000 arfit`
 

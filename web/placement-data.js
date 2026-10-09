@@ -7,12 +7,26 @@ export const ROTATIONS = [0, 90, 180, 270];
 export const SAMPLE_PRODUCTS = ["product_s836.json", "product_rm70f90.json"];
 
 // product.json → 평면에서 차지하는 크기. 폭 × 전체 깊이(문 포함)
+// 판정기처럼 도면 크기와 제조사 제품 페이지 크기(page_size_mm = [가로, 높이, 깊이]) 중 큰 값을 쓴다.
+// 판정 결과가 오면 판정기가 실제로 쓴 크기(meta.product_size)로 다시 맞춘다 — sizeFromVerdict
 export function productBox(raw) {
-  const w = Number(raw?.body?.width);
-  const d = Number(raw?.body?.depth_total);
+  const page = Array.isArray(raw?.body?.page_size_mm) && raw.body.page_size_mm.length === 3
+    ? raw.body.page_size_mm.map(Number) : [NaN, NaN, NaN];
+  const bigger = (a, b) => (Number.isFinite(b) && b > (a || 0) ? b : a);
+  const w = bigger(Number(raw?.body?.width), page[0]);
+  const d = bigger(Number(raw?.body?.depth_total), page[2]);
   if (!(w > 0 && d > 0)) throw new Error("product.json 에 body.width 와 body.depth_total 이 없습니다");
-  const height = raw.body.height == null ? null : Number(raw.body.height);
+  const height = raw.body.height == null && !Number.isFinite(page[1]) ? null : bigger(Number(raw.body.height), page[1]);
   return { model: String(raw.model ?? ""), maker: String(raw.maker ?? ""), w, d, height };
+}
+
+// 판정기가 실제로 쓴 크기로 바꾼 box (다르지 않으면 null)
+export function sizeFromVerdict(box, verdict) {
+  const s = verdict?.meta?.product_size;
+  if (!s || !(s.width > 0 && s.depth > 0)) return null;
+  const height = s.height ?? box.height;
+  if (s.width === box.w && s.depth === box.d && height === box.height) return null;
+  return { ...box, w: s.width, d: s.depth, height };
 }
 
 // 배치된 제품이 평면에서 차지하는 사각형 [x0, y0, x1, y1]
