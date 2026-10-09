@@ -264,7 +264,82 @@ def test_문_앞은_방_쪽으로_문_여는_자리로_막는다():
     doors = [((0, 1.0), (0, 1.8)),          # 왼쪽 벽 방문 0.8m — 한 짝: 깊이 = 문 폭
              ((2.5, 1.0), (2.5, 2.2))]      # 칸막이에 붙은 장 문 1.2m — 두 짝: 깊이 = 폭의 절반, 넓은 왼쪽으로
     room, notes = convert(make_room(LIVING_WALLS + [DIVIDER], LIVING_FLOOR, doors=doors))
-    zones = [o for o in room["obstacles"] if o["name"].startswith("문 여는 자리")]
+    zones = [o for o in room["obstacles"] if o["name"].endswith("여는 자리")]
+    assert [z["name"] for z in zones] == ["문 1 여는 자리", "문 2 여는 자리"]
     assert [z["rect"] for z in zones] == [[0, 1000, 800, 800], [1900, 1000, 600, 1200]]
     assert all(z["height"] == 2100 for z in zones)
     assert any("문 2개 앞을" in n for n in notes)
+
+
+# 지어낸 주방 3.6 × 3.0m — 위쪽 벽에 냉장고장 입구(1.0m)가 "문"으로 잡히고 그 안에 냉장고 앞면만 보인다.
+# 오른쪽 벽에 드나드는 문(0.9m). (실제 주방 스캔과는 다른 모양이다)
+KITCHEN_WALLS = [((0, 0), (3.6, 0)), ((3.6, 0), (3.6, 3.0)), ((3.6, 3.0), (0, 3.0)), ((0, 3.0), (0, 0))]
+KITCHEN_FLOOR = [(0, 0), (3.6, 0), (3.6, 3.0), (0, 3.0)]
+ALCOVE_DOOR = ((1.0, 0), (2.0, 0))
+FRIDGE_FRONT = ("refrigerator", (1.05, 0.0, 0.9, 0.07), (0, 1.8))       # 앞면 깊이 70mm 만 잡힌 냉장고
+ENTRY_DOOR = ((3.6, 1.0), (3.6, 1.9))
+
+
+def test_냉장고가_든_문은_냉장고장_입구로_보고_문_여는_자리를_안_만든다():
+    # #52: 냉장고장 입구가 door 로 잡혀 그 앞을 깊이 1m 넘게 막아 버리던 것
+    room, notes = convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0),
+                                    objects=[FRIDGE_FRONT], doors=[ALCOVE_DOOR, ENTRY_DOOR]))
+    assert [o["name"] for o in room["obstacles"]] == ["문 2 여는 자리"]
+    assert any("'문 1'(폭 1000mm)은 냉장고장 입구" in n for n in notes)
+    assert any("지금 냉장고 자리: 앞면 가운데 (1500, 35)mm, 폭 900mm, 문이 아래쪽을 봄" in n for n in notes)
+
+
+def test_드나드는_문이_하나면_반입_경로에_넣는다():
+    room, notes = convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0),
+                                    objects=[FRIDGE_FRONT], doors=[ALCOVE_DOOR, ENTRY_DOOR]))
+    assert room["route"] == [{"kind": "door", "name": "문 2", "width": 900, "height": 2100}]
+    assert any("드나드는 문이 하나라" in n for n in notes)
+    load_room(room)
+
+
+def test_드나드는_문이_여럿이면_넣지_않고_고르게_한다():
+    # 판정기는 route 의 모든 곳을 지나가야 통과로 본다 — 안 쓰는 좁은 문까지 넣으면 틀린 "안 들어감"
+    small = ((0, 2.0), (0, 2.7))
+    scan = make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), doors=[ENTRY_DOOR, small])
+    room, notes = convert(scan)
+    assert "route" not in room
+    assert any("--route-door" in n and "문 1 (오른쪽 벽, 폭 900mm)" in n and "문 2 (왼쪽 벽, 폭 700mm)" in n for n in notes)
+    room, _ = convert(scan, route_doors=[1])
+    assert [r["name"] for r in room["route"]] == ["문 1"]
+    with pytest.raises(ValueError, match="그런 문이 없습니다"):
+        convert(scan, route_doors=[5])
+
+
+def test_줄자로_잰_냉장고장을_냉장고_뒤_벽에_붙여_넣는다():
+    # #52: 스캔으로는 냉장고장 폭·깊이·위 장 높이를 알 수 없다 — 잰 값을 주면 alcoves 로
+    room, notes = convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[FRIDGE_FRONT],
+                                    doors=[ALCOVE_DOOR, ENTRY_DOOR]), alcove=(950, 760, 1817))
+    assert room["alcoves"] == [{"name": "냉장고장", "rect": [1025, -760, 950, 760], "top": 1817}]
+    load_room(room)
+    with pytest.raises(ValueError, match="냉장고를 0개"):
+        convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0)), alcove=(950, 760, 1817))
+
+
+def test_바닥_둘레_중_벽이_없는_곳을_알린다():
+    # #30 리뷰: 거실로 트인 곳을 바닥 끝에서 닫아 벽처럼 판정하는데 아무 말이 없던 것
+    walls = [((0, 0), (3.6, 0)), ((3.6, 0), (3.6, 3.0)), ((3.6, 3.0), (2.6, 3.0)), ((0, 3.0), (0, 0))]   # 아래쪽 2.6m 트임
+    room, notes = convert(make_room(walls, KITCHEN_FLOOR, size=(3.6, 3.0)))
+    assert any("벽이 없는 곳이 1곳, 합 2.6m" in n for n in notes)
+
+
+def test_바닥에_서야_할_가전이_높이_떠_있으면_알린다():
+    # #30 리뷰: 가스레인지가 2.27~2.32m 에 떠 있던 것 (후드를 잘못 잡음)
+    stove = ("stove", (2.6, 0.0, 0.6, 0.6), (2.27, 2.32))
+    _, notes = convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[stove]))
+    assert any("가스레인지이(가) 바닥에서 2270~2320mm 에 떠 있습니다" in n for n in notes)
+
+
+def test_바닥이_여럿이면_가장_넓은_것만_쓴다고_알린다():
+    scan = make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0))
+    small = json.loads(json.dumps(scan["floors"][0]))
+    small["dimensions"] = [1.0, 1.0, 0]
+    small["polygonCorners"] = [[x / 4, y / 4, 0] for x, y, _ in small["polygonCorners"]]
+    scan["floors"].append(small)
+    room, notes = convert(scan)
+    assert room["walls"] == [[0, 0], [3600, 0], [3600, 3000], [0, 3000]]
+    assert any("바닥이 2개라 가장 넓은 것만" in n for n in notes)
