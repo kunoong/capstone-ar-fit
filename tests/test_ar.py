@@ -228,3 +228,16 @@ def test_AR_주소도_회전을_되돌린다():
     stage = open_usdz(client.get("/ar.usdz", params={"req": req_of(body)}).content)
     lo, hi = UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Body")).GetExtentAttr().Get()
     assert hi[0] == pytest.approx(0.456, abs=1e-3) and hi[2] == pytest.approx(0.461, abs=1e-3)
+
+
+@pytest.mark.parametrize("placement", [{"x": 1000, "y": 100, "rotation": 0},      # 통과
+                                       {"x": 0, "y": 0, "rotation": 0},           # 벽에 딱 붙임 — 설치 여유 실패
+                                       {"x": 1000, "y": 1300, "rotation": 90}])   # 식탁 쪽
+def test_AR_파일_안_이름은_모두_영문_숫자(placement):
+    # #57 리뷰: 재질 이름에 한글(Body_실패)이 들어가 오래된 OpenUSD(아이폰)에서 경계·실패 상자만 안 열릴 수 있던 것.
+    # 통과 배치만 보던 ARKit 규칙 테스트로는 못 잡아서, 결과가 다른 배치마다 모든 경로를 본다
+    room = dict(load("room_kitchen.json"), obstacles=[{"name": "식탁", "rect": [100, 1900, 800, 700]}])
+    v = judge(load("product_rm70f90.json"), room, placement)
+    stage = stage_of(v, rotation=placement["rotation"])
+    paths = [str(p.GetPath()) for p in stage.Traverse()]
+    assert all(path.isascii() for path in paths), [p for p in paths if not p.isascii()]

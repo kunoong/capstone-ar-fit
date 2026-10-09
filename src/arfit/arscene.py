@@ -165,7 +165,9 @@ def build_stage(verdict: dict, height_mm: float | None, path: pathlib.Path, rota
     worst = max((rules[r] for r in BODY_RULES if r in rules), key=lambda o: SEVERITY.index(o) if o in SEVERITY else 0, default="통과")
     body_rgb, body_alpha = (BODY_COLOR if worst == "통과" else (COLORS[worst][0], 0.6))
     top = (height_mm or 1800) / 1000
-    mesh("/arfit/Body", body, 0.0, top, material(f"Body_{worst}" if worst != "통과" else "Body", body_rgb, body_alpha))
+    # 재질 이름(USD 경로)은 영문·숫자만 — 한글(Body_실패)은 OpenUSD 24.03 이전에서 잘못된 이름이라 아이폰에서 안 열릴 수 있다
+    body_mat = "Body" if worst == "통과" else f"Body_{SEVERITY.index(worst) if worst in SEVERITY else 0}"
+    mesh("/arfit/Body", body, 0.0, top, material(body_mat, body_rgb, body_alpha))
     stage.GetRootLayer().Save()
     return stage
 
