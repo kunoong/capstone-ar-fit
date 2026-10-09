@@ -3,16 +3,32 @@
 // 회전은 판정기(src/arfit/geometry.py 의 place)와 같다 — (x, y) 를 축으로 돌린 뒤 옮긴다.
 // y 가 아래로 커지는 평면이라 90° 는 화면에서 시계 방향이다.
 
+import { alcoveRect } from "./room-data.js";
+
 export const ROTATIONS = [0, 90, 180, 270];
 export const SAMPLE_PRODUCTS = ["product_s836.json", "product_rm70f90.json"];
 
 // product.json → 평면에서 차지하는 크기. 폭 × 전체 깊이(문 포함)
+// 판정기처럼 도면 크기와 제조사 제품 페이지 크기(page_size_mm = [가로, 높이, 깊이]) 중 큰 값을 쓴다.
+// 판정 결과가 오면 판정기가 실제로 쓴 크기(meta.product_size)로 다시 맞춘다 — sizeFromVerdict
 export function productBox(raw) {
-  const w = Number(raw?.body?.width);
-  const d = Number(raw?.body?.depth_total);
+  const page = Array.isArray(raw?.body?.page_size_mm) && raw.body.page_size_mm.length === 3
+    ? raw.body.page_size_mm.map(Number) : [NaN, NaN, NaN];
+  const bigger = (a, b) => (Number.isFinite(b) && b > (a || 0) ? b : a);
+  const w = bigger(Number(raw?.body?.width), page[0]);
+  const d = bigger(Number(raw?.body?.depth_total), page[2]);
   if (!(w > 0 && d > 0)) throw new Error("product.json 에 body.width 와 body.depth_total 이 없습니다");
-  const height = raw.body.height == null ? null : Number(raw.body.height);
+  const height = raw.body.height == null && !Number.isFinite(page[1]) ? null : bigger(Number(raw.body.height), page[1]);
   return { model: String(raw.model ?? ""), maker: String(raw.maker ?? ""), w, d, height };
+}
+
+// 판정기가 실제로 쓴 크기로 바꾼 box (다르지 않으면 null)
+export function sizeFromVerdict(box, verdict) {
+  const s = verdict?.meta?.product_size;
+  if (!s || !(s.width > 0 && s.depth > 0)) return null;
+  const height = s.height ?? box.height;
+  if (s.width === box.w && s.depth === box.d && height === box.height) return null;
+  return { ...box, w: s.width, d: s.depth, height };
 }
 
 // 배치된 제품이 평면에서 차지하는 사각형 [x0, y0, x1, y1]
@@ -48,8 +64,31 @@ export function frontSide(rotation) {
 // 사각형을 방(0,0 ~ width,depth) 안으로 밀어 넣는다. 방보다 크면 왼쪽 위에 붙인다
 export function clampInRoom(p, box, room) {
   const [x0, y0, x1, y1] = footprint(p, box);
-  const shift = (lo, hi, size) => (lo < 0 || hi - lo > size ? -lo : hi > size ? size - hi : 0);
-  return { ...p, x: p.x + shift(x0, x1, room.width), y: p.y + shift(y0, y1, room.depth) };
+  const W = room.width, D = room.depth;
+  const shift = (a, b, min, max) => (a < min || b - a > max - min ? min - a : b > max ? max - b : 0);
+  // 벽을 넘어 냉장고장 쪽으로 가면(마우스가 냉장고장을 지나 멀리 가도) 그 냉장고장 안으로 — 벽 따라 방향은 냉장고장 폭 안,
+  // 벽에 수직 방향은 냉장고장 안쪽 벽 ~ 방 반대쪽 벽. 냉장고가 냉장고장보다 넓으면 못 들어가니 방 안으로 가둔다
+  const sides = (room.alcoves ?? []).filter((a) => a.width > 0 && a.depth > 0 && Number.isFinite(a.pos));
+  for (const [i, [rx, ry, rw, rd]] of alcoveRects(room).entries()) {
+    const side = sides[i].side;
+    const alongX = side === "위쪽" || side === "아래쪽";
+    const beyond = { 위쪽: y0 < 0, 아래쪽: y1 > D, 왼쪽: x0 < 0, 오른쪽: x1 > W }[side];
+    const overlaps = alongX ? x0 < rx + rw && rx < x1 : y0 < ry + rd && ry < y1;
+    const fits = alongX ? x1 - x0 <= rw : y1 - y0 <= rd;
+    if (!beyond || !overlaps || !fits) continue;
+    const [nx, ny] = {
+      위쪽: [[rx, rx + rw], [ry, D]], 아래쪽: [[rx, rx + rw], [0, ry + rd]],
+      왼쪽: [[rx, W], [ry, ry + rd]], 오른쪽: [[0, rx + rw], [ry, ry + rd]],
+    }[side];
+    return { ...p, x: p.x + shift(x0, x1, nx[0], nx[1]), y: p.y + shift(y0, y1, ny[0], ny[1]) };
+  }
+  return { ...p, x: p.x + shift(x0, x1, 0, W), y: p.y + shift(y0, y1, 0, D) };
+}
+
+// 방에 붙은 냉장고장들의 rect [x, y, 폭, 깊이]
+export function alcoveRects(room) {
+  return (room.alcoves ?? []).filter((a) => a.width > 0 && a.depth > 0 && Number.isFinite(a.pos))
+    .map((a) => alcoveRect(a, room.width, room.depth));
 }
 
 // 가운데를 그대로 두고 돌린다 (돌린 뒤 방 밖으로 나가면 안으로 민다).
@@ -85,7 +124,15 @@ export function fromPlacementJson(raw) {
 export function checkPlacement(p, box, room) {
   const warnings = [];
   const [x0, y0, x1, y1] = footprint(p, box);
-  if (x0 < 0 || y0 < 0 || x1 > room.width || y1 > room.depth) warnings.push("냉장고가 방 밖으로 나가 있습니다");
+  // 방 + 냉장고장들이 냉장고 바닥을 다 덮는지 — 덮인 넓이를 더해 본다 (냉장고장은 방 밖에 붙어 서로 안 겹친다)
+  const overlap = ([x, y, w, d]) => Math.max(0, Math.min(x1, x + w) - Math.max(x0, x)) * Math.max(0, Math.min(y1, y + d) - Math.max(y0, y));
+  const alcoves = alcoveRects(room);
+  const covered = overlap([0, 0, room.width, room.depth]) + alcoves.reduce((s, r) => s + overlap(r), 0);
+  if (covered < (x1 - x0) * (y1 - y0) - 1) warnings.push(alcoves.length ? "냉장고가 방과 냉장고장 밖으로 나가 있습니다" : "냉장고가 방 밖으로 나가 있습니다");
+  (room.alcoves ?? []).forEach((a, i) => {
+    if (a.top == null || box.height == null || !(box.height > a.top) || !overlap(alcoves[i] ?? [0, 0, 0, 0])) return;
+    warnings.push(`냉장고 높이(${box.height}mm)가 ${a.name || "냉장고장"} 위 장 아랫면(${a.top}mm)보다 높습니다`);
+  });
   for (const o of room.obstacles ?? []) {
     // 냉장고 높이보다 위에 뜬 가구(상부장)는 평면에서 겹쳐도 된다
     const bottom = o.bottom ?? 0;

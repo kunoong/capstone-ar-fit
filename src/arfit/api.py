@@ -7,18 +7,22 @@
 - GET  /products/{id}    product.json 하나
 - POST /products         product.json 새로 넣기 (같은 id 가 있으면 409)
 - PUT  /products/{id}    product.json 넣거나 바꾸기
+  (ARFIT_READONLY=1 이면 두 쓰기는 403 — 공개 시연 서버)
 - GET  /ar.usdz?req=     판정 결과를 아이폰 AR Quick Look 용 USDZ 로 (#33, usd-core 필요)
 - /web/, /examples/      화면과 샘플 파일도 같이 내보낸다 — 화면과 API 가 같은 주소라 따로 설정할 게 없다
 
+요청 몸통은 1MB 까지(넘으면 413).
 제품 DB 파일은 환경 변수 ARFIT_DB, 없으면 data/products.db. 켤 때 샘플 두 개와 extraction/products 의 제품 중 없는 것을 채운다.
 """
 
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import pathlib
+import threading
 from collections import OrderedDict
 from typing import Any
 
@@ -46,7 +50,64 @@ def get_db() -> ProductDB:
     return _db
 
 
+def require_writable():
+    """공개 시연 서버(ARFIT_READONLY=1)에서는 누구나 제품을 바꿀 수 있으면 안 된다 — 시연 중에 샘플이 바뀌는 것을 막는다"""
+    if os.environ.get("ARFIT_READONLY", "").strip().lower() in ("1", "true", "yes"):
+        raise HTTPException(403, "이 서버는 읽기 전용입니다 — 제품을 넣거나 바꿀 수 없습니다 (ARFIT_READONLY)")
+
+
+MAX_BODY_BYTES = 1_000_000    # 요청 몸통 상한. 방 하나·가구 수십 개면 수십 KB 다
+
+
+class BodyLimit:
+    """몸통이 MAX_BODY_BYTES 를 넘으면 읽기 전에 413 으로 끊는다.
+    판정기에도 장애물·벽 점 개수 상한이 있지만, 그 전에 몇 MB 짜리 JSON 을 읽고 푸는 데서 서버가 붙잡히지 않게."""
+
+    def __init__(self, app, max_bytes: int = MAX_BODY_BYTES):
+        self.app, self.max_bytes = app, max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        length = dict(scope["headers"]).get(b"content-length")
+        if length is not None and length.isdigit() and int(length) > self.max_bytes:
+            return await self._reject(send)
+        seen, started = 0, False
+
+        async def counted_receive():
+            # Content-Length 없이 조각조각 오는 몸통도 센다
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > self.max_bytes:
+                    raise _TooLarge
+            return message
+
+        async def tracked_send(message):
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, counted_receive, tracked_send)
+        except _TooLarge:
+            if not started:
+                await self._reject(send)
+
+    async def _reject(self, send):
+        body = json.dumps({"detail": f"요청이 너무 큽니다 (최대 {self.max_bytes // 1000}KB)"}, ensure_ascii=False).encode()
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json; charset=utf-8"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
+class _TooLarge(Exception):
+    pass
+
+
 app = FastAPI(title="arfit 판정 API", description="가전이 들어가는지, 문을 끝까지 열 수 있는지 판정한다.")
+app.add_middleware(BodyLimit)
 
 
 class JudgeRequest(BaseModel):
@@ -94,7 +155,8 @@ def get_product(pid: str, db: ProductDB = Depends(get_db)):
 
 
 @app.post("/products", summary="product.json 새로 넣기", status_code=201)
-def post_product(product: dict[str, Any], id: str | None = None, db: ProductDB = Depends(get_db)):
+def post_product(product: dict[str, Any], id: str | None = None, db: ProductDB = Depends(get_db),
+                 _: None = Depends(require_writable)):
     """새 제품만 넣는다. id 를 안 주면 모델명으로 만든다(소문자, 기호는 _).
     같은 id 가 이미 있으면 409 — 모르고 덮어쓰지 않도록. 바꾸려면 PUT /products/{id}."""
     try:
@@ -107,7 +169,8 @@ def post_product(product: dict[str, Any], id: str | None = None, db: ProductDB =
 
 
 @app.put("/products/{pid}", summary="product.json 넣거나 바꾸기")
-def put_product(pid: str, product: dict[str, Any], response: Response, db: ProductDB = Depends(get_db)):
+def put_product(pid: str, product: dict[str, Any], response: Response, db: ProductDB = Depends(get_db),
+                _: None = Depends(require_writable)):
     """이 id 로 넣는다. 없으면 새로 넣고 201, 있으면 바꾸고 200."""
     try:
         if make_id(pid) != pid:
@@ -121,51 +184,72 @@ def put_product(pid: str, product: dict[str, Any], response: Response, db: Produ
     return saved
 
 
-def _judge(req: JudgeRequest, db: ProductDB) -> tuple[dict, dict]:
-    """(product.json, verdict) — 판정기의 입력 오류는 400 으로"""
-    product = _find_product(db, req.product) if isinstance(req.product, str) else req.product
+def _product_of(req: JudgeRequest, db: ProductDB) -> dict:
+    return _find_product(db, req.product) if isinstance(req.product, str) else req.product
+
+
+def _run_judge(product: dict, req: JudgeRequest) -> dict:
+    """판정기의 입력 오류는 400 으로"""
     try:
-        return product, judge(product, req.room, req.placement)
+        return judge(product, req.room, req.placement)
     except KeyError as e:
         raise HTTPException(400, f"필요한 칸이 없습니다: {e.args[0]}") from e
-    except (ValueError, TypeError) as e:
+    except (ValueError, TypeError, OverflowError) as e:
         raise HTTPException(400, str(e)) from e
 
 
 @app.post("/judge", summary="판정")
 def post_judge(req: JudgeRequest, db: ProductDB = Depends(get_db)):
-    return _judge(req, db)[1]
+    return _run_judge(_product_of(req, db), req)
 
 
 _ar_cache: OrderedDict[str, bytes] = OrderedDict()
+_ar_lock = threading.Lock()          # 요청은 여러 스레드에서 처리된다 — 캐시를 고치는 동안은 한 번에 하나만
 AR_CACHE_SIZE = 32
+AR_REQ_MAX = 16_000                  # 주소에 담는 판정 입력 길이 상한 (글자) — 방 하나·가구 수십 개면 몇 KB
 
 
 @app.get("/ar.usdz", summary="판정 결과를 AR 파일(USDZ)로", response_class=Response,
-         responses={200: {"content": {"model/vnd.usdz+zip": {}}}})
-def ar_usdz(req: str, db: ProductDB = Depends(get_db)):
+         responses={200: {"content": {"model/vnd.usdz+zip": {}}}, 304: {"description": "바뀐 것 없음"}})
+def ar_usdz(req: str, request: Request, db: ProductDB = Depends(get_db)):
     """req = POST /judge 몸통 JSON 을 base64url 로 감싼 것.
     아이폰 Safari 의 AR Quick Look 은 링크를 누른 순간 GET 으로 파일을 받아야 해서, 판정 입력을 주소에 담는다.
-    냉장고 본체(반투명 상자)와 문이 도는 영역(바닥 판, 판정 색)을 담는다. 원점은 냉장고 바닥 가운데."""
-    if req in _ar_cache:
-        _ar_cache.move_to_end(req)
-        data = _ar_cache[req]
-    else:
-        try:
-            body = JudgeRequest.model_validate(json.loads(base64.urlsafe_b64decode(req + "=" * (-len(req) % 4))))
-        except (ValueError, ValidationError) as e:
-            raise HTTPException(400, "req 를 읽지 못했습니다 — POST /judge 몸통 JSON 을 base64url 로 감싸 주세요") from e
-        product, verdict = _judge(body, db)
+    냉장고 본체(반투명 상자, 판정기가 쓴 크기)와 문이 도는 영역(바닥 판, 판정 색)을 담는다. 원점은 냉장고 바닥 가운데.
+
+    캐시 열쇠는 주소가 아니라 **실제 제품 내용 + 방 + 배치** 다. 주소에는 제품 id 만 있어서, 누가 PUT 으로
+    제품을 고치면 같은 주소라도 다른 파일이 나와야 한다. 같은 이유로 브라우저에는 오래 담아 두라고 하지 않고
+    ETag 로 "바뀌었나?" 만 묻게 한다(바뀐 것 없으면 304, 파일을 다시 보내지 않음)."""
+    if len(req) > AR_REQ_MAX:
+        raise HTTPException(414, f"판정 입력이 너무 깁니다 ({len(req)}자, 최대 {AR_REQ_MAX}자)")
+    try:
+        body = JudgeRequest.model_validate(json.loads(base64.urlsafe_b64decode(req + "=" * (-len(req) % 4))))
+    except (ValueError, ValidationError) as e:
+        raise HTTPException(400, "req 를 읽지 못했습니다 — POST /judge 몸통 JSON 을 base64url 로 감싸 주세요") from e
+    product = _product_of(body, db)
+    key = hashlib.sha256(json.dumps([product, body.room, body.placement], sort_keys=True,
+                                    ensure_ascii=False).encode()).hexdigest()[:32]
+    headers = {"ETag": f'"{key}"', "Cache-Control": "no-cache",
+               "Content-Disposition": 'inline; filename="arfit.usdz"'}
+    if request.headers.get("if-none-match") == headers["ETag"]:
+        return Response(status_code=304, headers=headers)
+    with _ar_lock:
+        data = _ar_cache.get(key)
+        if data is not None:
+            _ar_cache.move_to_end(key)
+    if data is None:
+        verdict = _run_judge(product, body)
         try:
             from .arscene import build_usdz
         except ImportError as e:
             raise HTTPException(503, "AR 파일을 만들 도구(usd-core)가 서버에 없습니다 — pip install usd-core") from e
-        data = build_usdz(verdict, (product.get("body") or {}).get("height"))
-        _ar_cache[req] = data
-        if len(_ar_cache) > AR_CACHE_SIZE:
-            _ar_cache.popitem(last=False)
-    return Response(data, media_type="model/vnd.usdz+zip",
-                    headers={"Content-Disposition": 'inline; filename="arfit.usdz"', "Cache-Control": "public, max-age=3600"})
+        # 판정기가 실제로 쓴 크기(도면과 제품 페이지 중 큰 값)로 세운다 — 원본 높이를 쓰면 판정과 AR 이 달라진다
+        data = build_usdz(verdict, verdict["meta"]["product_size"]["height"], float(body.placement.get("rotation", 0) or 0))
+        with _ar_lock:
+            _ar_cache[key] = data
+            _ar_cache.move_to_end(key)
+            while len(_ar_cache) > AR_CACHE_SIZE:
+                _ar_cache.popitem(last=False)
+    return Response(data, media_type="model/vnd.usdz+zip", headers=headers)
 
 
 @app.get("/", include_in_schema=False)

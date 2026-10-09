@@ -173,3 +173,60 @@ def test_판정기가_못_읽는_제품은_넣지_않는다():
     r = client.post("/products", json={"body": {"width": 900}})
     assert r.status_code == 400 and "model" in r.json()["detail"]
     assert len(client.get("/products").json()) == 2
+
+
+def test_읽기_전용_서버에서는_제품을_넣거나_바꿀_수_없다(monkeypatch):
+    # #48 리뷰: 공개 주소에서 누구나 PUT /products/s836 으로 샘플을 바꿀 수 있던 것
+    monkeypatch.setenv("ARFIT_READONLY", "1")
+    product = load("product_s836.json")
+    assert client.post("/products", json=dict(product, model="NEW-9")).status_code == 403
+    r = client.put("/products/s836", json=dict(product, maker="바뀜"))
+    assert r.status_code == 403 and "읽기 전용" in r.json()["detail"]
+    assert client.get("/products/s836").json()["maker"] == "LG"
+    # 읽기·판정은 그대로
+    assert client.post("/judge", json={"product": "s836", "room": load("room_kitchen.json"),
+                                       "placement": {"x": 1000, "y": 100, "rotation": 0}}).status_code == 200
+
+
+def test_1MB_넘는_요청은_읽기_전에_413():
+    # #48 리뷰: 장애물 5,000개(244KB)짜리 하나가 28초 — 몇 MB 짜리는 읽고 푸는 데서부터 붙잡힌다
+    big = {"product": "s836", "room": {"walls": [[0, 0], [1, 0], [1, 1]], "pad": "x" * 1_100_000},
+           "placement": {"x": 0, "y": 0}}
+    r = client.post("/judge", json=big)
+    assert r.status_code == 413 and "너무 큽니다" in r.json()["detail"]
+
+
+def test_길이를_안_밝힌_큰_몸통도_413():
+    # Content-Length 없이 조각으로 오는 몸통도 센다
+    import asyncio
+
+    from arfit.api import BodyLimit
+
+    sent = []
+
+    async def app_reads_all(scope, receive, send):
+        while (await receive()).get("more_body"):
+            pass
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    chunks = [{"type": "http.request", "body": b"x" * 400_000, "more_body": True} for _ in range(3)]
+
+    async def receive():
+        return chunks.pop(0)
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(BodyLimit(app_reads_all)({"type": "http", "headers": []}, receive, send))
+    assert sent[0]["status"] == 413
+
+
+def test_human_checked_는_참거짓만_받는다():
+    # #29 리뷰: "no" 같은 글자가 bool() 로 참이 되어 "확인됨"으로 저장되던 것
+    product = dict(load("product_s836.json"), model="HC-1")
+    bad = dict(product, provenance=dict(product["provenance"], human_checked="no"))
+    r = client.post("/products", json=bad)
+    assert r.status_code == 400 and "human_checked" in r.json()["detail"]
+    ok = dict(product, provenance=dict(product["provenance"], human_checked=None))
+    assert client.post("/products", json=ok).json()["human_checked"] is False

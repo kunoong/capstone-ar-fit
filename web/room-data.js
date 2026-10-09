@@ -8,7 +8,43 @@ export const METHODS = [
 ];
 
 export function newRoom() {
-  return { width: 3200, depth: 2800, ceiling: null, obstacles: [], measureError: 30, source: "직접 입력" };
+  return { width: 3200, depth: 2800, ceiling: null, obstacles: [], alcoves: [], route: [], measureError: 30, source: "직접 입력" };
+}
+
+// ── 냉장고장(움푹한 자리, alcoves #52) ──
+// 화면에서는 "어느 벽에, 벽을 따라 어디서부터, 폭, 깊이, 위 장 아랫면 높이" 로 받는다 — 줄자로 재기 쉬운 값.
+// room.json 에는 판정기가 받는 rect [x, y, 폭(x), 깊이(y)] 로 쓴다. 방 밖에 붙은 칸이라 좌표가 음수일 수 있다
+export const SIDES = ["위쪽", "아래쪽", "왼쪽", "오른쪽"];
+const SNAP_TO_WALL = 25;   // 불러올 때 벽에서 이만큼 안이면 붙은 것으로 본다 (스캔 오차, 판정기 허용 20mm 보다 조금 넉넉히)
+
+export function alcoveRect(a, W, D) {
+  switch (a.side) {
+    case "위쪽": return [a.pos, -a.depth, a.width, a.depth];
+    case "아래쪽": return [a.pos, D, a.width, a.depth];
+    case "왼쪽": return [-a.depth, a.pos, a.depth, a.width];
+    case "오른쪽": return [W, a.pos, a.depth, a.width];
+    default: throw new Error(`냉장고장의 벽은 ${SIDES.join("·")} 중 하나여야 합니다`);
+  }
+}
+
+// rect → { side, pos, width, depth }. 어느 벽에도 붙어 있지 않으면 null
+export function alcoveFromRect([x, y, w, d], W, D) {
+  const near = (a, b) => Math.abs(a - b) <= SNAP_TO_WALL;
+  if (near(y + d, 0)) return { side: "위쪽", pos: x, width: w, depth: d };
+  if (near(y, D)) return { side: "아래쪽", pos: x, width: w, depth: d };
+  if (near(x + w, 0)) return { side: "왼쪽", pos: y, width: d, depth: w };
+  if (near(x, W)) return { side: "오른쪽", pos: y, width: d, depth: w };
+  return null;
+}
+
+// ── 반입 경로(route #46) — 현관에서 이 방까지 냉장고가 지나가는 곳, 순서대로 ──
+export const ROUTE_KINDS = { door: "문", hall: "복도", corner: "꺾이는 곳" };
+
+function routeJson(r) {
+  if (r.kind === "corner") return { kind: "corner", name: r.name, width_in: r.width_in, width_out: r.width_out };
+  const out = { kind: r.kind, name: r.name, width: r.width };
+  if (r.height != null) out.height = r.height;
+  return out;
 }
 
 // 가구가 차지하는 높이 범위 [아랫면, 윗면). 윗면이 없으면 천장까지 막는다고 본다 (판정기와 같은 규칙)
@@ -28,6 +64,14 @@ export function toRoomJson(state) {
       return out;
     }),
   };
+  if (state.alcoves?.length) {
+    room.alcoves = state.alcoves.map((a) => {
+      const out = { name: a.name, rect: alcoveRect(a, w, d) };
+      if (a.top != null) out.top = a.top;
+      return out;
+    });
+  }
+  if (state.route?.length) room.route = state.route.map(routeJson);
   if (state.ceiling != null) room.ceiling = state.ceiling;
   room.measure_error = state.measureError;
   room.source = state.source;
@@ -42,6 +86,8 @@ export function formatRoomJson(room) {
     room.obstacles.length
       ? `  "obstacles": [\n${room.obstacles.map((o) => "    " + one(o)).join(",\n")}\n  ]`
       : `  "obstacles": []`,
+    ...["alcoves", "route"].filter((k) => room[k]?.length)
+      .map((k) => `  "${k}": [\n${room[k].map((o) => "    " + one(o)).join(",\n")}\n  ]`),
     ...(room.ceiling != null ? [`  "ceiling": ${room.ceiling}`] : []),
     `  "measure_error": ${room.measure_error}`,
     `  "source": ${JSON.stringify(room.source)}`,
@@ -71,11 +117,27 @@ export function fromRoomJson(raw) {
     if (r.length !== 4 || r.some((v) => !Number.isFinite(v))) throw new Error(`obstacles[${i}] 의 rect 가 [x, y, 폭, 깊이] 가 아닙니다`);
     return { name: String(o.name ?? ""), x: r[0] - x0, y: r[1] - y0, w: r[2], d: r[3], bottom: o.bottom ?? null, height: o.height ?? null };
   });
+  const alcoves = [];
+  (raw.alcoves ?? []).forEach((a, i) => {
+    const r = (a.rect ?? []).map(Number);
+    if (r.length !== 4 || r.some((v) => !Number.isFinite(v))) throw new Error(`alcoves[${i}] 의 rect 가 [x, y, 폭, 깊이] 가 아닙니다`);
+    const shape = alcoveFromRect([r[0] - x0, r[1] - y0, r[2], r[3]], x1 - x0, y1 - y0);
+    const name = String(a.name ?? "냉장고장");
+    if (!shape) return notes.push(`${name}이(가) 방 벽에 붙어 있지 않아 불러오지 않았습니다`);
+    alcoves.push({ name, ...shape, top: a.top ?? null });
+  });
+  const route = (raw.route ?? []).map((r, i) => {
+    if (!(r?.kind in ROUTE_KINDS)) throw new Error(`route[${i}].kind 는 door / hall / corner 중 하나여야 합니다`);
+    const num_ = (v) => (v == null ? null : Number(v));
+    return r.kind === "corner"
+      ? { kind: "corner", name: String(r.name ?? ""), width_in: num_(r.width_in), width_out: num_(r.width_out) }
+      : { kind: r.kind, name: String(r.name ?? ""), width: num_(r.width), height: num_(r.height) };
+  });
   const measureError = raw.measure_error == null ? 30 : Number(raw.measure_error);
   if (!Number.isFinite(measureError) || measureError < 0) throw new Error("measure_error 가 0 이상 숫자가 아닙니다");
   if (raw.measure_error == null) notes.push("measure_error 가 없어서 30mm 로 두었습니다");
   return {
-    state: { width: x1 - x0, depth: y1 - y0, ceiling: raw.ceiling ?? null, obstacles, measureError, source: raw.source ?? "직접 입력" },
+    state: { width: x1 - x0, depth: y1 - y0, ceiling: raw.ceiling ?? null, obstacles, alcoves, route, measureError, source: raw.source ?? "직접 입력" },
     notes,
   };
 }
@@ -96,6 +158,26 @@ export function check(state) {
     if (lo < 0) errors.push(`${label}: 아랫면 높이는 0 이상이어야 합니다`);
     if (hi <= lo) errors.push(`${label}: 윗면이 아랫면보다 높아야 합니다`);
     if (state.ceiling != null && Number.isFinite(hi) && hi > state.ceiling) warnings.push(`${label}의 윗면이 천장보다 높습니다`);
+  });
+  (state.alcoves ?? []).forEach((a, i) => {
+    const label = a.name || `냉장고장 ${i + 1}`;
+    const wall = a.side === "위쪽" || a.side === "아래쪽" ? state.width : state.depth;
+    if (!(a.width > 0 && a.depth > 0)) errors.push(`${label}: 폭·깊이는 0보다 커야 합니다`);
+    else if (!Number.isFinite(a.pos)) errors.push(`${label}: 벽을 따라 위치가 숫자가 아닙니다`);
+    // 판정기는 방에 붙지 않은 자리를 거절한다 — 벽 길이 밖으로 다 나가면 안 붙는다
+    else if (a.pos + a.width <= 0 || a.pos >= wall) errors.push(`${label}: ${a.side} 벽(0~${wall}mm) 밖에 있어 방에 붙지 않습니다`);
+    else if (a.pos < 0 || a.pos + a.width > wall) warnings.push(`${label}이(가) ${a.side} 벽 끝을 넘어갑니다`);
+    if (a.top != null && !(a.top > 0)) errors.push(`${label}: 위 장 아랫면 높이는 0보다 커야 합니다`);
+    if (a.top != null && state.ceiling != null && a.top > state.ceiling) warnings.push(`${label}의 위 장 아랫면이 천장보다 높습니다`);
+  });
+  (state.route ?? []).forEach((r, i) => {
+    const label = `반입 경로 ${i + 1}번째(${r.name || ROUTE_KINDS[r.kind]})`;
+    if (r.kind === "corner") {
+      if (!(r.width_in > 0 && r.width_out > 0)) errors.push(`${label}: 들어오는 폭·나가는 폭은 0보다 커야 합니다`);
+    } else {
+      if (!(r.width > 0)) errors.push(`${label}: 폭은 0보다 커야 합니다`);
+      if (r.height != null && !(r.height > 0)) errors.push(`${label}: 높이는 0보다 커야 합니다`);
+    }
   });
   for (let i = 0; i < state.obstacles.length; i++) {
     for (let j = i + 1; j < state.obstacles.length; j++) {

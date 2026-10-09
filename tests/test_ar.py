@@ -73,7 +73,7 @@ def test_USD_일반_검사를_통과한다():
 def test_냉장고는_원점에_서고_문_영역은_바닥에_깔린다():
     stage = open_usdz(build_usdz(kitchen_verdict(), 1830))
     root = stage.GetDefaultPrim()
-    assert [p.GetName() for p in root.GetChildren()] == ["Materials", "Door0", "Door1", "Body"]
+    assert [p.GetName() for p in root.GetChildren()] == ["Materials", "Door0", "Door1", "Clearance", "Body"]
     lo, hi = UsdGeom.Mesh(root.GetChild("Body")).GetExtentAttr().Get()
     # RM70F90M2D: 폭 912 × 깊이 922mm, 높이 1830mm. 원점은 바닥 가운데
     assert lo == pytest.approx((-0.456, 0, -0.461), abs=1e-3)
@@ -95,6 +95,51 @@ def test_문_결과에_따라_색이_다르다():
         shader = UsdShade.Shader(stage.GetPrimAtPath(mat.GetPath().AppendChild("Surface")))
         colors.append(tuple(shader.GetInput("diffuseColor").Get()))
     assert (colors[0] == colors[1]) == (outcomes[0] == outcomes[1])
+
+
+
+def stage_of(verdict, height=1830, rotation=0):
+    return open_usdz(build_usdz(verdict, height, rotation))
+
+
+def color_of(stage, prim):
+    mat, _ = UsdShade.MaterialBindingAPI(stage.GetDefaultPrim().GetChild(prim)).ComputeBoundMaterial()
+    shader = UsdShade.Shader(stage.GetPrimAtPath(mat.GetPath().AppendChild("Surface")))
+    return tuple(round(v, 2) for v in shader.GetInput("diffuseColor").Get()), round(shader.GetInput("opacity").Get(), 2)
+
+
+def test_냉장고_상자는_본체_설치여유_위여유_중_가장_나쁜_결과_색():
+    # #50 리뷰 4: 상자가 늘 흰색이라 본체·설치 여유가 실패여도 AR 에서는 몰랐던 것
+    room = dict(load("room_kitchen.json"), obstacles=[])
+    ok = judge(load("product_rm70f90.json"), room, {"x": 1000, "y": 100, "rotation": 0})
+    tight = judge(load("product_rm70f90.json"), room, {"x": 0, "y": 0, "rotation": 0})          # 벽에 딱 붙임 → 설치 여유 실패
+    assert {c["rule"]: c["outcome"] for c in tight["checks"]}["설치 여유"] == "실패"
+    assert color_of(stage_of(ok), "Body") == ((0.93, 0.94, 0.95), 0.6)
+    assert color_of(stage_of(tight), "Body") == ((0.7, 0.15, 0.12), 0.6)
+
+
+def test_설치_여유는_본체_둘레_바닥_띠로():
+    stage = stage_of(kitchen_verdict())
+    lo, hi = UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Clearance")).GetExtentAttr().Get()
+    assert hi[1] < 0.003                                                   # 문 판보다 낮게
+    # 뒤 50mm, 옆 50mm — 본체(±0.456, ±0.461)보다 그만큼 넓다
+    assert lo[0] == pytest.approx(-0.506, abs=2e-3) and hi[0] == pytest.approx(0.506, abs=2e-3)
+    assert lo[2] == pytest.approx(-0.511, abs=2e-3)
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+def test_돌려_놓은_냉장고도_앞면이_나를_보게(rotation):
+    # #50 리뷰 5: 방에서 돌려 놓으면 처음 볼 때 옆면·뒷면이 보이던 것
+    room = dict(load("room_kitchen.json"), obstacles=[])
+    v = judge(load("product_rm70f90.json"), room, {"x": 1500, "y": 1500, "rotation": rotation})
+    stage = stage_of(v, rotation=rotation)
+    root = stage.GetDefaultPrim()
+    lo, hi = UsdGeom.Mesh(root.GetChild("Body")).GetExtentAttr().Get()
+    assert lo == pytest.approx((-0.456, 0, -0.461), abs=1e-3) and hi == pytest.approx((0.456, 1.83, 0.461), abs=1e-3)
+    for door in ("Door0", "Door1"):
+        assert UsdGeom.Mesh(root.GetChild(door)).GetExtentAttr().Get()[1][2] > 0.461     # 문 판이 앞(+Z)으로
+    # 왼쪽 경첩 문은 −X 쪽 — 거울상이 아니다
+    assert UsdGeom.Mesh(root.GetChild("Door0")).GetExtentAttr().Get()[0][0] < 0
 
 
 pytest.importorskip("fastapi")
@@ -133,3 +178,66 @@ def test_AR_도_판정과_같은_이유로_거절한다():
     body = {"product": "rm70f90", "room": load("room_kitchen.json"), "placement": {"x": 0, "y": 0, "rotation": 45}}
     r = client.get("/ar.usdz", params={"req": req_of(body)})
     assert r.status_code == 400 and "rotation" in r.json()["detail"]
+
+
+def body_of(product="rm70f90"):
+    return {"product": product, "room": load("room_kitchen.json"), "placement": {"x": 1000, "y": 100, "rotation": 0}}
+
+
+def body_height(data: bytes) -> float:
+    stage = open_usdz(data)          # stage 를 붙잡아 둔다 — 놓치면 prim 이 먼저 사라진다
+    return UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Body")).GetExtentAttr().Get()[1][1]
+
+
+def test_AR_상자는_판정기가_쓴_크기로_선다():
+    # #50 리뷰: 제품 페이지 높이(page_size_mm)가 더 크면 판정은 그 값으로 하는데 AR 은 도면 높이로 그리던 것
+    product = dict(load("product_rm70f90.json"))
+    product["body"] = dict(product["body"], page_size_mm=[912, 1950, 922])
+    client.put("/products/rm70f90", json=product)
+    r = client.get("/ar.usdz", params={"req": req_of(body_of())})
+    assert body_height(r.content) == pytest.approx(1.95, abs=1e-3)
+
+
+def test_제품을_고치면_같은_주소라도_새_AR_파일():
+    # #50 리뷰: 캐시 열쇠가 주소 글자뿐이라 PUT 으로 높이를 바꿔도 예전 1.83m 가 나오던 것
+    req = req_of(body_of())
+    first = client.get("/ar.usdz", params={"req": req})
+    product = dict(load("product_rm70f90.json"))
+    product["body"] = dict(product["body"], height=2000)
+    client.put("/products/rm70f90", json=product)
+    second = client.get("/ar.usdz", params={"req": req})
+    assert body_height(first.content) == pytest.approx(1.83, abs=1e-3)
+    assert body_height(second.content) == pytest.approx(2.0, abs=1e-3)
+    assert first.headers["etag"] != second.headers["etag"]
+
+
+def test_바뀐_것이_없으면_304_로_파일을_다시_안_보낸다():
+    req = req_of(body_of())
+    r = client.get("/ar.usdz", params={"req": req})
+    assert r.headers["cache-control"] == "no-cache"
+    again = client.get("/ar.usdz", params={"req": req}, headers={"If-None-Match": r.headers["etag"]})
+    assert again.status_code == 304 and again.content == b""
+
+
+def test_AR_주소가_너무_길면_414():
+    assert client.get("/ar.usdz", params={"req": "a" * 20_000}).status_code == 414
+
+
+def test_AR_주소도_회전을_되돌린다():
+    body = {"product": "rm70f90", "room": load("room_kitchen.json"), "placement": {"x": 1500, "y": 1500, "rotation": 90}}
+    stage = open_usdz(client.get("/ar.usdz", params={"req": req_of(body)}).content)
+    lo, hi = UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Body")).GetExtentAttr().Get()
+    assert hi[0] == pytest.approx(0.456, abs=1e-3) and hi[2] == pytest.approx(0.461, abs=1e-3)
+
+
+@pytest.mark.parametrize("placement", [{"x": 1000, "y": 100, "rotation": 0},      # 통과
+                                       {"x": 0, "y": 0, "rotation": 0},           # 벽에 딱 붙임 — 설치 여유 실패
+                                       {"x": 1000, "y": 1300, "rotation": 90}])   # 식탁 쪽
+def test_AR_파일_안_이름은_모두_영문_숫자(placement):
+    # #57 리뷰: 재질 이름에 한글(Body_실패)이 들어가 오래된 OpenUSD(아이폰)에서 경계·실패 상자만 안 열릴 수 있던 것.
+    # 통과 배치만 보던 ARKit 규칙 테스트로는 못 잡아서, 결과가 다른 배치마다 모든 경로를 본다
+    room = dict(load("room_kitchen.json"), obstacles=[{"name": "식탁", "rect": [100, 1900, 800, 700]}])
+    v = judge(load("product_rm70f90.json"), room, placement)
+    stage = stage_of(v, rotation=placement["rotation"])
+    paths = [str(p.GetPath()) for p in stage.Traverse()]
+    assert all(path.isascii() for path in paths), [p for p in paths if not p.isascii()]

@@ -26,6 +26,8 @@
       <div id="overall" class="overall" hidden></div>
       <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
       <a id="ar-link" class="ar-link button" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">AR 로 보기</span></a>
+      <p id="ar-note" class="hint" hidden>AR 에는 냉장고(본체·설치 여유·위 여유 중 가장 나쁜 결과 색), 설치 여유(바닥 띠), 문이 도는 영역만 나옵니다.
+        반입 경로·방 벽·가구는 나오지 않습니다. 냉장고 앞면이 나를 보게 놓이니, 실제 자리에 맞춰 끌고 돌리세요.</p>
       <ul id="checks" class="checks"></ul>
       <ul id="notes" class="notes"></ul>
     </section>
@@ -67,6 +69,27 @@
       </div>
       <p class="hint">단위 mm. x, y 는 가구의 왼쪽 위 모서리. 아랫면·윗면은 바닥에서 잰 높이로, 비워도 됩니다.
         아랫면은 상부장처럼 공중에 뜬 가구만 적고(비우면 바닥), 윗면을 비우면 천장까지 막는다고 봅니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>냉장고장 (움푹한 자리)</legend>
+      <ul id="alcoves" class="rows"></ul>
+      <div class="row"><button id="add-alcove" type="button">냉장고장 추가</button></div>
+      <p class="hint">벽보다 뒤로 들어간 냉장고 자리입니다. 스캔으로는 안이 안 보여 줄자로 잽니다.
+        시작 위치는 위·아래 벽이면 왼쪽 끝부터, 왼쪽·오른쪽 벽이면 위쪽 끝부터 잰 거리입니다.
+        위 장이 없으면 "위 장 아랫면"을 비워 둡니다. 냉장고를 끌어서 냉장고장 안에 넣을 수 있습니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>반입 경로 (현관 → 이 방, 지나가는 순서대로)</legend>
+      <ol id="route" class="rows"></ol>
+      <div class="row">
+        <button type="button" data-add-route="door">+ 문</button>
+        <button type="button" data-add-route="hall">+ 복도</button>
+        <button type="button" data-add-route="corner">+ 꺾이는 곳</button>
+      </div>
+      <p class="hint">냉장고가 지나가는 곳을 순서대로 적습니다. 판정은 모든 곳을 지나가야 통과입니다.
+        문·복도는 문틀 안쪽 폭(필수)과 높이, 꺾이는 곳은 들어오는 복도 폭과 나가는 복도 폭. 냉장고를 세워서 옮긴다고 봅니다.</p>
     </fieldset>
 
     <fieldset>
