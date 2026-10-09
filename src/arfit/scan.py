@@ -21,7 +21,7 @@ import pathlib
 import sys
 
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import unary_union
+from shapely.ops import nearest_points, unary_union
 
 # RoomPlan 가구 종류 → 이름
 NAMES = {
@@ -311,10 +311,11 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         if i - 1 in alcove_doors:
             notes.append(f"냉장고가 들어 있는 '문 {i}'(폭 {door.w * 1000:.0f}mm)은 냉장고장 입구로 보고 문 여는 자리를 만들지 "
-                         "않았습니다. 냉장고장의 폭·깊이·위 장 아랫면 높이는 스캔으로 알 수 없어, 줄자로 재서 "
-                         "--alcove 폭,깊이,위장높이 로 넣어 주세요 (#52)")
+                         "않았습니다" + ("" if alcove else ". 냉장고장의 폭·깊이·위 장 아랫면 높이는 스캔으로 알 수 없어, "
+                                                       "줄자로 재서 --alcove 폭,깊이,위장높이 로 넣어 주세요 (#52)"))
             continue
-        described.append((i, door, f"문 {i} ({side_of(mid)} 벽, 폭 {door.w * 1000:.0f}mm)"))
+        described.append((i, door, f"문 {i} ({side_of(mid)} 벽 가운데 ({mm(mid[0] - ox)}, {mm(mid[1] - oy)})mm, "
+                                   f"폭 {door.w * 1000:.0f}mm)"))
         n = _unit(-(b[1] - a[1]), b[0] - a[0])          # 문 면에 수직인 방향
         want = door.w if door.w <= DOOR_SINGLE_M else door.w / 2
         sign = 1 if free(mid, n) >= free(mid, (-n[0], -n[1])) else -1
@@ -339,10 +340,10 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
             if no not in by_no:
                 raise ValueError(f"--route-door {no}: 그런 문이 없습니다 (고를 수 있는 문: {', '.join(t for _, _, t in described) or '없음'})")
             route.append((no, by_no[no]))
-        notes.append(f"반입 경로에 고른 문 {len(route)}개를 넣었습니다")
+        notes.append(f"반입 경로에 고른 문 {len(route)}개를 넣었습니다. 스캔의 문 폭은 문틀 안쪽 폭과 다를 수 있습니다(반입은 몇 mm 차이로 갈릴 수 있음) — 줄자로 재서 route 의 width 를 고쳐 주세요")
     elif len(described) == 1:
         route = [(described[0][0], described[0][1])]
-        notes.append(f"드나드는 문이 하나라 반입 경로에 넣었습니다 — {described[0][2]}")
+        notes.append(f"드나드는 문이 하나라 반입 경로에 넣었습니다 — {described[0][2]}. 스캔의 문 폭은 문틀 안쪽 폭과 다를 수 있습니다(반입은 몇 mm 차이로 갈릴 수 있음) — 줄자로 재서 route 의 width 를 고쳐 주세요")
     elif len(described) > 1:
         notes.append(f"드나드는 문이 {len(described)}개라 반입 경로에 넣지 않았습니다. 냉장고가 실제로 지나갈 문을 "
                      f"--route-door 번호 로 골라 주세요: {', '.join(t for _, _, t in described)}")
@@ -362,15 +363,22 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
         if alcove:
             width, depth, top = (v / 1000 for v in alcove)
             back = (-front[0], -front[1])
-            t = free(c, back)                       # 냉장고 앞면에서 뒤쪽 방 둘레까지
-            edge = (c[0] + back[0] * t, c[1] + back[1] * t)
+            if room_shape.contains(Point(c)):
+                t = free(c, back)                   # 냉장고 앞면에서 뒤쪽 방 둘레까지
+                edge = (c[0] + back[0] * t, c[1] + back[1] * t)
+            else:
+                # 앞면이 벽선보다 안쪽(장 안)에 잡혔다 — 그대로 쓰면 칸이 방에서 떨어져 판정기가 거절한다 (#55 리뷰)
+                q = nearest_points(room_shape.exterior, Point(c))[0]
+                edge = (q.x, q.y)
             lat = (abs(front[1]), abs(front[0]))    # 벽을 따라가는 방향
             p1 = (edge[0] - lat[0] * width / 2, edge[1] - lat[1] * width / 2)
             p2 = (edge[0] + lat[0] * width / 2 + back[0] * depth, edge[1] + lat[1] * width / 2 + back[1] * depth)
             x0, y0, x1, y1 = min(p1[0], p2[0]), min(p1[1], p2[1]), max(p1[0], p2[0]), max(p1[1], p2[1])
             left, top_y = mm(x0 - ox), mm(y0 - oy)
             alcoves.append({"name": "냉장고장", "rect": [left, top_y, mm(x1 - ox) - left, mm(y1 - oy) - top_y], "top": round(top * 1000)})
-            notes.append(f"냉장고장(폭 {alcove[0]:.0f} × 깊이 {alcove[1]:.0f}mm, 위 장 아랫면 {alcove[2]:.0f}mm)을 냉장고 뒤 벽에 붙여 넣었습니다")
+            notes.append(f"냉장고장(폭 {alcove[0]:.0f} × 깊이 {alcove[1]:.0f}mm, 위 장 아랫면 {alcove[2]:.0f}mm)을 냉장고 뒤 벽에 붙여 넣었습니다. "
+                         "칸 가운데를 스캔된 냉장고 앞면 가운데에 맞춘 것이라 실제 냉장고장과 몇 cm 어긋날 수 있습니다 — "
+                         "자리 시작 위치를 줄자로 확인해 주세요")
     elif alcove:
         raise ValueError(f"--alcove: 스캔에서 냉장고를 {len(fridges)}개 찾아 어디에 붙일지 모릅니다 (하나일 때만 됩니다)")
 

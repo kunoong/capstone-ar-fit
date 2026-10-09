@@ -303,7 +303,8 @@ def test_드나드는_문이_여럿이면_넣지_않고_고르게_한다():
     scan = make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), doors=[ENTRY_DOOR, small])
     room, notes = convert(scan)
     assert "route" not in room
-    assert any("--route-door" in n and "문 1 (오른쪽 벽, 폭 900mm)" in n and "문 2 (왼쪽 벽, 폭 700mm)" in n for n in notes)
+    assert any("--route-door" in n and "문 1 (오른쪽 벽 가운데 (3600, 1450)mm, 폭 900mm)" in n
+               and "문 2 (왼쪽 벽 가운데 (0, 2350)mm, 폭 700mm)" in n for n in notes)
     room, _ = convert(scan, route_doors=[1])
     assert [r["name"] for r in room["route"]] == ["문 1"]
     with pytest.raises(ValueError, match="그런 문이 없습니다"):
@@ -343,3 +344,27 @@ def test_바닥이_여럿이면_가장_넓은_것만_쓴다고_알린다():
     room, notes = convert(scan)
     assert room["walls"] == [[0, 0], [3600, 0], [3600, 3000], [0, 3000]]
     assert any("바닥이 2개라 가장 넓은 것만" in n for n in notes)
+
+
+def test_냉장고_앞면이_벽선보다_안쪽이어도_냉장고장을_방에_붙인다():
+    # #55 리뷰: 앞면 가운데가 바닥 밖(장 안)이면 칸이 방에서 45mm 떨어져 판정기가 거절하던 것
+    inside = ("refrigerator", (1.05, -0.08, 0.9, 0.07), (0, 1.8))
+    room, _ = convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[inside],
+                                doors=[ALCOVE_DOOR, ENTRY_DOOR]), alcove=(950, 760, 1817))
+    assert room["alcoves"][0]["rect"] == [1025, -760, 950, 760]
+    load_room(room)
+
+
+def test_냉장고장을_넣었으면_넣으라는_말은_안_하고_가정을_알린다():
+    scan = make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[FRIDGE_FRONT], doors=[ALCOVE_DOOR, ENTRY_DOOR])
+    _, without = convert(scan)
+    _, with_ = convert(scan, alcove=(950, 760, 1817))
+    assert any("--alcove 폭,깊이,위장높이 로 넣어" in n for n in without)
+    assert not any("--alcove 폭,깊이,위장높이 로 넣어" in n for n in with_)
+    assert any("앞면 가운데에 맞춘 것이라" in n for n in with_)
+
+
+def test_반입_경로에_넣은_문은_폭을_줄자로_확인하라고_한다():
+    # #55 리뷰: RoomPlan 문 폭이 문틀 안쪽 폭인지 모르는데 반입은 몇 mm 로 갈린다
+    _, notes = convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), doors=[ENTRY_DOOR]))
+    assert any("드나드는 문이 하나라" in n and "줄자로 재서 route 의 width" in n for n in notes)

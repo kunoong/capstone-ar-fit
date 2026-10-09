@@ -241,3 +241,33 @@ def test_AR_파일_안_이름은_모두_영문_숫자(placement):
     stage = stage_of(v, rotation=placement["rotation"])
     paths = [str(p.GetPath()) for p in stage.Traverse()]
     assert all(path.isascii() for path in paths), [p for p in paths if not p.isascii()]
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+def test_되돌린_문_판은_판정기의_문_영역을_같은_회전으로_되돌린_것과_같다(rotation):
+    # #57 리뷰: 회전 테스트가 범위(앞쪽에 있나)만 봐서 — 문마다 판정기 sweeps 를 직접 되돌려 AR 문 판과 맞춰 본다
+    from shapely import affinity
+    from shapely.geometry import Polygon
+
+    room = dict(load("room_kitchen.json"), obstacles=[])
+    v = judge(load("product_rm70f90.json"), room, {"x": 1500, "y": 1500, "rotation": rotation})
+    stage = stage_of(v, rotation=rotation)          # stage 를 붙잡아 둔다
+    root = stage.GetDefaultPrim()
+    c = Polygon(v["geometry"]["body"]).centroid
+    for i, coords in enumerate(v["geometry"]["sweeps"].values()):
+        want = affinity.rotate(Polygon(coords), -rotation, origin=(c.x, c.y))
+        x0, z0, x1, z1 = ((b - o) / 1000 for b, o in zip(want.bounds, (c.x, c.y, c.x, c.y)))
+        lo, hi = UsdGeom.Mesh(root.GetChild(f"Door{i}")).GetExtentAttr().Get()
+        assert (lo[0], lo[2], hi[0], hi[2]) == pytest.approx((x0, z0, x1, z1), abs=1e-4)
+
+
+def test_코드가_바뀌면_같은_주소라도_ETag_가_바뀐다(monkeypatch):
+    # #54 리뷰: ETag 에 코드 버전이 없어 다시 배포해도 브라우저가 예전 파일을 쓸 수 있던 것
+    import arfit.api as api
+
+    req = req_of(body_of())
+    first = client.get("/ar.usdz", params={"req": req}).headers["etag"]
+    monkeypatch.setattr(api, "CODE_VERSION", "다른버전")
+    second = client.get("/ar.usdz", params={"req": req})
+    assert second.headers["etag"] != first
+    assert client.get("/ar.usdz", params={"req": req}, headers={"If-None-Match": first}).status_code == 200

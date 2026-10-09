@@ -197,29 +197,27 @@ def test_1MB_넘는_요청은_읽기_전에_413():
 
 
 def test_길이를_안_밝힌_큰_몸통도_413():
-    # Content-Length 없이 조각으로 오는 몸통도 센다
-    import asyncio
+    # #54 리뷰: 예전 테스트는 가짜 앱으로 검사해서, 실제로는 FastAPI 가 400 "There was an error parsing the body" 로
+    # 바꾸는 것을 못 잡았다 — 실제 서버에 chunked(길이 없음) 요청을 보낸다
+    def chunks():
+        for _ in range(12):
+            yield b"x" * 100_000
 
-    from arfit.api import BodyLimit
+    r = client.post("/judge", content=chunks(), headers={"Content-Type": "application/json"})
+    assert r.request.headers.get("content-length") is None
+    assert r.status_code == 413 and "너무 큽니다" in r.json()["detail"]
 
-    sent = []
 
-    async def app_reads_all(scope, receive, send):
-        while (await receive()).get("more_body"):
-            pass
-        await send({"type": "http.response.start", "status": 200, "headers": []})
-        await send({"type": "http.response.body", "body": b"ok"})
+def test_길이를_안_밝힌_작은_몸통은_그대로_판정한다():
+    body = json.dumps({"product": "s836", "room": load("room_kitchen.json"),
+                       "placement": {"x": 1000, "y": 100, "rotation": 0}}).encode()
 
-    chunks = [{"type": "http.request", "body": b"x" * 400_000, "more_body": True} for _ in range(3)]
+    def chunks():
+        yield body[:40]
+        yield body[40:]
 
-    async def receive():
-        return chunks.pop(0)
-
-    async def send(message):
-        sent.append(message)
-
-    asyncio.run(BodyLimit(app_reads_all)({"type": "http", "headers": []}, receive, send))
-    assert sent[0]["status"] == 413
+    r = client.post("/judge", content=chunks(), headers={"Content-Type": "application/json"})
+    assert r.status_code == 200 and r.json()["overall"]
 
 
 def test_human_checked_는_참거짓만_받는다():

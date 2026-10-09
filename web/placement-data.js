@@ -68,9 +68,8 @@ export function clampInRoom(p, box, room) {
   const shift = (a, b, min, max) => (a < min || b - a > max - min ? min - a : b > max ? max - b : 0);
   // 벽을 넘어 냉장고장 쪽으로 가면(마우스가 냉장고장을 지나 멀리 가도) 그 냉장고장 안으로 — 벽 따라 방향은 냉장고장 폭 안,
   // 벽에 수직 방향은 냉장고장 안쪽 벽 ~ 방 반대쪽 벽. 냉장고가 냉장고장보다 넓으면 못 들어가니 방 안으로 가둔다
-  const sides = (room.alcoves ?? []).filter((a) => a.width > 0 && a.depth > 0 && Number.isFinite(a.pos));
-  for (const [i, [rx, ry, rw, rd]] of alcoveRects(room).entries()) {
-    const side = sides[i].side;
+  for (const { alcove, rect: [rx, ry, rw, rd] } of validAlcoves(room)) {
+    const side = alcove.side;
     const alongX = side === "위쪽" || side === "아래쪽";
     const beyond = { 위쪽: y0 < 0, 아래쪽: y1 > D, 왼쪽: x0 < 0, 오른쪽: x1 > W }[side];
     const overlaps = alongX ? x0 < rx + rw && rx < x1 : y0 < ry + rd && ry < y1;
@@ -87,8 +86,13 @@ export function clampInRoom(p, box, room) {
 
 // 방에 붙은 냉장고장들의 rect [x, y, 폭, 깊이]
 export function alcoveRects(room) {
+  return validAlcoves(room).map(({ rect }) => rect);
+}
+
+// 다 적힌 냉장고장과 그 rect 를 짝지어 — 걸러 낸 목록과 원래 목록의 번호가 어긋나지 않게 한 번에 만든다
+export function validAlcoves(room) {
   return (room.alcoves ?? []).filter((a) => a.width > 0 && a.depth > 0 && Number.isFinite(a.pos))
-    .map((a) => alcoveRect(a, room.width, room.depth));
+    .map((a) => ({ alcove: a, rect: alcoveRect(a, room.width, room.depth) }));
 }
 
 // 가운데를 그대로 두고 돌린다 (돌린 뒤 방 밖으로 나가면 안으로 민다).
@@ -124,15 +128,23 @@ export function fromPlacementJson(raw) {
 export function checkPlacement(p, box, room) {
   const warnings = [];
   const [x0, y0, x1, y1] = footprint(p, box);
-  // 방 + 냉장고장들이 냉장고 바닥을 다 덮는지 — 덮인 넓이를 더해 본다 (냉장고장은 방 밖에 붙어 서로 안 겹친다)
-  const overlap = ([x, y, w, d]) => Math.max(0, Math.min(x1, x + w) - Math.max(x0, x)) * Math.max(0, Math.min(y1, y + d) - Math.max(y0, y));
-  const alcoves = alcoveRects(room);
-  const covered = overlap([0, 0, room.width, room.depth]) + alcoves.reduce((s, r) => s + overlap(r), 0);
-  if (covered < (x1 - x0) * (y1 - y0) - 1) warnings.push(alcoves.length ? "냉장고가 방과 냉장고장 밖으로 나가 있습니다" : "냉장고가 방 밖으로 나가 있습니다");
-  (room.alcoves ?? []).forEach((a, i) => {
-    if (a.top == null || box.height == null || !(box.height > a.top) || !overlap(alcoves[i] ?? [0, 0, 0, 0])) return;
-    warnings.push(`냉장고 높이(${box.height}mm)가 ${a.name || "냉장고장"} 위 장 아랫면(${a.top}mm)보다 높습니다`);
+  // 방 + 냉장고장들이 냉장고 바닥을 다 덮는지 — 덮인 넓이를 더해 본다. 냉장고장은 방 밖에 붙지만,
+  // 냉장고장끼리는 겹칠 수 있어(같은 벽 모서리 등) 겹친 넓이는 한 번 빼 준다
+  const cut = ([x, y, w, d], [ax0, ay0, ax1, ay1]) => [Math.max(ax0, x), Math.max(ay0, y), Math.min(ax1, x + w), Math.min(ay1, y + d)];
+  const area = ([a, b, c, e]) => Math.max(0, c - a) * Math.max(0, e - b);
+  const fpBox = [x0, y0, x1, y1];
+  const pairs = validAlcoves(room);
+  let covered = area(cut([0, 0, room.width, room.depth], fpBox));
+  pairs.forEach(({ rect }, i) => {
+    const mine = cut(rect, fpBox);
+    covered += area(mine);
+    for (const other of pairs.slice(0, i)) covered -= area(cut(other.rect, mine));
   });
+  if (covered < (x1 - x0) * (y1 - y0) - 1) warnings.push(pairs.length ? "냉장고가 방과 냉장고장 밖으로 나가 있습니다" : "냉장고가 방 밖으로 나가 있습니다");
+  for (const { alcove: a, rect } of pairs) {
+    if (a.top == null || box.height == null || !(box.height > a.top) || !area(cut(rect, fpBox))) continue;
+    warnings.push(`냉장고 높이(${box.height}mm)가 ${a.name || "냉장고장"} 위 장 아랫면(${a.top}mm)보다 높습니다`);
+  }
   for (const o of room.obstacles ?? []) {
     // 냉장고 높이보다 위에 뜬 가구(상부장)는 평면에서 겹쳐도 된다
     const bottom = o.bottom ?? 0;

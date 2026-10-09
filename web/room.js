@@ -4,12 +4,13 @@
 import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS } from "./room-data.js";
 import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
-  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects,
+  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves,
 } from "./placement-data.js";
-import { el, drawVerdictShapes, renderResult } from "./verdict-view.js";
+import { el, drawVerdictShapes, renderResult, arNotes } from "./verdict-view.js";
 
 const SNAP = 10;
 const DRAFT_KEY = "arfit.room.draft";
+const DRAFT_EXTRA_KEY = "arfit.room.draft.extra";
 const PLACEMENT_KEY = "arfit.placement.draft";
 const EXAMPLE = "../examples/samples/room_kitchen.json";
 const PRODUCT_DIR = "../examples/samples/";
@@ -31,7 +32,13 @@ const snap = (v) => Math.round(v / SNAP) * SNAP;
 function loadDraft() {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? fromRoomJson(JSON.parse(raw)).state : null;
+    if (!raw) return null;
+    const draft = fromRoomJson(JSON.parse(raw)).state;
+    // 냉장고장·반입 경로는 적다 만 칸(빈 시작 위치 등)까지 입력한 그대로 — room.json 을 거치면 빈칸이 0 이 된다
+    const extra = JSON.parse(localStorage.getItem(DRAFT_EXTRA_KEY) ?? "null");
+    if (Array.isArray(extra?.alcoves)) draft.alcoves = extra.alcoves;
+    if (Array.isArray(extra?.route)) draft.route = extra.route;
+    return draft;
   } catch {
     return null;
   }
@@ -39,6 +46,7 @@ function loadDraft() {
 function saveDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(toRoomJson(state)));
+    localStorage.setItem(DRAFT_EXTRA_KEY, JSON.stringify({ alcoves: state.alcoves ?? [], route: state.route ?? [] }));
     localStorage.setItem(PLACEMENT_KEY, JSON.stringify(fridge && { id: fridge.id, ...fridge.p }));
   } catch {}
 }
@@ -68,7 +76,7 @@ function drawPlan() {
     svg.append(el("rect", { class: "room", x: 0, y: 0, width: state.width, height: state.depth }));
     svg.append(el("text", { class: "dim", x: state.width / 2, y: -40 }, `${state.width}`));
     svg.append(el("text", { class: "dim", x: -40, y: state.depth / 2, transform: `rotate(-90 -40 ${state.depth / 2})` }, `${state.depth}`));
-    drawAlcoves(svg, alcoves);
+    drawAlcoves(svg);
   }
   state.obstacles.forEach((o, i) => {
     if (![o.x, o.y, o.w, o.d].every(Number.isFinite) || o.w <= 0 || o.d <= 0) return;
@@ -104,10 +112,8 @@ function drawFridge(svg, [x0, y0, x1, y1]) {
 }
 
 // 냉장고장 — 방 밖에 붙은 칸. 벽선 중 입구 부분은 지워서 방과 이어진 것처럼 그린다
-function drawAlcoves(svg, rects) {
-  const valid = (state.alcoves ?? []).filter((a) => a.width > 0 && a.depth > 0 && Number.isFinite(a.pos));
-  rects.forEach(([x, y, w, d], i) => {
-    const a = valid[i];
+function drawAlcoves(svg) {
+  validAlcoves(state).forEach(({ alcove: a, rect: [x, y, w, d] }) => {
     const g = el("g", { class: "alcove" });
     g.append(el("rect", { class: "alcove-cell", x, y, width: w, height: d }));
     const open = { 위쪽: [x, 0, x + w, 0], 아래쪽: [x, state.depth, x + w, state.depth],
@@ -343,10 +349,13 @@ function buildRoute() {
   state.route.forEach((r, i) => {
     const li = document.createElement("li");
     const kind = choiceField(r, "kind", Object.entries(ROUTE_KINDS), () => {
-      // 종류를 바꾸면 그 종류의 칸으로 (이름은 그대로)
-      const name = r.name;
+      // 종류를 바꾸면 그 종류의 칸으로 — 이름과 이미 적은 폭은 그대로 (문 ↔ 복도는 폭·높이, 꺾이는 곳은 들어오는·나가는 폭)
+      const old = { ...r };
       for (const k of Object.keys(r)) delete r[k];
-      Object.assign(r, ROUTE_DEFAULTS[kind.value], { name });
+      Object.assign(r, ROUTE_DEFAULTS[kind.value], { name: old.name });
+      const width = old.width ?? old.width_in;
+      if (r.kind === "corner") Object.assign(r, width != null ? { width_in: width, width_out: old.width_out ?? width } : {});
+      else Object.assign(r, width != null ? { width } : {}, old.kind !== "corner" ? { height: old.height ?? null } : {});
       buildRoute();
     });
     li.append(labeled("종류", kind), labeled("이름", textField(r, "name", ROUTE_KINDS[r.kind])));
@@ -461,6 +470,7 @@ function showArLink(href) {
   $("ar-note").hidden = !href;
   if (!href) return a.removeAttribute("href");
   a.href = href;
+  $("ar-note").replaceChildren(...arNotes(judging.verdict).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
   $("ar-label").textContent = AR_QUICK_LOOK ? "AR 로 보기" : "AR 파일 받기 (USDZ — 아이폰에서 열면 AR)";
   if (AR_QUICK_LOOK) a.removeAttribute("download");
   else a.download = "arfit.usdz";
