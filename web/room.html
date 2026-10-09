@@ -70,6 +70,27 @@
     </fieldset>
 
     <fieldset>
+      <legend>냉장고장 (움푹한 자리)</legend>
+      <ul id="alcoves" class="rows"></ul>
+      <div class="row"><button id="add-alcove" type="button">냉장고장 추가</button></div>
+      <p class="hint">벽보다 뒤로 들어간 냉장고 자리입니다. 스캔으로는 안이 안 보여 줄자로 잽니다.
+        시작 위치는 위·아래 벽이면 왼쪽 끝부터, 왼쪽·오른쪽 벽이면 위쪽 끝부터 잰 거리입니다.
+        위 장이 없으면 "위 장 아랫면"을 비워 둡니다. 냉장고를 끌어서 냉장고장 안에 넣을 수 있습니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>반입 경로 (현관 → 이 방, 지나가는 순서대로)</legend>
+      <ol id="route" class="rows"></ol>
+      <div class="row">
+        <button type="button" data-add-route="door">+ 문</button>
+        <button type="button" data-add-route="hall">+ 복도</button>
+        <button type="button" data-add-route="corner">+ 꺾이는 곳</button>
+      </div>
+      <p class="hint">냉장고가 지나가는 곳을 순서대로 적습니다. 판정은 모든 곳을 지나가야 통과입니다.
+        문·복도는 문틀 안쪽 폭(필수)과 높이, 꺾이는 곳은 들어오는 복도 폭과 나가는 복도 폭. 냉장고를 세워서 옮긴다고 봅니다.</p>
+    </fieldset>
+
+    <fieldset>
       <legend>냉장고 배치</legend>
       <div class="row">
         <label>제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
