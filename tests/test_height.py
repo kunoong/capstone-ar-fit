@@ -66,3 +66,25 @@ def test_위_여유는_제품_위에_걸친_가구만_본다():
     far = {"name": "상부장", "rect": [2600, 0, 500, 400], "bottom": 1500, "height": 2300}
     v = judge(RM70, room([far]), PLACE)
     assert outcome(v, "위 여유") is None
+
+
+def test_상부장_높이가_오차_안이면_본체·설치여유·위여유가_모두_경계():
+    # RM70 높이 1830, 상부장 아랫면 1820 — 10mm 는 오차 30mm 안 (PR #55 리뷰: 본체 실패·위 여유 경계로 갈렸음)
+    v = judge(RM70, room([upper(1820)]), PLACE)
+    assert outcome(v, "본체") == "경계"
+    assert outcome(v, "설치 여유") == "경계"
+    assert outcome(v, "위 여유") == "경계"
+    assert v["overall"] == "경계"
+
+
+def test_상부장이_오차보다_더_낮으면_모두_실패():
+    v = judge(RM70, room([upper(1790)]), PLACE)
+    assert outcome(v, "본체") == "실패"
+    assert outcome(v, "위 여유") == "실패"
+    assert v["overall"] == "안 들어감"
+
+
+def test_상부장이_오차보다_높으면_평면에서_안_막는다():
+    v = judge(RM70, room([upper(1870)]), PLACE)
+    assert outcome(v, "본체") == "통과"
+    assert outcome(v, "위 여유") == "통과"
