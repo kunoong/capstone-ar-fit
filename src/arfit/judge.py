@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 
+from shapely import affinity
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
@@ -27,6 +28,8 @@ MAX_OBSTACLES = 200
 MAX_ROUTE = 50
 MAX_ALCOVES = 10
 ALCOVE_GAP = 20.0
+MOVE_STEP = 10.0
+MOVE_MAX = 3000.0
 
 
 def _point(p, name):
@@ -114,6 +117,30 @@ def blocking(items, up_to: float | None):
     return [it["poly"] for it in chosen], [it["name"] for it in chosen]
 
 
+def blocking_tiers(items, up_to: float | None, err: float):
+    """(확실히 막는 가구, 막을 수도 있는 가구). 아랫면 높이가 up_to 와 측정 오차 안이면 뒤쪽에만 든다.
+
+    높이 판정(위 여유)은 오차를 보는데 평면 판정이 안 보면, 같은 상부장을 두고
+    위 여유는 경계·본체는 실패로 갈린다 (PR #55 리뷰).
+    """
+    if up_to is None:
+        both = blocking(items, None)
+        return both, both
+    return blocking(items, up_to - err), blocking(items, up_to + err)
+
+
+def classify_tiers(geom, room, tiers, err: float):
+    """확실한 가구만으로 실패면 실패, 막을 수도 있는 가구까지 넣어도 통과면 통과, 그 사이는 경계.
+
+    돌려주는 (가구, 이름)은 설명에 쓸 쪽 — 실패면 확실한 쪽, 아니면 막을 수도 있는 쪽.
+    """
+    sure, maybe = tiers
+    c = classify(geom, room, sure[0], err)
+    if c == FAIL or len(maybe[0]) == len(sure[0]):
+        return c, sure
+    return (PASS if classify(geom, room, maybe[0], err) == PASS else BORDER), maybe
+
+
 def classify(geom, room, obstacles, err: float) -> str:
     grown_room = room.buffer(-err, join_style="mitre")
     grown_obs = [o.buffer(err, join_style="mitre") for o in obstacles]
@@ -154,6 +181,45 @@ def achievable_angle(door, product, place, room, obstacles) -> int:
     return last
 
 
+def contact(door, product, place, room, obstacles, names, ach):
+    """문이 처음 닿는 곳: 닿기 직전 각도 다음 1° 의 문짝이 겹치는 물체와 그 지점 (화면의 빨간 점)."""
+    leaf = place(g.door_at(door, product, min(ach + 1, door.max_angle)))
+    hits = [(leaf.difference(room), "벽", None)] + [
+        (leaf.intersection(o), n, i) for i, (o, n) in enumerate(zip(obstacles, names))
+    ]
+    part, who, idx = max(hits, key=lambda t: t[0].area)
+    if part.area <= g.AREA_EPS:
+        return None, None
+    pt = part.representative_point()
+    return {"name": who, "point": [round(pt.x), round(pt.y)], "angle": ach}, idx
+
+
+def floor_item(items, poly) -> bool:
+    it = next((it for it in items if it["poly"] is poly), None)
+    return it is not None and it["bottom"] == 0 and math.isfinite(it["top"])
+
+
+def move_fix(geom, body, room, obstacles, names, idx, err):
+    """닿는 가구 하나를 몸통 반대쪽(가까운 축)으로 몇 mm 옮기면 geom 이 통과가 되는지. 방 밖으로 나가면 None."""
+    o = obstacles[idx]
+    dx = o.centroid.x - body.centroid.x
+    dy = o.centroid.y - body.centroid.y
+    ux, uy = (math.copysign(1, dx), 0) if abs(dx) >= abs(dy) else (0, math.copysign(1, dy))
+    others = obstacles[:idx] + obstacles[idx + 1:]
+    d = MOVE_STEP
+    while d <= MOVE_MAX:
+        moved = affinity.translate(o, ux * d, uy * d)
+        if moved.difference(room).area > g.AREA_EPS:
+            return None
+        if any(moved.intersection(x).area > g.AREA_EPS for x in others):  # 다른 가구와 겹치는 자리는 건너뜀
+            d += MOVE_STEP
+            continue
+        if classify(geom, room, others + [moved], err) == PASS:
+            return {"move": names[idx], "mm": d, "direction": [ux, uy]}
+        d += MOVE_STEP
+    return None
+
+
 def space_detail(outcome, geom, room, obstacles, names, err, what) -> str:
     if outcome == PASS:
         d = g.clearance_to(geom, room, obstacles)
@@ -177,10 +243,10 @@ def top_check(p, footprint, items, ceiling, err):
     margin = avail - need
     head = f"높이 {p.height:.0f}mm + 위 여유 {p.top:.0f}mm = {need:.0f}mm, {who} 아래 {avail:.0f}mm"
     if margin > err:
-        return PASS, f"{head} → {margin:.0f}mm 남음"
+        return PASS, f"{head} → {margin:.0f}mm 남음", need, who
     if margin >= -err:
-        return BORDER, f"{head} → 차이 {margin:.0f}mm, 측정 오차 {err:.0f}mm 안 — 줄자로 확인"
-    return FAIL, f"{head} → {-margin:.0f}mm 모자람"
+        return BORDER, f"{head} → 차이 {margin:.0f}mm, 측정 오차 {err:.0f}mm 안 — 줄자로 바닥에서 {who} 아랫면까지 {need:.0f}mm 이상이면 들어감", need, who
+    return FAIL, f"{head} → {-margin:.0f}mm 모자람", need, who
 
 
 def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
@@ -200,15 +266,17 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
 
     body_reach = p.height
     zone_reach = None if p.height is None else p.height + p.top
-    body_obs, body_names = blocking(items, body_reach)
-    zone_obs, zone_names = blocking(items, zone_reach)
+    body_tiers = blocking_tiers(items, body_reach, err)
+    zone_tiers = blocking_tiers(items, zone_reach, err)
+    # 문 각도·닿는 가구 이름은 확실히 막는 가구로 — "약 N°까지"를 오차 때문에 낮춰 말하지 않는다
+    body_obs, body_names = body_tiers[0]
 
     checks = []
     flags = set()
 
     body = place(g.body(p))
-    c = classify(body, room, body_obs, err)
-    checks.append({"rule": "본체", "outcome": c, "detail": space_detail(c, body, room, body_obs, body_names, err, "본체")})
+    c, (obs, names) = classify_tiers(body, room, body_tiers, err)
+    checks.append({"rule": "본체", "outcome": c, "detail": space_detail(c, body, room, obs, names, err, "본체")})
     if c == FAIL:
         flags.add("body")
     elif c == BORDER:
@@ -225,10 +293,10 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
             flags.add("border")
 
     zone = place(g.clearance_zone(p))
-    c = classify(zone, room, zone_obs, err)
+    c, (obs, names) = classify_tiers(zone, room, zone_tiers, err)
     need = f"뒤 {p.rear:.0f}mm, 옆 {max(p.side, p.side_hinge_extra):.0f}mm"
     checks.append({"rule": "설치 여유", "outcome": c,
-                   "detail": space_detail(c, zone, room, zone_obs, zone_names, err, f"설치 여유 공간({need})")})
+                   "detail": space_detail(c, zone, room, obs, names, err, f"설치 여유 공간({need})")})
     if c == FAIL:
         flags.add("body")
     elif c == BORDER:
@@ -236,8 +304,9 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
 
     top = top_check(p, body, items, ceiling, err)
     if top is not None:
-        c, detail = top
-        checks.append({"rule": "위 여유", "outcome": c, "detail": detail})
+        c, detail, need_h, who = top
+        # need: 줄자로 바닥 → limit 아랫면을 쟀을 때 이 값 이상이면 들어간다 (화면 "[N]mm 넘으면 들어가요")
+        checks.append({"rule": "위 여유", "outcome": c, "detail": detail, "need": need_h, "limit": who})
         if c == FAIL:
             flags.add("body")
         elif c == BORDER:
@@ -249,8 +318,8 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         full = place(g.door_sweep(door, p, door.max_angle))
         at90 = place(g.door_sweep(door, p, min(90.0, door.max_angle)))
         sweeps[door.name] = g.coords(full)
-        c_full = classify(full, room, body_obs, err)
-        c_90 = classify(at90, room, body_obs, err)
+        c_full, _ = classify_tiers(full, room, body_tiers, err)
+        c_90, _ = classify_tiers(at90, room, body_tiers, err)
         ach = achievable_angle(door, p, place, room, body_obs)
         angles[door.name] = ach
         top_label = f"{door.max_angle:.0f}°"
@@ -273,15 +342,27 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
             outcome = FAIL
             detail = f"문을 90°도 못 엶 — 약 {ach}°까지, {nearest_name(at90, room, body_obs, body_names)}에 닿음"
             flags.add("use")
+        check = {"rule": f"문 열림 — {door.name}", "outcome": outcome}
+        if outcome in (LIMITED, FAIL):
+            hit, idx = contact(door, p, place, room, body_obs, body_names, ach)
+            if hit:
+                check["contact"] = hit
+            # 바닥에 놓인 가구만 옮기라고 한다 (위 장·벽은 못 옮김)
+            if idx is not None and floor_item(items, body_obs[idx]):
+                fix = move_fix(full, body, room, body_obs, body_names, idx, err)
+                if fix:
+                    check["fix"] = fix
+                    detail += f" — {fix['move']}을(를) 약 {math.ceil(fix['mm'] / 10)}cm 옮기면 끝까지 열림"
         if door.front_margin > 0:
             detail += f" (도면에 문 열린 값이 없어 문 앞을 {door.front_margin:.0f}mm 더 잡음)"
-        checks.append({"rule": f"문 열림 — {door.name}", "outcome": outcome, "detail": detail})
+        check["detail"] = detail
+        checks.append(check)
 
     drawers = {}
     for dr in p.drawers:
         zone_d = place(g.drawer_zone(p, dr.pullout))
         drawers[dr.name] = g.coords(zone_d)
-        c = classify(zone_d, room, body_obs, err)
+        c, _ = classify_tiers(zone_d, room, body_tiers, err)
         if c == PASS:
             detail = f"{dr.pullout:.0f}mm 끝까지 빠짐"
         elif c == BORDER:
