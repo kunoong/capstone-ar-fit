@@ -4,9 +4,11 @@
 const SEVERITY = ["통과", "제한", "경계", "실패"];
 export const LEVEL = { 통과: "pass", 제한: "warn", 경계: "warn", 실패: "fail" };
 
-// 받침 있으면 을/이/과, 없으면 를/가/와. 한글이 아니면 둘 다
+// 받침 있으면 을/이/과, 없으면 를/가/와. 숫자는 읽는 소리로(영·일·삼·육·칠·팔 은 받침), 그 밖에 한글이 아니면 둘 다
+const DIGIT_FINAL = { 0: true, 1: true, 2: false, 3: true, 4: false, 5: false, 6: true, 7: true, 8: true, 9: false };
 export function josa(word, withFinal, withoutFinal) {
   const last = String(word ?? "").trim().slice(-1);
+  if (last in DIGIT_FINAL) return `${word}${DIGIT_FINAL[last] ? withFinal : withoutFinal}`;
   const code = last.charCodeAt(0) - 0xac00;
   if (!(code >= 0 && code <= 11171)) return `${word}${withFinal}(${withoutFinal})`;
   return `${word}${code % 28 ? withFinal : withoutFinal}`;

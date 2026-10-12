@@ -6,7 +6,7 @@ import pathlib
 import pytest
 
 from arfit.judge import judge, load_room
-from arfit.scan import convert, format_room, main
+from arfit.scan import convert, format_room, main, strip
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 EXAMPLE = REPO / "examples" / "samples" / "scan_roomplan_가짜.json"
@@ -286,7 +286,40 @@ def test_냉장고가_든_문은_냉장고장_입구로_보고_문_여는_자리
                                     objects=[FRIDGE_FRONT], doors=[ALCOVE_DOOR, ENTRY_DOOR]))
     assert [o["name"] for o in room["obstacles"]] == ["문 2 여는 자리"]
     assert any("'문 1'(폭 1000mm)은 냉장고장 입구" in n for n in notes)
-    assert any("지금 냉장고 자리: 앞면 가운데 (1500, 35)mm, 폭 900mm, 문이 아래쪽을 봄" in n for n in notes)
+    # 앞면 가운데는 상자 가운데(깊이 70mm 의 절반 35)가 아니라 앞쪽 끝 (#59 — 화면이 이 점에 냉장고 앞면을 맞춘다)
+    assert any("지금 냉장고 자리: 앞면 가운데 (1500, 70)mm, 폭 900mm, 문이 아래쪽을 봄" in n for n in notes)
+
+
+def test_화면에_줄_것_고를_문과_지금_냉장고_자리():
+    hints = {}
+    convert(make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[FRIDGE_FRONT],
+                      doors=[ALCOVE_DOOR, ENTRY_DOOR]), hints=hints)
+    # 냉장고장 입구(문 1)는 고를 문에서 빠진다
+    assert hints["doors"] == [{"no": 2, "side": "오른쪽", "x": 3600, "y": 1450, "width": 900, "height": 2100}]
+    assert hints["fridge"] == {"x": 1500, "y": 70, "width": 900, "faces": "아래쪽", "in_alcove": True}
+
+
+def test_스캔에서_판정에_쓰는_모양만_남긴다():
+    # 앱 파일에는 집 주소·위도·경도·사진 등이 같이 들어 있다 — 서버로 가는 것도, 남는 것도 없어야 한다 (#59)
+    inner = make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[FRIDGE_FRONT], doors=[ALCOVE_DOOR, ENTRY_DOOR])
+    for item in inner["walls"] + inner["objects"]:
+        item["identifier"] = "UUID-1"
+        item["confidence"] = {"high": {}}
+    inner["coreModel"] = "아주 큰 3D 모델"
+    inner["referenceOriginTransform"] = [1] * 16
+    app_file = {"address": "서울시 어딘가 1-2", "latitude": 37.5, "longitude": 127.0, "roomName": "우리 집 주방",
+                "note": "메모", "photos": [], "roomData": base64.b64encode(json.dumps(inner).encode()).decode()}
+    out = strip(app_file)
+    text = json.dumps(out, ensure_ascii=False)
+    for secret in ("서울", "37.5", "127.0", "우리 집", "메모", "UUID", "3D 모델", "confidence", "referenceOrigin"):
+        assert secret not in text
+    assert set(out) == {"walls", "floors", "doors", "windows", "openings", "objects"}
+    assert convert(out)[0] == convert(app_file)[0]
+
+
+def test_스캔이_아니면_거른다():
+    with pytest.raises(ValueError, match="RoomPlan"):
+        strip({"address": "어딘가", "items": []})
 
 
 def test_드나드는_문이_하나면_반입_경로에_넣는다():
