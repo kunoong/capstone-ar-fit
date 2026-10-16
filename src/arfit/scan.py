@@ -9,6 +9,8 @@ RoomPlan 은 벽·바닥·가구를 상자 하나씩으로 준다: dimensions [�
 - 방 모양은 바닥(floors[0].polygonCorners)으로 만든다. 벽은 조각나거나 붙박이장 앞에 안쪽 벽이 잡히기도 해서다.
   바닥이 없을 때만 벽을 끝끼리 이어 만들고, 이어지지 않거나 모양이 이상하면 거절한다
 - 둘레가 아닌 안쪽 벽은 얇은 장애물로 넣는다 (버리면 그 자리가 빈 곳이 된다)
+- 앱 파일에는 집 주소·위도·경도·사진 같은 것도 들어 있다. strip() 은 판정에 쓰는 모양만 남긴다 — 웹 화면은 브라우저에서
+  먼저 걸러 보내고(web/room-data.js 의 stripScan), 서버(POST /scan)도 한 번 더 거른다
 """
 
 from __future__ import annotations
@@ -101,6 +103,28 @@ class Box:
         return (cx - ux * r, cz - uz * r), (cx + ux * r, cz + uz * r)
 
 
+# 판정에 쓰는 칸만 — 나머지(주소·위도·경도·방 이름·메모·사진·3D 모델·식별자·시각)는 버린다
+SCAN_KEYS = ("walls", "floors", "doors", "windows", "openings", "objects")
+ITEM_KEYS = ("category", "dimensions", "transform", "polygonCorners")
+
+
+def strip(raw: dict) -> dict:
+    """앱 포장을 벗기고 벽·바닥·문·창·뚫린 곳·가구의 종류·크기·위치만 남긴다 (#59)"""
+    if not isinstance(raw, dict):
+        raise ValueError("스캔 파일이 JSON 객체가 아닙니다")
+    scan, _ = unwrap(raw)
+    if not isinstance(scan, dict):
+        raise ValueError("스캔 파일이 JSON 객체가 아닙니다")
+    out = {}
+    for key in SCAN_KEYS:
+        items = scan.get(key)
+        if isinstance(items, list):
+            out[key] = [{k: item[k] for k in ITEM_KEYS if k in item} for item in items if isinstance(item, dict)]
+    if not out.get("walls") and not out.get("floors"):
+        raise ValueError("RoomPlan 스캔 파일이 아닙니다 — 벽(walls)도 바닥(floors)도 없습니다")
+    return out
+
+
 def unwrap(raw: dict) -> tuple[dict, list[str]]:
     """앱 포장을 벗긴다. Room Scanner 는 CapturedRoom JSON 을 roomData 에 base64 로 넣는다"""
     if isinstance(raw.get("roomData"), str):
@@ -169,13 +193,14 @@ def _drop_straight(poly):
 
 
 def _square_up(poly, notes):
-    """네 모서리이고 벽이 축에 맞으면 반듯한 사각형으로 (방 입력 화면은 사각형 방만 연다)"""
+    """네 모서리이고 벽이 축에 맞으면 반듯한 사각형으로 — 방 입력 화면에서 가로·세로를 고칠 수 있게.
+    아니면 꺾인 모양 그대로 둔다 (화면은 그 모양으로 그리고, 가로·세로만 못 고친다 #59)"""
     if len(poly) != 4:
-        notes.append(f"방 모서리가 {len(poly)}개라 사각형이 아닙니다 — 판정은 되지만 방 입력 화면에서는 열 수 없습니다")
+        notes.append(f"방 모서리가 {len(poly)}개라 사각형이 아닙니다 — 꺾인 모양 그대로 씁니다 (방 입력 화면에서 가로·세로는 못 고침)")
         return poly
     for a, b in zip(poly, poly[1:] + poly[:1]):
         if abs(_fold(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))) > AXIS_TOL_DEG:
-            notes.append("벽이 직각이 아닌 곳이 있어 사각형으로 펴지 않았습니다 — 방 입력 화면에서는 열 수 없습니다")
+            notes.append("벽이 직각이 아닌 곳이 있어 사각형으로 펴지 않았습니다 — 그 모양 그대로 씁니다 (방 입력 화면에서 가로·세로는 못 고침)")
             return poly
     xs = sorted(p[0] for p in poly)
     ys = sorted(p[1] for p in poly)
@@ -211,9 +236,12 @@ def _outline(scan, walls, notes):
 
 
 def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
-            route_doors: list[int] | None = None, alcove: tuple[float, float, float] | None = None) -> tuple[dict, list[str]]:
+            route_doors: list[int] | None = None, alcove: tuple[float, float, float] | None = None,
+            hints: dict | None = None) -> tuple[dict, list[str]]:
     """RoomPlan JSON (앱 포장째도 됨) → (room.json, 알릴 말).
-    route_doors: 반입 경로에 넣을 문 번호(알림의 '문 N'), alcove: 줄자로 잰 냉장고장 (폭, 깊이, 위 장 아랫면 높이) mm"""
+    route_doors: 반입 경로에 넣을 문 번호(알림의 '문 N'), alcove: 줄자로 잰 냉장고장 (폭, 깊이, 위 장 아랫면 높이) mm
+    hints: dict 를 주면 화면이 쓸 것을 채운다 — doors(반입 경로로 고를 문), fridge(스캔의 지금 냉장고 자리). 좌표는 room.json 의 mm"""
+    hints = {} if hints is None else hints
     scan, notes = unwrap(scan)
     walls = [Box(w) for w in scan.get("walls", [])]
     outline, edges, from_floor = _outline(scan, walls, notes)
@@ -316,6 +344,8 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
             continue
         described.append((i, door, f"문 {i} ({side_of(mid)} 벽 가운데 ({mm(mid[0] - ox)}, {mm(mid[1] - oy)})mm, "
                                    f"폭 {door.w * 1000:.0f}mm)"))
+        hints.setdefault("doors", []).append({"no": i, "side": side_of(mid), "x": mm(mid[0] - ox), "y": mm(mid[1] - oy),
+                                              "width": mm(door.w), "height": mm(door.h)})
         n = _unit(-(b[1] - a[1]), b[0] - a[0])          # 문 면에 수직인 방향
         want = door.w if door.w <= DOOR_SINGLE_M else door.w / 2
         sign = 1 if free(mid, n) >= free(mid, (-n[0], -n[1])) else -1
@@ -358,7 +388,12 @@ def convert(scan: dict, measure_error: float = 30, keep_fridge: bool = False,
         axis = (1.0 if az[0] >= 0 else -1.0, 0.0) if abs(az[0]) >= abs(az[1]) else (0.0, 1.0 if az[1] >= 0 else -1.0)
         front = axis if free(c, axis) >= free(c, (-axis[0], -axis[1])) else (-axis[0], -axis[1])
         faces = {(1.0, 0.0): "오른쪽", (-1.0, 0.0): "왼쪽", (0.0, 1.0): "아래쪽", (0.0, -1.0): "위쪽"}[front]
-        notes.append(f"스캔에서 지금 냉장고 자리: 앞면 가운데 ({mm(c[0] - ox)}, {mm(c[1] - oy)})mm, 폭 {f.w * 1000:.0f}mm, "
+        # 앞면 가운데 = 가운데에서 앞쪽으로 상자 끝까지 (c 는 상자 가운데)
+        fx0, fy0, fx1, fy1 = fbox.bounds
+        fc = (fx1 if front[0] > 0 else fx0 if front[0] < 0 else c[0], fy1 if front[1] > 0 else fy0 if front[1] < 0 else c[1])
+        hints["fridge"] = {"x": mm(fc[0] - ox), "y": mm(fc[1] - oy), "width": mm(f.w), "faces": faces,
+                           "in_alcove": bool(alcove_doors)}
+        notes.append(f"스캔에서 지금 냉장고 자리: 앞면 가운데 ({mm(fc[0] - ox)}, {mm(fc[1] - oy)})mm, 폭 {f.w * 1000:.0f}mm, "
                      f"문이 {faces}을 봄 — 배치할 때 이 자리에 맞추세요")
         if alcove:
             width, depth, top = (v / 1000 for v in alcove)

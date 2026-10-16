@@ -3,7 +3,7 @@
 // 회전은 판정기(src/arfit/geometry.py 의 place)와 같다 — (x, y) 를 축으로 돌린 뒤 옮긴다.
 // y 가 아래로 커지는 평면이라 90° 는 화면에서 시계 방향이다.
 
-import { alcoveRect } from "./room-data.js";
+import { alcoveRect, rectInRoom } from "./room-data.js";
 
 export const ROTATIONS = [0, 90, 180, 270];
 export const SAMPLE_PRODUCTS = ["product_s836.json", "product_rm70f90.json"];
@@ -110,6 +110,18 @@ export function initialPlacement(box, room, snap = (v) => v) {
   return clampInRoom({ x: snap((room.width - box.w) / 2), y: 0, rotation: 0 }, box, room);
 }
 
+// 스캔의 지금 냉장고 자리(앞면 가운데, 문이 보는 쪽 — arfit.scan 의 hints.fridge)에 새 냉장고의 앞면 가운데를 맞춘다
+const FACING = { 아래쪽: 0, 왼쪽: 90, 위쪽: 180, 오른쪽: 270 };
+export function placeAtScan(hint, box, room) {
+  const rotation = FACING[hint?.faces];
+  if (rotation == null || !Number.isFinite(hint.x) || !Number.isFinite(hint.y)) return null;
+  const [bw, bd] = rotation % 180 === 0 ? [box.w, box.d] : [box.d, box.w];
+  const x0 = { 0: hint.x - bw / 2, 180: hint.x - bw / 2, 90: hint.x, 270: hint.x - bw }[rotation];
+  const y0 = { 0: hint.y - bd, 180: hint.y, 90: hint.y - bd / 2, 270: hint.y - bd / 2 }[rotation];
+  const a = anchorAt(Math.round(x0), Math.round(y0), rotation, box);
+  return clampInRoom({ ...a, rotation }, box, room);
+}
+
 // 판정기로 보낼 placement (docs/02_설계.md)
 export function toPlacementJson(p, box) {
   return { product: box.model, x: p.x, y: p.y, rotation: p.rotation };
@@ -134,7 +146,10 @@ export function checkPlacement(p, box, room) {
   const area = ([a, b, c, e]) => Math.max(0, c - a) * Math.max(0, e - b);
   const fpBox = [x0, y0, x1, y1];
   const pairs = validAlcoves(room);
-  let covered = area(cut([0, 0, room.width, room.depth], fpBox));
+  // 꺾인 방(outline)은 감싸는 사각형 안 부분이 실제 방 안인지 한 번 더 본다
+  const inBox = cut([0, 0, room.width, room.depth], fpBox);
+  const boxOk = !room.outline || !area(inBox) || rectInRoom([inBox[0], inBox[1], inBox[2] - inBox[0], inBox[3] - inBox[1]], room);
+  let covered = boxOk ? area(inBox) : 0;
   pairs.forEach(({ rect }, i) => {
     const mine = cut(rect, fpBox);
     covered += area(mine);

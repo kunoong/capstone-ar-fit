@@ -7,8 +7,71 @@ export const METHODS = [
   { id: "other", label: "기타 (눈대중·앱 등)", error: 30 },
 ];
 
+// outline: 사각형이 아닌 방(스캔한 ㄱ자 주방 등)의 꼭짓점 [[x, y], …] — 사각형 방이면 null.
+// 있으면 width·depth 는 방을 감싸는 사각형 크기이고, 화면에서 바꿀 수 없다
 export function newRoom() {
-  return { width: 3200, depth: 2800, ceiling: null, obstacles: [], alcoves: [], route: [], measureError: 30, source: "직접 입력" };
+  return { width: 3200, depth: 2800, ceiling: null, outline: null, obstacles: [], alcoves: [], route: [], measureError: 30, source: "직접 입력" };
+}
+
+// ── 스캔 파일(아이폰 RoomPlan, #59) — 브라우저에서 판정에 쓰는 모양만 남기고 보낸다 ──
+// Room Scanner 같은 앱 파일에는 집 주소·위도·경도·방 이름·메모·사진도 들어 있다. 그런 것은 이 컴퓨터 밖으로 나가지 않게
+// 여기서 버린다 (서버의 arfit.scan.strip 도 한 번 더 거른다)
+const SCAN_KEYS = ["walls", "floors", "doors", "windows", "openings", "objects"];
+const SCAN_ITEM_KEYS = ["category", "dimensions", "transform", "polygonCorners"];
+
+export function stripScan(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("스캔 파일이 JSON 객체가 아닙니다");
+  let scan = raw;
+  if (typeof raw.roomData === "string") {
+    try {
+      const bytes = Uint8Array.from(atob(raw.roomData), (c) => c.charCodeAt(0));
+      scan = JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      throw new Error("앱 파일 안의 스캔(roomData)을 풀지 못했습니다");
+    }
+  }
+  const out = {};
+  for (const key of SCAN_KEYS) {
+    if (!Array.isArray(scan?.[key])) continue;
+    out[key] = scan[key].filter((it) => it && typeof it === "object")
+      .map((it) => Object.fromEntries(SCAN_ITEM_KEYS.filter((k) => k in it).map((k) => [k, it[k]])));
+  }
+  if (!out.walls?.length && !out.floors?.length) throw new Error("RoomPlan 스캔 파일이 아닙니다 — 벽도 바닥도 없습니다");
+  return out;
+}
+
+// 점에서 선분까지 거리
+function segmentDistance([x, y], [x1, y1], [x2, y2]) {
+  const [dx, dy] = [x2 - x1, y2 - y1];
+  const t = dx || dy ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+}
+
+// 점이 다각형 안에 있나 — 경계에서 tol mm 안이면 안으로 본다
+// (스캔한 벽은 1~2mm 기울어 있어서, 벽에 붙은 가구 모서리가 벽 바로 밖으로 잡힌다)
+export function insidePolygon([x, y], poly, tol = 0) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (segmentDistance([x, y], poly[i], poly[j]) <= tol + 1e-6) return true;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+const ROOM_TOL = 20;   // 판정기의 냉장고장 틈 기준과 같은 크기 — 이보다 작은 어긋남은 방 안으로 본다
+
+// 사각형 [x, y, 폭, 깊이] 의 네 모서리가 모두 방 안인가 (사각형 방이면 감싸는 사각형으로)
+export function rectInRoom([x, y, w, d], state) {
+  const corners = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+  // 꺾인 방에서는 네 모서리가 다 안이어도 가운데로 방 모서리가 파고들 수 있다 (ㄷ자 방의 두 팔에 걸친 사각형)
+  if (state.outline) {
+    const t = ROOM_TOL;
+    return corners.every((p) => insidePolygon(p, state.outline, t)) &&
+      !state.outline.some(([px, py]) => x + t < px && px < x + w - t && y + t < py && py < y + d - t);
+  }
+  return x >= 0 && y >= 0 && x + w <= state.width && y + d <= state.depth;
 }
 
 // ── 냉장고장(움푹한 자리, alcoves #52) ──
@@ -59,11 +122,11 @@ export function heightRange(o) {
   return [o.bottom ?? 0, o.height ?? Infinity];
 }
 
-// 화면 상태 → room.json 객체 (사각형 방만: 가로 width × 세로 depth)
+// 화면 상태 → room.json 객체 (사각형 방이면 가로 width × 세로 depth, 아니면 outline 그대로)
 export function toRoomJson(state) {
   const { width: w, depth: d } = state;
   const room = {
-    walls: [[0, 0], [w, 0], [w, d], [0, d]],
+    walls: state.outline ? state.outline.map((p) => [...p]) : [[0, 0], [w, 0], [w, d], [0, d]],
     obstacles: state.obstacles.map((o) => {
       const out = { name: o.name, rect: [o.x, o.y, o.w, o.d] };
       if (o.bottom) out.bottom = o.bottom;
@@ -102,7 +165,7 @@ export function formatRoomJson(room) {
   return `{\n${lines.join(",\n")}\n}\n`;
 }
 
-// room.json 객체 → 화면 상태. 사각형이 아니면 거절하고, 원점이 (0,0)이 아니면 옮긴다.
+// room.json 객체 → 화면 상태. 원점이 (0,0)이 아니면 옮긴다. 축에 맞춘 사각형이 아니면 outline 으로 둔다
 export function fromRoomJson(raw) {
   const notes = [];
   if (!raw || !Array.isArray(raw.walls) || raw.walls.length < 3) throw new Error("walls 가 없거나 꼭짓점이 3개보다 적습니다");
@@ -116,7 +179,8 @@ export function fromRoomJson(raw) {
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const corners = new Set([`${x0},${y0}`, `${x1},${y0}`, `${x1},${y1}`, `${x0},${y1}`]);
   const isRect = pts.length === 4 && x1 > x0 && y1 > y0 && pts.every((p) => corners.has(`${p[0]},${p[1]}`));
-  if (!isRect) throw new Error("지금은 벽이 축에 맞춘 사각형인 방만 불러올 수 있습니다");
+  if (!(x1 > x0 && y1 > y0)) throw new Error("walls 가 넓이 없는 선입니다");
+  const outline = isRect ? null : pts.map(([x, y]) => [x - x0, y - y0]);
   if (x0 !== 0 || y0 !== 0) notes.push(`방 모서리가 (${x0}, ${y0}) 이라 (0, 0) 으로 옮기고 가구도 같이 옮겼습니다`);
 
   const obstacles = (raw.obstacles ?? []).map((o, i) => {
@@ -144,7 +208,7 @@ export function fromRoomJson(raw) {
   if (!Number.isFinite(measureError) || measureError < 0) throw new Error("measure_error 가 0 이상 숫자가 아닙니다");
   if (raw.measure_error == null) notes.push("measure_error 가 없어서 30mm 로 두었습니다");
   return {
-    state: { width: x1 - x0, depth: y1 - y0, ceiling: raw.ceiling ?? null, obstacles, alcoves, route, measureError, source: raw.source ?? "직접 입력" },
+    state: { width: x1 - x0, depth: y1 - y0, ceiling: raw.ceiling ?? null, outline, obstacles, alcoves, route, measureError, source: raw.source ?? "직접 입력" },
     notes,
   };
 }
@@ -160,7 +224,7 @@ export function check(state) {
     if (!o.name.trim()) errors.push(`${i + 1}번째 가구의 이름이 비어 있습니다`);
     if (!(o.w > 0 && o.d > 0)) errors.push(`${label}: 폭·깊이는 0보다 커야 합니다`);
     if (![o.x, o.y, o.w, o.d].every(Number.isFinite)) errors.push(`${label}: 위치·크기에 숫자가 아닌 값이 있습니다`);
-    else if (o.x < 0 || o.y < 0 || o.x + o.w > state.width || o.y + o.d > state.depth) warnings.push(`${label}이(가) 방 밖으로 나가 있습니다`);
+    else if (!rectInRoom([o.x, o.y, o.w, o.d], state)) warnings.push(`${label}이(가) 방 밖으로 나가 있습니다`);
     const [lo, hi] = heightRange(o);
     if (lo < 0) errors.push(`${label}: 아랫면 높이는 0 이상이어야 합니다`);
     if (hi <= lo) errors.push(`${label}: 윗면이 아랫면보다 높아야 합니다`);
@@ -186,15 +250,19 @@ export function check(state) {
       if (r.height != null && !(r.height > 0)) errors.push(`${label}: 높이는 0보다 커야 합니다`);
     }
   });
+  const overlaps = [];
   for (let i = 0; i < state.obstacles.length; i++) {
     for (let j = i + 1; j < state.obstacles.length; j++) {
       const [a, b] = [state.obstacles[i], state.obstacles[j]];
       // 위에서 봐서 겹쳐도 높이가 안 겹치면(싱크대 위 상부장) 정상이다
       const [[alo, ahi], [blo, bhi]] = [heightRange(a), heightRange(b)];
       if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d && alo < bhi && blo < ahi) {
-        warnings.push(`${a.name || `가구 ${i + 1}`}와(과) ${b.name || `가구 ${j + 1}`}이(가) 겹칩니다`);
+        overlaps.push(`${a.name || `가구 ${i + 1}`}와(과) ${b.name || `가구 ${j + 1}`}`);
       }
     }
   }
+  // 스캔한 방은 의자가 식탁 밑에 들어간 것처럼 겹쳐 잡힌 가구가 많다 — 몇 쌍 넘으면 한 줄로
+  if (overlaps.length > 3) warnings.push(`가구 ${overlaps.length}쌍이 겹칩니다: ${overlaps.join(", ")}`);
+  else warnings.push(...overlaps.map((t) => `${t}이(가) 겹칩니다`));
   return { errors, warnings };
 }

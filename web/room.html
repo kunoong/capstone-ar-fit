@@ -3,125 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>arfit 방 입력 · 배치</title>
+<title>arfit — 냉장고가 들어갈까</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="icon" href="ar.svg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
-  <h1>arfit <span>방 입력 · 냉장고 배치 → room.json, placement</span></h1>
-  <nav class="pages" aria-label="화면"><a href="./">판정 결과</a><a href="room.html" aria-current="page">방 입력 · 배치</a></nav>
+<body class="app">
+<!-- 단계 흐름 (#59 화면 시안): ① 모델 고르기 → ② 자리 정하기 → ③ 결과. 한 화면에 할 일 하나, 아래에 큰 버튼 하나 -->
+<header class="app-bar">
+  <button id="back" class="icon-btn" type="button" aria-label="이전 단계" hidden>‹</button>
+  <span class="brand">arfit</span>
+  <span id="step-count" class="step-count" aria-live="polite">1 / 3</span>
 </header>
+<ol class="stepbar" aria-label="단계">
+  <li data-step="1"><span class="sr">모델 고르기</span></li>
+  <li data-step="2"><span class="sr">자리 정하기</span></li>
+  <li data-step="3"><span class="sr">결과</span></li>
+</ol>
+
 <main>
-  <section class="plan" aria-label="평면도">
-    <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
-    <p class="hint">가구와 냉장고를 끌어서 옮길 수 있습니다 (10mm 단위). 위쪽 벽이 y = 0, 아래로 갈수록 방 안쪽입니다.</p>
-    <section id="result" class="result live" aria-live="polite" hidden>
-      <ul class="legend" aria-label="범례">
-        <li><i class="sw clearance"></i>설치 여유</li>
-        <li><i class="sw pass"></i>문이 도는 영역 · 통과</li>
-        <li><i class="sw warn"></i>제한 / 경계</li>
-        <li><i class="sw fail"></i>실패</li>
-      </ul>
-      <p id="judge-status" class="hint"></p>
-      <div id="overall" class="overall" hidden></div>
-      <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
-      <a id="ar-link" class="ar-link button" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">AR 로 보기</span></a>
-      <ul id="ar-note" class="notes" hidden></ul>
-      <ul id="checks" class="checks"></ul>
-      <ul id="notes" class="notes"></ul>
-    </section>
+  <!-- ① 모델 고르기 -->
+  <section id="step-model" class="step" data-step="1" aria-labelledby="h-model">
+    <h2 id="h-model">어떤 냉장고를<br>들이려고 하세요?</h2>
+    <p class="lead">모델명을 넣으면 제조사 설치 도면에서 읽은 크기와 문 열리는 각도로 판정해요.</p>
+    <label class="field-label" for="model-search">모델명</label>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="model-search" type="search" placeholder="예: RM70F90M2D" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="hint">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요.</p>
+    <p id="catalog-note" class="hint"></p>
+    <ul id="model-results" class="results" aria-label="찾은 모델"></ul>
+    <div id="product-card" class="card product-card" hidden></div>
+    <details class="more">
+      <summary>목록에서 고르기</summary>
+      <label class="field-label">제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
+    </details>
+    <div class="bottom-bar"><button id="to-place" class="big primary" type="button" disabled>다음 — 우리 집 자리</button></div>
   </section>
-  <section class="form">
-    <fieldset>
-      <legend>방 크기 (사각형)</legend>
-      <div class="row">
-        <label>가로 (x) <input id="width" type="number" min="1" step="10" inputmode="numeric"> mm</label>
-        <label>세로 (y) <input id="depth" type="number" min="1" step="10" inputmode="numeric"> mm</label>
-        <label>천장 높이 <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="모름"> mm</label>
-      </div>
-      <p class="hint">천장 높이는 비워도 됩니다. 적으면 냉장고 위쪽 여유를 판정합니다.</p>
-    </fieldset>
 
-    <fieldset>
-      <legend>측정 방식</legend>
-      <div id="methods" class="row"></div>
-      <p id="error-note" class="hint"></p>
-    </fieldset>
-
-    <fieldset>
-      <legend>가구</legend>
-      <div class="table-wrap">
-      <table class="obstacles">
-        <thead><tr><th>이름</th><th>x</th><th>y</th><th>폭</th><th>깊이</th><th>아랫면</th><th>윗면</th><th><span class="sr">삭제</span></th></tr></thead>
-        <tbody id="obstacles"></tbody>
-      </table>
-      </div>
-      <div class="row">
-        <select id="preset" aria-label="추가할 가구">
-          <option value="식탁|1200|800|740">식탁 1200×800</option>
-          <option value="싱크대|1800|600|850">싱크대 1800×600</option>
-          <option value="벽장|900|600|">벽장 900×600</option>
-          <option value="상부장|1200|400|2300|1500">상부장 1200×400 (바닥에서 1500 위)</option>
-          <option value="가구|600|600|">기타 600×600</option>
-        </select>
-        <button id="add" type="button">가구 추가</button>
-      </div>
-      <p class="hint">단위 mm. x, y 는 가구의 왼쪽 위 모서리. 아랫면·윗면은 바닥에서 잰 높이로, 비워도 됩니다.
-        아랫면은 상부장처럼 공중에 뜬 가구만 적고(비우면 바닥), 윗면을 비우면 천장까지 막는다고 봅니다.</p>
-    </fieldset>
-
-    <fieldset>
-      <legend>냉장고장 (움푹한 자리)</legend>
-      <ul id="alcoves" class="rows"></ul>
-      <div class="row"><button id="add-alcove" type="button">냉장고장 추가</button></div>
-      <p class="hint">벽보다 뒤로 들어간 냉장고 자리입니다. 스캔으로는 안이 안 보여 줄자로 잽니다.
-        시작 위치는 위·아래 벽이면 왼쪽 끝부터, 왼쪽·오른쪽 벽이면 위쪽 끝부터 잰 거리입니다.
-        위 장이 없으면 "위 장 아랫면"을 비워 둡니다. 냉장고를 끌어서 냉장고장 안에 넣을 수 있습니다.</p>
-    </fieldset>
-
-    <fieldset>
-      <legend>반입 경로 (현관 → 이 방, 지나가는 순서대로)</legend>
-      <ol id="route" class="rows"></ol>
-      <div class="row">
-        <button type="button" data-add-route="door">+ 문</button>
-        <button type="button" data-add-route="hall">+ 복도</button>
-        <button type="button" data-add-route="corner">+ 꺾이는 곳</button>
-      </div>
-      <p class="hint">냉장고가 지나가는 곳을 순서대로 적습니다. 판정은 모든 곳을 지나가야 통과입니다.
-        문·복도는 문틀 안쪽 폭(필수)과 높이, 꺾이는 곳은 들어오는 복도 폭과 나가는 복도 폭. 냉장고를 세워서 옮긴다고 봅니다.</p>
-    </fieldset>
-
-    <fieldset>
-      <legend>냉장고 배치</legend>
-      <div class="row">
-        <label>제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
-      </div>
-      <div id="fridge-fields" class="row" hidden>
-        <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
-        <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
-        <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
-      </div>
-      <p id="fridge-note" class="hint"></p>
-    </fieldset>
-
-    <ul id="problems" class="problems" aria-live="polite"></ul>
-
-    <div class="row actions">
-      <button id="save" type="button" class="primary">room.json 저장</button>
-      <button id="save-placement" type="button" disabled>placement.json 저장</button>
-      <label class="button">불러오기<input id="open" type="file" accept=".json,application/json" hidden></label>
-      <button id="example" type="button">예시 불러오기</button>
-      <button id="reset" type="button">새로 시작</button>
+  <!-- ② 자리 정하기 -->
+  <section id="step-place" class="step" data-step="2" aria-labelledby="h-place" hidden>
+    <h2 id="h-place">놓을 자리를 알려 주세요</h2>
+    <p class="lead">아이폰으로 스캔한 파일을 열거나, 방 크기와 가구를 직접 넣으세요. 냉장고를 끌어서 놓는 대로 바로 판정해요.</p>
+    <div class="choices" role="group" aria-label="자리를 알려 주는 방법">
+      <button id="choice-scan" class="choice" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8"/></svg>
+        <b>스캔한 주방</b><small>아이폰 LiDAR 파일</small></button>
+      <button id="choice-manual" class="choice" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 9v3M11 9v3M15 9v3M19 9v3"/></svg>
+        <b>직접 입력</b><small>줄자로 잰 숫자</small></button>
+    </div>
+    <input id="scan-file" type="file" accept=".json,application/json" hidden>
+    <div id="scan-card" class="card scan-card" hidden aria-live="polite">
+      <p id="scan-status" class="scan-status"></p>
+      <p class="hint">스캔 파일의 집 주소·위치(위도·경도)·방 이름·사진은 이 기기에서 지우고, 벽·문·가구의 모양만 서버로 보내요. 서버는 아무것도 저장하지 않아요.</p>
+      <details class="more"><summary>변환하면서 알게 된 것</summary><ul id="scan-notes" class="notes"></ul></details>
     </div>
 
-    <details>
-      <summary>room.json 미리 보기</summary>
-      <pre id="preview"></pre>
-    </details>
-    <details>
-      <summary>placement 미리 보기</summary>
-      <pre id="placement-preview">냉장고를 놓으면 여기에 나옵니다.</pre>
-    </details>
+    <div class="layout">
+      <div class="plan-col">
+        <div id="plan-slot-place" class="card plan-card">
+          <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
+        </div>
+        <p class="hint">가구와 냉장고를 끌어서 옮길 수 있어요 (10mm 단위). 위쪽 벽이 y = 0 이에요.</p>
+        <p id="live-chip" class="live-chip" hidden></p>
+        <div id="fridge-fields" class="card fridge-card" hidden>
+          <div class="row">
+            <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
+            <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
+          </div>
+          <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
+          <p id="fridge-note" class="hint"></p>
+        </div>
+      </div>
+
+      <div class="form-col">
+        <section class="card tape-card" aria-labelledby="h-alcove">
+          <h3 id="h-alcove">냉장고장이 있으면 — 줄자로 세 곳만 재 주세요</h3>
+          <p class="hint">벽보다 뒤로 들어간 냉장고 자리예요. 폭·깊이·위 장 아랫면 높이를 재서 넣으면 그 값으로 판정해요.
+            시작 위치는 위·아래 벽이면 왼쪽 끝부터, 왼쪽·오른쪽 벽이면 위쪽 끝부터 잰 거리예요.</p>
+          <p id="alcove-scan-note" class="scan-hint" hidden></p>
+          <ul id="alcoves" class="rows"></ul>
+          <button id="add-alcove" type="button">냉장고장 추가</button>
+        </section>
+
+        <section class="card" aria-labelledby="h-route">
+          <h3 id="h-route">들어오는 길</h3>
+          <p class="hint">현관에서 이 방까지 냉장고가 지나가는 곳을 순서대로 적어요. 모든 곳을 지나가야 들어와요.
+            문·복도는 문틀 안쪽 폭, 꺾이는 곳은 들어오는 복도 폭과 나가는 복도 폭이에요.</p>
+          <div id="scan-doors" class="row" hidden></div>
+          <ol id="route" class="rows"></ol>
+          <div class="row">
+            <button type="button" data-add-route="door">+ 문</button>
+            <button type="button" data-add-route="hall">+ 복도</button>
+            <button type="button" data-add-route="corner">+ 꺾이는 곳</button>
+          </div>
+        </section>
+
+        <details class="card more" open>
+          <summary>방 크기 · 가구</summary>
+          <div class="row">
+            <label>가로 (x) <input id="width" type="number" min="1" step="10" inputmode="numeric"> mm</label>
+            <label>세로 (y) <input id="depth" type="number" min="1" step="10" inputmode="numeric"> mm</label>
+            <label>천장 높이 <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="모름"> mm</label>
+          </div>
+          <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
+          <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요. 직접 입력하려면 위에서 '직접 입력'을 고르세요.</p>
+          <h4>측정 방식</h4>
+          <div id="methods" class="row"></div>
+          <p id="error-note" class="hint"></p>
+          <h4>가구</h4>
+          <div class="table-wrap">
+          <table class="obstacles">
+            <thead><tr><th>이름</th><th>x</th><th>y</th><th>폭</th><th>깊이</th><th>아랫면</th><th>윗면</th><th><span class="sr">삭제</span></th></tr></thead>
+            <tbody id="obstacles"></tbody>
+          </table>
+          </div>
+          <div class="row">
+            <select id="preset" aria-label="추가할 가구">
+              <option value="식탁|1200|800|740">식탁 1200×800</option>
+              <option value="싱크대|1800|600|850">싱크대 1800×600</option>
+              <option value="벽장|900|600|">벽장 900×600</option>
+              <option value="상부장|1200|400|2300|1500">상부장 1200×400 (바닥에서 1500 위)</option>
+              <option value="가구|600|600|">기타 600×600</option>
+            </select>
+            <button id="add" type="button">가구 추가</button>
+          </div>
+          <p class="hint">단위 mm. x, y 는 가구의 왼쪽 위 모서리. 아랫면은 상부장처럼 공중에 뜬 가구만 적고(비우면 바닥), 윗면을 비우면 천장까지 막는다고 봐요.</p>
+        </details>
+
+        <ul id="problems" class="problems" aria-live="polite"></ul>
+
+        <details class="card more">
+          <summary>파일로 저장 · 불러오기</summary>
+          <div class="row actions">
+            <button id="save" type="button" class="primary">room.json 저장</button>
+            <button id="save-placement" type="button" disabled>placement.json 저장</button>
+            <label class="button">불러오기<input id="open" type="file" accept=".json,application/json" hidden></label>
+            <button id="example" type="button">예시 불러오기</button>
+            <button id="reset" type="button">새로 시작</button>
+          </div>
+          <details><summary>room.json 미리 보기</summary><pre id="preview"></pre></details>
+          <details><summary>placement 미리 보기</summary><pre id="placement-preview">냉장고를 놓으면 여기에 나옵니다.</pre></details>
+        </details>
+      </div>
+    </div>
+    <div class="bottom-bar"><button id="to-result" class="big primary" type="button" disabled>들어갈지 보기</button></div>
+  </section>
+
+  <!-- ③ 결과 -->
+  <section id="step-result" class="step" data-step="3" aria-labelledby="verdict-sentence" hidden>
+    <div id="result" class="result" aria-live="polite">
+      <p id="judge-status" class="hint"></p>
+      <div id="verdict-head" class="verdict-head" hidden>
+        <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
+        <h2 id="verdict-sentence"></h2>
+        <p id="verdict-sub" class="verdict-sub"></p>
+      </div>
+      <div class="layout">
+        <div class="plan-col">
+          <div id="plan-slot-result" class="card plan-card"></div>
+          <p class="caption">위에서 본 모습 · 빨간 점이 문이 닿는 곳</p>
+          <ul class="legend" aria-label="범례">
+            <li><i class="sw clearance"></i>설치 여유</li>
+            <li><i class="sw pass"></i>문이 도는 영역 · 통과</li>
+            <li><i class="sw warn"></i>제한 / 확인</li>
+            <li><i class="sw fail"></i>실패</li>
+          </ul>
+        </div>
+        <div class="form-col">
+          <section id="measure" class="card tape-card" hidden aria-labelledby="h-measure">
+            <h3 id="h-measure">줄자로 여기만 재 주세요</h3>
+            <div id="measure-list"></div>
+          </section>
+          <p id="measure-result" class="measure-out" hidden></p>
+          <section id="fixes" hidden aria-labelledby="h-fixes">
+            <h3 id="h-fixes">이렇게 하면 돼요</h3>
+            <ol id="fix-list" class="fix-list"></ol>
+          </section>
+          <h3>항목별 결과</h3>
+          <ul id="items" class="items"></ul>
+          <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
+          <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+          <ul id="ar-note" class="notes" hidden></ul>
+          <ul id="notes" class="notes"></ul>
+          <details class="more">
+            <summary>판정기 원문</summary>
+            <div id="overall" class="overall" hidden></div>
+            <ul id="checks" class="checks"></ul>
+          </details>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar"><button id="edit-place" class="big" type="button">자리 다시 정하기</button></div>
   </section>
 </main>
 <script>
