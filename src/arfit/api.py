@@ -9,6 +9,7 @@
 - PUT  /products/{id}    product.json 넣거나 바꾸기
   (ARFIT_READONLY=1 이면 두 쓰기는 403 — 공개 시연 서버)
 - GET  /ar.usdz?req=     판정 결과를 아이폰 AR Quick Look 용 USDZ 로 (#33, usd-core 필요)
+- POST /scan             아이폰 LiDAR 스캔(RoomPlan JSON) → {room, notes, hints} (#59). 저장하지 않는다
 - /web/, /examples/      화면과 샘플 파일도 같이 내보낸다 — 화면과 API 가 같은 주소라 따로 설정할 게 없다
 
 요청 몸통은 1MB 까지(넘으면 413).
@@ -33,6 +34,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from .judge import judge
+from . import scan as scan_mod
 from .productdb import DEFAULT_PATH, AlreadyExists, ProductDB, check_product, make_id
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -199,6 +201,22 @@ def _run_judge(product: dict, req: JudgeRequest) -> dict:
 @app.post("/judge", summary="판정")
 def post_judge(req: JudgeRequest, db: ProductDB = Depends(get_db)):
     return _run_judge(_product_of(req, db), req)
+
+
+@app.post("/scan", summary="LiDAR 스캔 → room.json")
+def post_scan(raw: dict[str, Any]):
+    """RoomPlan 의 CapturedRoom JSON (Room Scanner 앱 파일 그대로도 됨) → room.json 과 알릴 말, 화면이 쓸 hints.
+    스캔 파일에는 집 주소·위도·경도도 들어 있다. 웹 화면은 브라우저에서 먼저 걸러 보내지만, 여기서도 모양만 남기고
+    나머지는 바로 버린다. 아무것도 저장하지 않고 기록(로그)에도 남기지 않는다 — 그래서 읽기 전용 서버에서도 된다."""
+    try:
+        hints: dict = {}
+        room, notes = scan_mod.convert(scan_mod.strip(raw), hints=hints)
+    except (KeyError, IndexError, TypeError) as e:
+        raise HTTPException(400, f"스캔 파일 모양이 예상과 다릅니다 ({type(e).__name__})") from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    # strip() 이 앱 포장을 이미 벗겼다 — "포장을 풀었습니다" 는 화면에 알릴 필요 없다
+    return {"room": room, "notes": [n for n in notes if "roomData" not in n], "hints": hints}
 
 
 # 판정기·AR 장면 코드의 지문 — 다시 배포해 코드가 바뀌면 같은 주소라도 ETag 가 바뀌어 새 파일을 받게 (#54 리뷰)

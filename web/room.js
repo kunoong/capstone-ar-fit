@@ -1,10 +1,10 @@
-// 방 입력 화면 — 사각형 방과 가구를 입력해 room.json 을, 냉장고를 놓아 placement 를 저장·불러온다.
+// 방 입력 화면 — 방(직접 입력한 사각형 또는 아이폰 스캔)과 가구로 room.json 을, 냉장고를 놓아 placement 를 저장·불러온다.
 // 데이터 변환·검사는 room-data.js, placement-data.js, 여기는 화면만.
 
-import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS } from "./room-data.js";
+import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS, stripScan } from "./room-data.js";
 import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
-  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves,
+  initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves, placeAtScan,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, renderResult, arNotes } from "./verdict-view.js";
 import { conclusion, items as friendlyItems, fixes, measures } from "./result-text.js";
@@ -39,6 +39,8 @@ function loadDraft() {
     const extra = JSON.parse(localStorage.getItem(DRAFT_EXTRA_KEY) ?? "null");
     if (Array.isArray(extra?.alcoves)) draft.alcoves = extra.alcoves;
     if (Array.isArray(extra?.route)) draft.route = extra.route;
+    // 스캔에서 받은 것(고를 문, 지금 냉장고 자리, 알림) — room.json 에는 없는 칸
+    if (extra?.scan && draft.source?.includes("스캔")) draft.scan = extra.scan;
     return draft;
   } catch {
     return null;
@@ -47,7 +49,7 @@ function loadDraft() {
 function saveDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(toRoomJson(state)));
-    localStorage.setItem(DRAFT_EXTRA_KEY, JSON.stringify({ alcoves: state.alcoves ?? [], route: state.route ?? [] }));
+    localStorage.setItem(DRAFT_EXTRA_KEY, JSON.stringify({ alcoves: state.alcoves ?? [], route: state.route ?? [], scan: state.scan ?? null }));
     localStorage.setItem(PLACEMENT_KEY, JSON.stringify(fridge && { id: fridge.id, ...fridge.p }));
   } catch {}
 }
@@ -74,7 +76,9 @@ function drawPlan() {
   svg.replaceChildren(el("title", { id: "plan-title" }, `방 평면도 — 가로 ${state.width}mm, 세로 ${state.depth}mm, 가구 ${state.obstacles.length}개`));
 
   if (state.width > 0 && state.depth > 0) {
-    svg.append(el("rect", { class: "room", x: 0, y: 0, width: state.width, height: state.depth }));
+    svg.append(state.outline
+      ? el("polygon", { class: "room", points: state.outline.map((p) => p.join(",")).join(" ") })
+      : el("rect", { class: "room", x: 0, y: 0, width: state.width, height: state.depth }));
     svg.append(el("text", { class: "dim", x: state.width / 2, y: -40 }, `${state.width}`));
     svg.append(el("text", { class: "dim", x: -40, y: state.depth / 2, transform: `rotate(-90 -40 ${state.depth / 2})` }, `${state.depth}`));
     drawAlcoves(svg);
@@ -239,6 +243,11 @@ function select(i, redraw = true) {
 function syncForm() {
   $("width").value = state.width ?? "";
   $("depth").value = state.depth ?? "";
+  // 스캔한 꺾인 방은 감싸는 크기만 보여 준다 — 가로·세로를 바꾸면 벽 모양과 어긋난다
+  $("width").disabled = $("depth").disabled = Boolean(state.outline);
+  $("outline-note").hidden = !state.outline;
+  $("choice-scan").setAttribute("aria-pressed", String(Boolean(state.scan)));
+  $("choice-manual").setAttribute("aria-pressed", String(!state.scan));
   $("ceiling").value = state.ceiling ?? "";
   for (const input of $("methods").querySelectorAll("input")) {
     input.checked = METHODS.find((m) => m.id === input.value).error === state.measureError;
@@ -265,6 +274,8 @@ function buildMethods() {
 
 // ── 검사 결과와 미리 보기 ──
 function refresh() {
+  followScanSpot();
+  renderScanCard();
   const { errors, warnings } = check(state);
   const list = $("problems");
   list.replaceChildren(
@@ -348,6 +359,7 @@ function buildRoute() {
   const ol = $("route");
   ol.replaceChildren();
   state.route ??= [];
+  buildScanDoors();
   state.route.forEach((r, i) => {
     const li = document.createElement("li");
     const kind = choiceField(r, "kind", Object.entries(ROUTE_KINDS), () => {
@@ -571,7 +583,10 @@ async function chooseProduct(id, p = null) {
       const raw = await fetchProduct(id);
       if (seq !== chooseSeq) return;
       const box = productBox(raw);
-      fridge = { id, raw, box, checked: raw.provenance?.human_checked === true, p: p ?? initialPlacement(box, state, snap) };
+      // 스캔한 방이면 지금 냉장고가 있는 자리에 앞면을 맞춰 놓는다
+      const atScan = p ? null : placeAtScan(state.scan?.fridge, box, state);
+      fridge = { id, raw, box, checked: raw.provenance?.human_checked === true, p: p ?? atScan ?? initialPlacement(box, state, snap) };
+      autoPlaced = atScan ? JSON.stringify(atScan) : null;
     } catch (e) {
       if (seq !== chooseSeq) return;
       fridge = null;
@@ -649,8 +664,12 @@ $("width").addEventListener("input", () => { state.width = num($("width")); refr
 $("depth").addEventListener("input", () => { state.depth = num($("depth")); refresh(); });
 $("ceiling").addEventListener("input", () => { state.ceiling = num($("ceiling")); refresh(); });
 $("add-alcove").addEventListener("click", () => {
-  // 위쪽 벽 가운데에 흔한 냉장고장 크기로 — 줄자로 잰 값으로 고친다
-  (state.alcoves ??= []).push({ name: "냉장고장", side: "위쪽", pos: snap(Math.max((state.width - 950) / 2, 0)), width: 950, depth: 760, top: null });
+  // 위쪽 벽 가운데에 흔한 냉장고장 크기로 — 줄자로 잰 값으로 고친다.
+  // 스캔에서 냉장고가 장 안에 있었으면 그 뒤 벽, 스캔한 냉장고 자리에서 시작
+  const f = state.scan?.fridge;
+  const at = f?.in_alcove && !state.alcoves?.length ? scanAlcoveSpot(f) : null;
+  (state.alcoves ??= []).push({ name: "냉장고장", side: at?.side ?? "위쪽", pos: at?.pos ?? snap(Math.max((state.width - 950) / 2, 0)),
+    width: 950, depth: 760, top: null });
   buildAlcoves();
   refresh();
 });
@@ -691,6 +710,106 @@ $("example").addEventListener("click", async () => {
 $("reset").addEventListener("click", () => {
   if (state.obstacles.length && !confirm("입력한 방과 가구를 지우고 새로 시작할까요?")) return;
   fileName = "room.json";
+  replaceState(newRoom());
+});
+
+// ── 스캔한 주방 (#59) — 아이폰 RoomPlan 파일 → POST /scan → 방. 주소·위치는 stripScan 이 이 기기에서 지운다 ──
+// 스캔한 냉장고 자리에 자동으로 놓은 배치 — 사용자가 옮기기 전까지는 냉장고장을 고칠 때 따라 움직인다
+let autoPlaced = null;
+const BEHIND = { 아래쪽: "위쪽", 위쪽: "아래쪽", 왼쪽: "오른쪽", 오른쪽: "왼쪽" };
+
+function scanAlcoveSpot(f) {
+  const side = BEHIND[f.faces];
+  if (!side) return null;
+  const along = side === "위쪽" || side === "아래쪽" ? f.x : f.y;
+  return { side, pos: snap(along - f.width / 2) };
+}
+
+function followScanSpot() {
+  if (!fridge || !autoPlaced || autoPlaced !== JSON.stringify(fridge.p)) return;
+  const p = placeAtScan(state.scan?.fridge, fridge.box, state);
+  if (!p) return;
+  autoPlaced = JSON.stringify(p);
+  if (autoPlaced !== JSON.stringify(fridge.p)) {
+    fridge.p = p;
+    syncFridge();
+  }
+}
+
+function renderScanCard() {
+  const sc = state.scan;
+  $("scan-card").hidden = !sc;
+  const note = $("alcove-scan-note");
+  note.hidden = !sc?.fridge?.in_alcove;
+  if (!sc) return;
+  const corners = state.outline?.length ?? 4;
+  $("scan-status").textContent = `✓ 스캔한 방 — 모서리 ${corners}개, 가구 ${state.obstacles.length}개, 문 ${sc.doors.length}개` +
+    (sc.fridge && fridge ? ". 지금 냉장고가 있는 자리에 새 냉장고를 놓았어요" : "");
+  $("scan-notes").replaceChildren(...sc.notes.map((t) => el("li", {}, `ⓘ ${t}`)));
+  if (sc.fridge?.in_alcove) {
+    note.textContent = state.alcoves?.length
+      ? "스캔으로는 장 안쪽이 안 보여요. 아래 칸에 줄자로 잰 폭·깊이·위 장 아랫면 높이를 넣으면 냉장고가 장 안으로 따라 들어가요."
+      : "스캔에서 냉장고가 벽 안쪽 칸(냉장고장)에 들어 있었어요. 스캔으로는 장 안쪽이 안 보여서, '냉장고장 추가'를 누르고 줄자로 잰 값을 넣어 주세요.";
+  }
+}
+
+// 스캔의 문 중 냉장고가 지나갈 문을 눌러 반입 경로에 넣는다
+function buildScanDoors() {
+  const box = $("scan-doors");
+  const doors = (state.scan?.doors ?? []).filter((d) => !state.route.some((r) => r.name === `문 ${d.no}`));
+  box.hidden = !doors.length;
+  box.replaceChildren(...(doors.length ? [el("span", { class: "hint" }, "스캔한 문:")] : []), ...doors.map((d) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: `+ 문 ${d.no} (${d.side} 벽, ${d.width}mm)` });
+    b.title = "스캔의 문 폭은 문틀 안쪽 폭과 다를 수 있어요 — 줄자로 재서 고쳐 주세요";
+    b.addEventListener("click", () => {
+      state.route.push({ kind: "door", name: `문 ${d.no}`, width: d.width, height: d.height ?? null });
+      buildRoute();
+      refresh();
+    });
+    return b;
+  }));
+}
+
+async function openScan(file) {
+  $("scan-card").hidden = false;
+  $("scan-status").textContent = `${file.name} 을 읽는 중…`;
+  try {
+    let raw;
+    try {
+      raw = JSON.parse(await file.text());
+    } catch {
+      throw new Error("JSON 파일이 아닙니다");
+    }
+    const shape = stripScan(raw);          // 여기서 주소·위치를 버린다 — 아래 fetch 에는 모양만 간다
+    const r = await fetch("/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(shape) });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 404 || r.status === 405 ? "판정 서버(uvicorn)로 열어야 스캔을 바꿀 수 있습니다" : body.detail ?? `서버 응답 ${r.status}`);
+    const { state: next, notes } = fromRoomJson(body.room);
+    next.scan = { doors: body.hints?.doors ?? [], fridge: body.hints?.fridge ?? null, notes: [...(body.notes ?? []), ...notes] };
+    fileName = "room.json";
+    autoPlaced = null;
+    replaceState(next);
+    const p = fridge && placeAtScan(next.scan.fridge, fridge.box, state);
+    if (p) {
+      autoPlaced = JSON.stringify(p);
+      setFridge(p);
+    }
+  } catch (e) {
+    $("scan-status").textContent = `✕ 스캔 파일을 열지 못했습니다 — ${e.message}`;
+  }
+}
+
+$("choice-scan").addEventListener("click", () => $("scan-file").click());
+$("scan-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (file) openScan(file);
+  e.target.value = "";
+});
+$("choice-manual").addEventListener("click", () => {
+  if (!state.scan && !state.outline) return;
+  if (!confirm("스캔한 방을 지우고 직접 입력으로 새로 시작할까요?")) return;
+  fileName = "room.json";
+  autoPlaced = null;
   replaceState(newRoom());
 });
 

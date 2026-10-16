@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="icon" href="ar.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="app">
@@ -46,14 +47,20 @@
   <!-- ② 자리 정하기 -->
   <section id="step-place" class="step" data-step="2" aria-labelledby="h-place" hidden>
     <h2 id="h-place">놓을 자리를 알려 주세요</h2>
-    <p class="lead">방 크기와 가구를 넣고, 냉장고를 끌어서 놓으세요. 놓는 대로 바로 판정해요.</p>
+    <p class="lead">아이폰으로 스캔한 파일을 열거나, 방 크기와 가구를 직접 넣으세요. 냉장고를 끌어서 놓는 대로 바로 판정해요.</p>
     <div class="choices" role="group" aria-label="자리를 알려 주는 방법">
-      <button class="choice" type="button" disabled aria-pressed="false">
+      <button id="choice-scan" class="choice" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 12h8"/></svg>
-        <b>스캔한 주방</b><small>다음 업데이트</small></button>
-      <button class="choice" type="button" aria-pressed="true">
+        <b>스캔한 주방</b><small>아이폰 LiDAR 파일</small></button>
+      <button id="choice-manual" class="choice" type="button" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 9v3M11 9v3M15 9v3M19 9v3"/></svg>
         <b>직접 입력</b><small>줄자로 잰 숫자</small></button>
+    </div>
+    <input id="scan-file" type="file" accept=".json,application/json" hidden>
+    <div id="scan-card" class="card scan-card" hidden aria-live="polite">
+      <p id="scan-status" class="scan-status"></p>
+      <p class="hint">스캔 파일의 집 주소·위치(위도·경도)·방 이름·사진은 이 기기에서 지우고, 벽·문·가구의 모양만 서버로 보내요. 서버는 아무것도 저장하지 않아요.</p>
+      <details class="more"><summary>변환하면서 알게 된 것</summary><ul id="scan-notes" class="notes"></ul></details>
     </div>
 
     <div class="layout">
@@ -78,6 +85,7 @@
           <h3 id="h-alcove">냉장고장이 있으면 — 줄자로 세 곳만 재 주세요</h3>
           <p class="hint">벽보다 뒤로 들어간 냉장고 자리예요. 폭·깊이·위 장 아랫면 높이를 재서 넣으면 그 값으로 판정해요.
             시작 위치는 위·아래 벽이면 왼쪽 끝부터, 왼쪽·오른쪽 벽이면 위쪽 끝부터 잰 거리예요.</p>
+          <p id="alcove-scan-note" class="scan-hint" hidden></p>
           <ul id="alcoves" class="rows"></ul>
           <button id="add-alcove" type="button">냉장고장 추가</button>
         </section>
@@ -86,6 +94,7 @@
           <h3 id="h-route">들어오는 길</h3>
           <p class="hint">현관에서 이 방까지 냉장고가 지나가는 곳을 순서대로 적어요. 모든 곳을 지나가야 들어와요.
             문·복도는 문틀 안쪽 폭, 꺾이는 곳은 들어오는 복도 폭과 나가는 복도 폭이에요.</p>
+          <div id="scan-doors" class="row" hidden></div>
           <ol id="route" class="rows"></ol>
           <div class="row">
             <button type="button" data-add-route="door">+ 문</button>
@@ -102,6 +111,7 @@
             <label>천장 높이 <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="모름"> mm</label>
           </div>
           <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
+          <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요. 직접 입력하려면 위에서 '직접 입력'을 고르세요.</p>
           <h4>측정 방식</h4>
           <div id="methods" class="row"></div>
           <p id="error-note" class="hint"></p>

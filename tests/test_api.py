@@ -18,6 +18,26 @@ SAMPLES = REPO / "examples" / "samples"
 client = TestClient(app)
 
 
+def test_스캔을_room_json_으로_바꾸고_아무것도_남기지_않는다(monkeypatch):
+    # #59: 웹 화면의 "스캔한 주방" — 판정기처럼 저장하지 않으니 읽기 전용 서버에서도 된다
+    from test_scan import ALCOVE_DOOR, ENTRY_DOOR, FRIDGE_FRONT, KITCHEN_FLOOR, KITCHEN_WALLS, make_room
+    monkeypatch.setenv("ARFIT_READONLY", "1")
+    scan = make_room(KITCHEN_WALLS, KITCHEN_FLOOR, size=(3.6, 3.0), objects=[FRIDGE_FRONT], doors=[ALCOVE_DOOR, ENTRY_DOOR])
+    scan["address"] = "서울시 어딘가"
+    r = client.post("/scan", json=scan)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["room"]["walls"] == [[0, 0], [3600, 0], [3600, 3000], [0, 3000]]
+    assert body["hints"]["fridge"]["faces"] == "아래쪽"
+    assert any("냉장고장 입구" in n for n in body["notes"])
+    assert "서울" not in r.text
+
+
+def test_스캔이_아니면_400():
+    r = client.post("/scan", json={"hello": 1})
+    assert r.status_code == 400 and "RoomPlan" in r.json()["detail"]
+
+
 @pytest.fixture(autouse=True)
 def fresh_db(tmp_path):
     # 테스트마다 빈 DB 에 샘플 두 개만 — data/products.db 는 건드리지 않는다

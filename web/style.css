@@ -207,7 +207,8 @@ body.app {
 .app .live-chip.warn { color: var(--warn); background: var(--warn-bg); }
 .app .live-chip.fail { color: var(--fail); background: var(--fail-bg); }
 .app .fridge-card .segmented { margin-top: 8px; }
-.app .layout { display: grid; gap: 4px; }
+.app .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.app .layout > * { min-width: 0; }
 @media (min-width: 960px) {
   .app .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .app .plan-col { position: sticky; top: 8px; }
@@ -260,3 +261,8 @@ body.app {
 svg .contact circle { fill: var(--fail); stroke: var(--card); stroke-width: 12; }
 svg .contact .bubble { fill: var(--fail); }
 svg .contact text { fill: #fff; font-size: 70px; font-weight: 700; text-anchor: middle; }
+.app .scan-card { border-color: var(--pass); }
+.app .scan-status { margin: 0 0 6px; font-weight: 600; }
+.app .scan-hint { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--warn); }
+.app #scan-doors { align-items: center; margin-bottom: 8px; }
+.app input:disabled { opacity: .6; }
