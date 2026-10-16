@@ -15,7 +15,7 @@ export function newRoom() {
 // 화면에서는 "어느 벽에, 벽을 따라 어디서부터, 폭, 깊이, 위 장 아랫면 높이" 로 받는다 — 줄자로 재기 쉬운 값.
 // room.json 에는 판정기가 받는 rect [x, y, 폭(x), 깊이(y)] 로 쓴다. 방 밖에 붙은 칸이라 좌표가 음수일 수 있다
 export const SIDES = ["위쪽", "아래쪽", "왼쪽", "오른쪽"];
-const SNAP_TO_WALL = 25;   // 불러올 때 벽에서 이만큼 안이면 붙은 것으로 본다 (스캔 오차, 판정기 허용 20mm 보다 조금 넉넉히)
+const ALCOVE_GAP = 20;   // 판정기(judge.add_alcoves)와 같은 기준 — 방에서 이만큼 안이면 붙은 자리로 받는다
 
 export function alcoveRect(a, W, D) {
   switch (a.side) {
@@ -27,14 +27,21 @@ export function alcoveRect(a, W, D) {
   }
 }
 
-// rect → { side, pos, width, depth }. 어느 벽에도 붙어 있지 않으면 null
+// rect → { shape: { side, pos, width, depth } | null, note }. 방 밖으로 가장 많이 나간 쪽 벽에 붙인다.
+// 판정기처럼 방에서 20mm 안이면 받는다: 틈은 메워 벽에 붙이고(알림), 방 쪽으로 겹친 부분은 이미 방이라 뺀다
 export function alcoveFromRect([x, y, w, d], W, D) {
-  const near = (a, b) => Math.abs(a - b) <= SNAP_TO_WALL;
-  if (near(y + d, 0)) return { side: "위쪽", pos: x, width: w, depth: d };
-  if (near(y, D)) return { side: "아래쪽", pos: x, width: w, depth: d };
-  if (near(x + w, 0)) return { side: "왼쪽", pos: y, width: d, depth: w };
-  if (near(x, W)) return { side: "오른쪽", pos: y, width: d, depth: w };
-  return null;
+  const lateral = (a0, a1, size) => Math.min(a1, size) - Math.max(a0, 0);     // 벽을 따라 겹치는 길이
+  const cands = [
+    { side: "위쪽", out: -y, gap: -(y + d), along: lateral(x, x + w, W), shape: (o) => ({ pos: x, width: w, depth: o }) },
+    { side: "아래쪽", out: y + d - D, gap: y - D, along: lateral(x, x + w, W), shape: (o) => ({ pos: x, width: w, depth: o }) },
+    { side: "왼쪽", out: -x, gap: -(x + w), along: lateral(y, y + d, D), shape: (o) => ({ pos: y, width: d, depth: o }) },
+    { side: "오른쪽", out: x + w - W, gap: x - W, along: lateral(y, y + d, D), shape: (o) => ({ pos: y, width: d, depth: o }) },
+  ].filter((c) => c.out > 0 && c.along > 0);
+  if (!cands.length) return { shape: null, note: "방 안에 있어 냉장고장으로 불러오지 않았습니다 (가구로 넣어 주세요)" };
+  const c = cands.reduce((a, b) => (b.out * b.along > a.out * a.along ? b : a));
+  if (c.gap > ALCOVE_GAP) return { shape: null, note: `방에서 ${Math.round(c.gap)}mm 떨어져 있어 불러오지 않았습니다 (판정기는 ${ALCOVE_GAP}mm 까지 받음)` };
+  const note = c.gap > 0 ? `${c.side} 벽과 ${Math.round(c.gap)}mm 틈이 있어 메워서 붙였습니다` : "";
+  return { shape: { side: c.side, ...c.shape(c.out) }, note };
 }
 
 // ── 반입 경로(route #46) — 현관에서 이 방까지 냉장고가 지나가는 곳, 순서대로 ──
@@ -121,10 +128,10 @@ export function fromRoomJson(raw) {
   (raw.alcoves ?? []).forEach((a, i) => {
     const r = (a.rect ?? []).map(Number);
     if (r.length !== 4 || r.some((v) => !Number.isFinite(v))) throw new Error(`alcoves[${i}] 의 rect 가 [x, y, 폭, 깊이] 가 아닙니다`);
-    const shape = alcoveFromRect([r[0] - x0, r[1] - y0, r[2], r[3]], x1 - x0, y1 - y0);
+    const { shape, note } = alcoveFromRect([r[0] - x0, r[1] - y0, r[2], r[3]], x1 - x0, y1 - y0);
     const name = String(a.name ?? "냉장고장");
-    if (!shape) return notes.push(`${name}이(가) 방 벽에 붙어 있지 않아 불러오지 않았습니다`);
-    alcoves.push({ name, ...shape, top: a.top ?? null });
+    if (note) notes.push(`${name}: ${note}`);
+    if (shape) alcoves.push({ name, ...shape, top: a.top ?? null });
   });
   const route = (raw.route ?? []).map((r, i) => {
     if (!(r?.kind in ROUTE_KINDS)) throw new Error(`route[${i}].kind 는 door / hall / corner 중 하나여야 합니다`);
@@ -163,7 +170,7 @@ export function check(state) {
     const label = a.name || `냉장고장 ${i + 1}`;
     const wall = a.side === "위쪽" || a.side === "아래쪽" ? state.width : state.depth;
     if (!(a.width > 0 && a.depth > 0)) errors.push(`${label}: 폭·깊이는 0보다 커야 합니다`);
-    else if (!Number.isFinite(a.pos)) errors.push(`${label}: 벽을 따라 위치가 숫자가 아닙니다`);
+    else if (!Number.isFinite(a.pos)) errors.push(`${label}: 시작 위치(벽 끝에서 잰 거리)를 적어 주세요`);
     // 판정기는 방에 붙지 않은 자리를 거절한다 — 벽 길이 밖으로 다 나가면 안 붙는다
     else if (a.pos + a.width <= 0 || a.pos >= wall) errors.push(`${label}: ${a.side} 벽(0~${wall}mm) 밖에 있어 방에 붙지 않습니다`);
     else if (a.pos < 0 || a.pos + a.width > wall) warnings.push(`${label}이(가) ${a.side} 벽 끝을 넘어갑니다`);

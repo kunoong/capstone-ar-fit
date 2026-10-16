@@ -90,3 +90,23 @@ export function renderResult(verdict, { overall, checks, notes }) {
   ];
   notes.replaceChildren(...lines.map(([cls, t]) => Object.assign(document.createElement("li"), { className: cls, textContent: t })));
 }
+
+// AR 링크 아래 안내 — AR 에 무엇이 나오고 무엇이 안 나오는지, 이 판정에서 AR 이 판정과 달라 보일 수 있는 곳
+const BODY_RULES = ["본체", "설치 여유", "위 여유"];
+export function arNotes(verdict) {
+  const notes = [
+    "AR 에는 냉장고(본체·설치 여유·위 여유 중 가장 나쁜 결과 색), 설치 여유(바닥 띠), 문이 도는 영역·서랍(바닥 판)이 나옵니다. "
+    + "반입 경로·방 벽·가구는 나오지 않습니다. 냉장고 앞면이 나를 보게 놓이니, 실제 자리에 맞춰 끌고 돌리세요.",
+  ];
+  if (verdict?.meta?.product_size && verdict.meta.product_size.height == null) {
+    notes.push("이 제품은 도면에 높이가 없어 AR 상자를 1.8m 로 그립니다 — 실제 높이와 다를 수 있습니다.");
+  }
+  const checks = verdict?.checks ?? [];
+  const bodyWorst = worst(checks.filter((c) => BODY_RULES.includes(c.rule)).map((c) => c.outcome));
+  const route = checks.filter((c) => c.rule.startsWith("반입") && (c.outcome === "실패" || c.outcome === "경계"));
+  if (route.length && bodyWorst === "통과") {
+    notes.push(`${route.map((c) => c.rule.replace("반입 — ", "")).join("·")}에서 막혀 판정은 "${verdict.overall}" 이지만, `
+      + "AR 상자는 놓인 자리만 보여 줘서 흰색입니다.");
+  }
+  return notes;
+}

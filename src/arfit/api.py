@@ -70,30 +70,31 @@ class BodyLimit:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         length = dict(scope["headers"]).get(b"content-length")
-        if length is not None and length.isdigit() and int(length) > self.max_bytes:
-            return await self._reject(send)
-        seen, started = 0, False
-
-        async def counted_receive():
-            # Content-Length 없이 조각조각 오는 몸통도 센다
-            nonlocal seen
+        if length is not None:
+            if length.isdigit() and int(length) > self.max_bytes:
+                return await self._reject(send)
+            return await self.app(scope, receive, send)
+        if scope["method"] in ("GET", "HEAD", "OPTIONS", "DELETE"):
+            return await self.app(scope, receive, send)
+        # 길이를 안 밝히고(chunked) 조각으로 오는 몸통은 상한까지만 먼저 읽어 둔다.
+        # 읽는 도중에 예외를 던지면 FastAPI 가 "몸통을 못 읽음" 400 으로 바꿔 버려서, 앱에 넘기기 전에 413 으로 끊는다
+        messages, seen = [], 0
+        while True:
             message = await receive()
-            if message["type"] == "http.request":
-                seen += len(message.get("body", b""))
-                if seen > self.max_bytes:
-                    raise _TooLarge
-            return message
+            messages.append(message)
+            if message["type"] != "http.request":
+                break
+            seen += len(message.get("body", b""))
+            if seen > self.max_bytes:
+                return await self._reject(send)
+            if not message.get("more_body"):
+                break
 
-        async def tracked_send(message):
-            nonlocal started
-            started = started or message["type"] == "http.response.start"
-            await send(message)
+        async def replay():
+            # 읽어 둔 조각을 순서대로 다시 건네고, 다 건넨 뒤에는 원래 receive 로 (연결 끊김 알림 등)
+            return messages.pop(0) if messages else await receive()
 
-        try:
-            await self.app(scope, counted_receive, tracked_send)
-        except _TooLarge:
-            if not started:
-                await self._reject(send)
+        await self.app(scope, replay, send)
 
     async def _reject(self, send):
         body = json.dumps({"detail": f"요청이 너무 큽니다 (최대 {self.max_bytes // 1000}KB)"}, ensure_ascii=False).encode()
@@ -101,9 +102,6 @@ class BodyLimit:
                     "headers": [(b"content-type", b"application/json; charset=utf-8"), (b"content-length", str(len(body)).encode())]})
         await send({"type": "http.response.body", "body": body})
 
-
-class _TooLarge(Exception):
-    pass
 
 
 app = FastAPI(title="arfit 판정 API", description="가전이 들어가는지, 문을 끝까지 열 수 있는지 판정한다.")
@@ -203,6 +201,9 @@ def post_judge(req: JudgeRequest, db: ProductDB = Depends(get_db)):
     return _run_judge(_product_of(req, db), req)
 
 
+# 판정기·AR 장면 코드의 지문 — 다시 배포해 코드가 바뀌면 같은 주소라도 ETag 가 바뀌어 새 파일을 받게 (#54 리뷰)
+CODE_VERSION = hashlib.sha256(b"".join(f.read_bytes() for f in sorted(pathlib.Path(__file__).parent.glob("*.py")))).hexdigest()[:12]
+
 _ar_cache: OrderedDict[str, bytes] = OrderedDict()
 _ar_lock = threading.Lock()          # 요청은 여러 스레드에서 처리된다 — 캐시를 고치는 동안은 한 번에 하나만
 AR_CACHE_SIZE = 32
@@ -226,7 +227,7 @@ def ar_usdz(req: str, request: Request, db: ProductDB = Depends(get_db)):
     except (ValueError, ValidationError) as e:
         raise HTTPException(400, "req 를 읽지 못했습니다 — POST /judge 몸통 JSON 을 base64url 로 감싸 주세요") from e
     product = _product_of(body, db)
-    key = hashlib.sha256(json.dumps([product, body.room, body.placement], sort_keys=True,
+    key = hashlib.sha256(json.dumps([CODE_VERSION, product, body.room, body.placement], sort_keys=True,
                                     ensure_ascii=False).encode()).hexdigest()[:32]
     headers = {"ETag": f'"{key}"', "Cache-Control": "no-cache",
                "Content-Disposition": 'inline; filename="arfit.usdz"'}
