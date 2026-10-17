@@ -1,17 +1,19 @@
 :root {
   --bg: #fafaf8; --fg: #1a1d1f; --muted: #5c6166; --line: #d8d8d2; --card: #fff;
   --pass: #1f5fae; --pass-bg: #e6effa;
-  --warn: #8a5f00; --warn-bg: #fbf0d4;
-  --fail: #b3261e; --fail-bg: #fbe3e1;
+  --warn: #ad5317; --warn-bg: #fcefe6;
+  --fail: #7f1d1d; --fail-bg: #f9e7e7;
   --room: #f0f0ec; --obstacle: #c9c9c4; --body: #1a1d1f;
+  --wall: #4a4d52; --obstacle-line: #9a9ea3;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15171a; --fg: #ececea; --muted: #a0a5aa; --line: #34383d; --card: #1d2024;
     --pass: #7db2f2; --pass-bg: #1b2a3d;
-    --warn: #e6b94d; --warn-bg: #3a2f10;
-    --fail: #f2837c; --fail-bg: #3e1d1b;
+    --warn: #f5ba26; --warn-bg: #3a2f10;
+    --fail: #f0606a; --fail-bg: #3e1d1b;
     --room: #23262a; --obstacle: #4a4d52; --body: #ececea;
+    --wall: #9a9ea3; --obstacle-line: #6b6f75;
   }
 }
 * { box-sizing: border-box; }
@@ -47,15 +49,17 @@ main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); ga
 .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .notes .important { color: var(--fg); font-size: 14px; }
 
-svg .room { fill: var(--room); stroke: var(--fg); stroke-width: 20; }
-svg .obstacle { fill: var(--obstacle); }
+/* 평면도 선 3단계: 벽(채운 띠) > 가구·냉장고 > 문 호·치수 — 건축 도면처럼 (docs/10) */
+svg .wall { fill: none; stroke: var(--wall); stroke-width: 140; stroke-linejoin: miter; }  /* 방 바깥쪽 절반만 보인다 — 안쪽은 .room 이 덮음 */
+svg .room { fill: var(--room); stroke: var(--wall); stroke-width: 12; }
+svg .obstacle { fill: var(--obstacle); stroke: var(--obstacle-line); stroke-width: 10; }
 svg .body { fill: var(--body); fill-opacity: .85; }
 svg .clearance { fill: none; stroke: var(--muted); stroke-width: 6; stroke-dasharray: 24 18; }
-svg .sweep { fill-opacity: .18; stroke-width: 6; }
+svg .sweep { fill-opacity: .12; stroke-width: 6; }
 svg .sweep.pass { fill: var(--pass); stroke: var(--pass); }
 svg .sweep.warn { fill: var(--warn); stroke: var(--warn); }
 svg .sweep.fail { fill: var(--fail); stroke: var(--fail); }
-svg text { font-size: 90px; fill: var(--fg); text-anchor: middle; }
+svg text { font-size: 90px; fill: var(--fg); text-anchor: middle; paint-order: stroke; stroke: var(--card); stroke-width: 18px; stroke-linejoin: round; }
 svg text.door { font-size: 80px; font-weight: 700; }
 svg text.door.pass { fill: var(--pass); } svg text.door.warn { fill: var(--warn); } svg text.door.fail { fill: var(--fail); }
 
@@ -104,7 +108,7 @@ svg .floating .obstacle { fill: var(--obstacle); fill-opacity: .35; stroke: var(
 .segmented button:last-child { border-radius: 0 8px 8px 0; }
 .segmented button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
 svg .fridge { cursor: grab; touch-action: none; }
-svg .fridge-body { fill: var(--pass-bg); stroke: var(--pass); stroke-width: 12; }
+svg .fridge-body { fill: var(--pass-bg); stroke: var(--pass); stroke-width: 16; }
 svg .fridge-front { stroke: var(--pass); stroke-width: 40; }
 svg .fridge-anchor { fill: var(--fail); }
 svg .fridge text { fill: var(--pass); font-weight: 600; }
@@ -135,16 +139,19 @@ svg .alcove text { font-size: 70px; fill: var(--muted); }
 #ar-note[hidden] { display: none; }
 
 /* ── 단계 흐름 화면 (#59 화면 시안) — body.app 에만 ──
-   색은 판정에만: 통과 파랑·확인 주황·실패 빨강 (빨강·초록 대신 — 색약도 구분). 휴대폰(390px) 먼저 */
+   색은 판정에만: 통과 파랑·확인 주황·실패 진한 빨강. 주황과 빨강은 밝기를 크게 벌려 녹색약에서도 구분된다
+   (색차 15 이상, 글자 대비 4.5 이상 — docs/10_화면_다듬기.md). 휴대폰(390px) 먼저 */
 body.app {
   --bg: #f6f6f3; --fg: #16181d; --muted: #5d6169; --line: #e2e2dc; --card: #fff;
-  --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #a15c07; --warn-bg: #fdf3e2; --fail: #b42318; --fail-bg: #fdecea;
-  font-family: "IBM Plex Sans KR", system-ui, "Malgun Gothic", sans-serif;
+  --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #ad5317; --warn-bg: #fcefe6; --fail: #7f1d1d; --fail-bg: #f9e7e7;
+  font-family: "Pretendard", system-ui, "Malgun Gothic", sans-serif;
+  font-variant-numeric: tabular-nums;  /* mm 숫자가 세로로 줄 맞게 — Pretendard 숫자는 기본이 비례폭 */
+  letter-spacing: -0.01em;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.app {
     --bg: #131417; --fg: #ececea; --muted: #a0a5aa; --line: #2e3136; --card: #1c1e22;
-    --pass: #8fb0ff; --pass-bg: #19233b; --warn: #f0b45a; --warn-bg: #352812; --fail: #ff8a80; --fail-bg: #3a1c1a;
+    --pass: #8fb0ff; --pass-bg: #19233b; --warn: #f5ba26; --warn-bg: #352812; --fail: #f0606a; --fail-bg: #3a1c1a;
   }
 }
 .app .app-bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px 8px; border: 0; max-width: 1100px; margin: 0 auto; }
@@ -260,7 +267,7 @@ body.app {
 .app .notes { margin-top: 10px; }
 svg .contact circle { fill: var(--fail); stroke: var(--card); stroke-width: 12; }
 svg .contact .bubble { fill: var(--fail); }
-svg .contact text { fill: #fff; font-size: 70px; font-weight: 700; text-anchor: middle; }
+svg .contact text { fill: #fff; font-size: 70px; font-weight: 700; text-anchor: middle; stroke: none; }
 .app .scan-card { border-color: var(--pass); }
 .app .scan-status { margin: 0 0 6px; font-weight: 600; }
 .app .scan-hint { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--warn); }
