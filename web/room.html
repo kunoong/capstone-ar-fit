@@ -68,15 +68,18 @@
         <div id="plan-slot-place" class="card plan-card">
           <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
         </div>
-        <p class="hint">가구와 냉장고를 끌어서 옮길 수 있어요 (10mm 단위). 위쪽 벽이 y = 0 이에요.</p>
+        <p class="hint">냉장고와 가구를 손가락으로 끌어서 옮겨요. 아래 버튼으로 냉장고를 돌려요.</p>
         <p id="live-chip" class="live-chip" hidden></p>
         <div id="fridge-fields" class="card fridge-card" hidden>
-          <div class="row">
-            <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
-            <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
-          </div>
           <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
-          <p id="fridge-note" class="hint"></p>
+          <details class="more">
+            <summary>숫자로 옮기기</summary>
+            <div class="row">
+              <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
+              <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
+            </div>
+            <p id="fridge-note" class="hint"></p>
+          </details>
         </div>
       </div>
 
@@ -103,8 +106,8 @@
           </div>
         </section>
 
-        <details class="card more" open>
-          <summary>방 크기 · 가구</summary>
+        <details id="room-details" class="card more">
+          <summary id="room-summary">방 크기 · 가구</summary>
           <div class="row">
             <label>가로 (x) <input id="width" type="number" min="1" step="10" inputmode="numeric"> mm</label>
             <label>세로 (y) <input id="depth" type="number" min="1" step="10" inputmode="numeric"> mm</label>
@@ -112,7 +115,7 @@
           </div>
           <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
           <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요. 직접 입력하려면 위에서 '직접 입력'을 고르세요.</p>
-          <h4>측정 방식</h4>
+          <h4>어떻게 쟀나요</h4>
           <div id="methods" class="row"></div>
           <p id="error-note" class="hint"></p>
           <h4>가구</h4>
@@ -132,7 +135,7 @@
             </select>
             <button id="add" type="button">가구 추가</button>
           </div>
-          <p class="hint">단위 mm. x, y 는 가구의 왼쪽 위 모서리. 아랫면은 상부장처럼 공중에 뜬 가구만 적고(비우면 바닥), 윗면을 비우면 천장까지 막는다고 봐요.</p>
+          <p class="hint">단위는 mm 예요. 위치(x, y)는 평면도 왼쪽 위에서 가구 왼쪽 위 모서리까지예요. 상부장처럼 떠 있는 가구만 아랫면 높이를 적고, 천장까지 닿지 않는 가구는 윗면 높이를 적어요.</p>
         </details>
 
         <ul id="problems" class="problems" aria-live="polite"></ul>
@@ -189,9 +192,10 @@
           <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
           <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
           <ul id="ar-note" class="notes" hidden></ul>
-          <ul id="notes" class="notes"></ul>
+          <ul id="plain-notes" class="notes"></ul>
           <details class="more">
             <summary>판정기 원문</summary>
+            <ul id="notes" class="notes"></ul>
             <div id="overall" class="overall" hidden></div>
             <ul id="checks" class="checks"></ul>
           </details>

@@ -1,13 +1,13 @@
 // 방 입력 화면 — 방(직접 입력한 사각형 또는 아이폰 스캔)과 가구로 room.json 을, 냉장고를 놓아 placement 를 저장·불러온다.
 // 데이터 변환·검사는 room-data.js, placement-data.js, 여기는 화면만.
 
-import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS, stripScan } from "./room-data.js";
+import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS, stripScan, TAPE_ERROR } from "./room-data.js";
 import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
   initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves, placeAtScan,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, renderResult, arNotes } from "./verdict-view.js";
-import { conclusion, items as friendlyItems, fixes, measures } from "./result-text.js";
+import { conclusion, items as friendlyItems, fixes, measures, plain } from "./result-text.js";
 
 const SNAP = 10;
 const DRAFT_KEY = "arfit.room.draft";
@@ -17,6 +17,8 @@ const EXAMPLE = "../examples/samples/room_kitchen.json";
 const PRODUCT_DIR = "../examples/samples/";
 
 const $ = (id) => document.getElementById(id);
+// 화면(HTML) 요소 — verdict-view.js 의 el() 은 평면도용 SVG 요소를 만들어서, 목록·글에 쓰면 보이지 않는다
+const html = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 let state = loadDraft() ?? newRoom();
 let selected = -1;
 let fileName = "room.json";
@@ -113,7 +115,8 @@ function drawFridge(svg, [x0, y0, x1, y1]) {
   g.append(el("line", { class: "fridge-front", x1: front[0], y1: front[1], x2: front[2], y2: front[3] }));
   g.append(el("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 20 }, box.model));
   g.append(el("text", { class: "dim", x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 70 }, `문 쪽 ${frontSide(p.rotation)}`));
-  g.append(el("circle", { class: "fridge-anchor", cx: p.x, cy: p.y, r: 30 }));
+  // x, y 가 가리키는 점 — 자리 정하기에서만. 결과 화면의 점은 "문이 닿는 곳" 하나뿐이어야 헷갈리지 않는다 (#68)
+  if ($("step-result").hidden) g.append(el("circle", { class: "fridge-anchor", cx: p.x, cy: p.y, r: 30 }));
   svg.append(g);
 }
 
@@ -254,8 +257,8 @@ function syncForm() {
   }
   const known = METHODS.some((m) => m.error === state.measureError);
   $("error-note").textContent = known
-    ? `measure_error = ${state.measureError}mm — 판정할 때 이만큼 오차가 있다고 보고 경계를 넓힙니다.`
-    : `불러온 파일의 measure_error ${state.measureError}mm 를 그대로 쓰고 있습니다. 방식을 고르면 바뀝니다.`;
+    ? `재는 방법에 따라 ${state.measureError}mm 쯤 틀릴 수 있다고 보고, 그 안이면 "확인"으로 알려 드려요.`
+    : `불러온 파일대로 ${state.measureError}mm 쯤 틀릴 수 있다고 보고 판정해요. 재는 방법을 고르면 바뀌어요.`;
 }
 
 function buildMethods() {
@@ -276,6 +279,8 @@ function buildMethods() {
 function refresh() {
   followScanSpot();
   renderScanCard();
+  // 접어 둔 "방 크기 · 가구" 제목에 지금 값을 — 펼치지 않아도 무엇이 들어 있는지 보이게 (#68)
+  $("room-summary").textContent = `방 크기 · 가구 — ${state.outline ? "스캔한 방" : `${state.width ?? "?"} × ${state.depth ?? "?"}mm`}, 가구 ${state.obstacles.length}개`;
   const { errors, warnings } = check(state);
   const list = $("problems");
   list.replaceChildren(
@@ -463,6 +468,8 @@ async function sendJudge() {
   if (judging.next) return sendJudge();
   if (judging.verdict) renderResult(judging.verdict, { overall: $("overall"), checks: $("checks"), notes: $("notes") });
   else for (const id of ["overall", "checks", "notes"]) $(id).replaceChildren();
+  // 판정기 안내 중 사용자에게 쓸모 있는 것(도면과 제품 페이지 크기 차이 등)만 밖에. 오차·추정값 같은 개발용 줄은 "판정기 원문" 안에
+  $("plain-notes").replaceChildren(...(judging.verdict?.meta?.notes ?? []).map((t) => html("li", { className: "important", textContent: `ⓘ ${plain(t)}` })));
   $("overall").hidden = !judging.verdict;
   showArLink(judging.verdict ? judging.arHref : null);
   renderFriendly();
@@ -497,7 +504,7 @@ function showJudgeStatus(text, level = "") {
   if (level === "fail") {
     $("overall").hidden = true;
     showArLink(null);
-    for (const id of ["checks", "notes"]) $(id).replaceChildren();
+    for (const id of ["checks", "notes", "plain-notes"]) $(id).replaceChildren();
     judging.verdict = null;
     renderFriendly();
   }
@@ -528,7 +535,7 @@ function syncFridge() {
   $("py").value = p.y;
   for (const b of $("rotations").children) b.setAttribute("aria-pressed", String(Number(b.dataset.rotation) === p.rotation));
   $("fridge-note").textContent = `${box.maker} ${box.model} — 폭 ${box.w} × 깊이 ${box.d}mm (문 포함). ` +
-    `x, y 는 냉장고 뒷면 왼쪽 모서리(평면도의 빨간 점)입니다. 문 쪽: ${frontSide(p.rotation)}.` +
+    `x, y 는 냉장고 뒷면 왼쪽 모서리(평면도의 작은 점)예요. 문 쪽: ${frontSide(p.rotation)}.` +
     (checked ? "" : " ⚠ 확인 전 — 사람이 도면과 아직 대조하지 않은 제품이라 치수가 틀릴 수 있습니다.");
 }
 
@@ -745,7 +752,7 @@ function renderScanCard() {
   const corners = state.outline?.length ?? 4;
   $("scan-status").textContent = `✓ 스캔한 방 — 모서리 ${corners}개, 가구 ${state.obstacles.length}개, 문 ${sc.doors.length}개` +
     (sc.fridge && fridge ? ". 지금 냉장고가 있는 자리에 새 냉장고를 놓았어요" : "");
-  $("scan-notes").replaceChildren(...sc.notes.map((t) => el("li", {}, `ⓘ ${t}`)));
+  $("scan-notes").replaceChildren(...sc.notes.map((t) => html("li", { textContent: `ⓘ ${t}` })));
   if (sc.fridge?.in_alcove) {
     note.textContent = state.alcoves?.length
       ? "스캔으로는 장 안쪽이 안 보여요. 아래 칸에 줄자로 잰 폭·깊이·위 장 아랫면 높이를 넣으면 냉장고가 장 안으로 따라 들어가요."
@@ -758,7 +765,7 @@ function buildScanDoors() {
   const box = $("scan-doors");
   const doors = (state.scan?.doors ?? []).filter((d) => !state.route.some((r) => r.name === `문 ${d.no}`));
   box.hidden = !doors.length;
-  box.replaceChildren(...(doors.length ? [el("span", { class: "hint" }, "스캔한 문:")] : []), ...doors.map((d) => {
+  box.replaceChildren(...(doors.length ? [html("span", { className: "hint", textContent: "스캔한 문:" })] : []), ...doors.map((d) => {
     const b = Object.assign(document.createElement("button"), { type: "button", textContent: `+ 문 ${d.no} (${d.side} 벽, ${d.width}mm)` });
     b.title = "스캔의 문 폭은 문틀 안쪽 폭과 다를 수 있어요 — 줄자로 재서 고쳐 주세요";
     b.addEventListener("click", () => {
@@ -806,6 +813,7 @@ $("scan-file").addEventListener("change", (e) => {
   e.target.value = "";
 });
 $("choice-manual").addEventListener("click", () => {
+  $("room-details").open = true;
   if (!state.scan && !state.outline) return;
   if (!confirm("스캔한 방을 지우고 직접 입력으로 새로 시작할까요?")) return;
   fileName = "room.json";
@@ -956,7 +964,7 @@ function showMeasured() {
   const { limit, need, value } = measured;
   out.className = `measure-out ${value >= need ? "pass" : "fail"}`;
   out.textContent = value >= need
-    ? `✓ 줄자로 잰 ${limit} 아랫면 ${value}mm — ${need}mm 이상이라 들어가요. 다른 곳의 측정 오차 때문에 위 판정에 "확인"이 남을 수 있어요.`
+    ? `✓ 줄자로 잰 ${limit} 아랫면 ${value}mm — ${need}mm 이상이라 들어가요. 이 값은 줄자 오차(${TAPE_ERROR}mm)로 다시 판정했어요.`
     : `✕ 줄자로 잰 ${limit} 아랫면 ${value}mm — ${need - value}mm 모자라 들어가지 않아요.`;
 }
 
@@ -993,8 +1001,9 @@ function applyMeasure(m, value) {
   else {
     const o = state.obstacles.find((x) => x.name === m.limit);
     const a = (state.alcoves ?? []).find((x) => `${x.name || "냉장고장"} 위 장` === m.limit);
-    if (o) o.bottom = value;
-    else if (a) a.top = value;
+    // 줄자로 잰 그 가구·냉장고장만 줄자 오차로 판정한다 (#71). 천장은 방 전체 값이라 그대로
+    if (o) Object.assign(o, { bottom: value, measureError: TAPE_ERROR });
+    else if (a) Object.assign(a, { top: value, measureError: TAPE_ERROR });
     else return false;
   }
   syncForm();
