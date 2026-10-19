@@ -66,7 +66,7 @@ function loadPlacementDraft() {
 // ── 평면도 ──
 function drawPlan() {
   const svg = $("plan");
-  const pad = 150;
+  const pad = 200;
   const fp = fridge ? footprint(fridge.p, fridge.box) : null;
   const alcoves = state.width > 0 && state.depth > 0 ? alcoveRects(state) : [];
   const xs = [0, state.width || 1, ...state.obstacles.flatMap((o) => [o.x, o.x + o.w]), ...alcoves.flatMap(([x, , w]) => [x, x + w]),
@@ -78,11 +78,13 @@ function drawPlan() {
   svg.replaceChildren(el("title", { id: "plan-title" }, `방 평면도 — 가로 ${state.width}mm, 세로 ${state.depth}mm, 가구 ${state.obstacles.length}개`));
 
   if (state.width > 0 && state.depth > 0) {
-    svg.append(state.outline
-      ? el("polygon", { class: "room", points: state.outline.map((p) => p.join(",")).join(" ") })
-      : el("rect", { class: "room", x: 0, y: 0, width: state.width, height: state.depth }));
-    svg.append(el("text", { class: "dim", x: state.width / 2, y: -40 }, `${state.width}`));
-    svg.append(el("text", { class: "dim", x: -40, y: state.depth / 2, transform: `rotate(-90 -40 ${state.depth / 2})` }, `${state.depth}`));
+    const shape = (cls) => state.outline
+      ? el("polygon", { class: cls, points: state.outline.map((p) => p.join(",")).join(" ") })
+      : el("rect", { class: cls, x: 0, y: 0, width: state.width, height: state.depth });
+    // 벽은 굵은 띠를 먼저 그리고 방 바닥으로 안쪽 절반을 덮는다 — 띠가 방 안을 가리지 않아 치수가 그대로다
+    svg.append(shape("wall"), shape("room"));
+    svg.append(el("text", { class: "dim", x: state.width / 2, y: -100 }, `${state.width}`));
+    svg.append(el("text", { class: "dim", x: -100, y: state.depth / 2, transform: `rotate(-90 -100 ${state.depth / 2})` }, `${state.depth}`));
     drawAlcoves(svg);
   }
   state.obstacles.forEach((o, i) => {
