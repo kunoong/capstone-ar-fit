@@ -491,11 +491,11 @@ const AR_QUICK_LOOK = document.createElement("a").relList.supports?.("ar") ?? fa
 function showArLink(href) {
   const a = $("ar-link");
   a.hidden = !href;
-  $("ar-note").hidden = !href;
+  $("ar-more").hidden = !href;
   if (!href) return a.removeAttribute("href");
   a.href = href;
   $("ar-note").replaceChildren(...arNotes(judging.verdict).map((t) => Object.assign(document.createElement("li"), { textContent: t })));
-  $("ar-label").textContent = AR_QUICK_LOOK ? "AR 로 보기" : "AR 파일 받기 (USDZ — 아이폰에서 열면 AR)";
+  $("ar-label").textContent = AR_QUICK_LOOK ? "내 자리에 AR 로 놓아 보기" : "AR 로 놓아 보기 (아이폰)";
   if (AR_QUICK_LOOK) a.removeAttribute("download");
   else a.download = "arfit.usdz";
 }
@@ -520,7 +520,7 @@ function setFridge(p) {
 }
 
 function catalogNote() {
-  if (catalog.fromDb) return `제품 DB 의 ${catalog.items.length}개 중에서 고릅니다.`;
+  if (catalog.fromDb) return `등록된 모델 ${catalog.items.length}개 중에서 찾아요.`;
   return catalog.problem || "판정 서버가 없어 샘플 제품 두 개만 고를 수 있습니다 (examples/samples).";
 }
 
@@ -570,7 +570,23 @@ async function loadCatalog() {
   }
   select.append(...groups.values());
   select.disabled = false;
+  renderQuickPicks();
   syncFridge();
+}
+
+// 처음 화면이 비어 보이지 않게 — 사람이 도면과 대조한 모델부터 넷을 바로 고를 수 있게 둔다
+function renderQuickPicks() {
+  const seen = new Set();
+  const picks = [...catalog.items].sort((a, b) => b.human_checked - a.human_checked)
+    .filter((it) => it.model && !seen.has(squash(it.model)) && seen.add(squash(it.model))).slice(0, 4);
+  $("quick-list").replaceChildren(...picks.map((it) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "chip" });
+    b.append(Object.assign(document.createElement("b"), { textContent: it.model }),
+      Object.assign(document.createElement("small"), { textContent: it.maker || "" }));
+    b.addEventListener("click", () => pickModel(it));
+    return b;
+  }));
+  $("quick").hidden = !catalog.fromDb || !picks.length || !!$("model-search").value.trim();
 }
 
 async function fetchProduct(id) {
@@ -855,6 +871,7 @@ function renderModelResults() {
   const q = squash($("model-search").value);
   const ul = $("model-results");
   ul.replaceChildren();
+  $("quick").hidden = !!q || !catalog.fromDb || !$("quick-list").children.length;
   if (!q) return;
   // 같은 모델이 샘플(rm70f90)과 실제 판매 모델 목록(rm70f90m2d)에 둘 다 있으면, id 가 모델명인 쪽(실제 목록) 하나만
   const byModel = new Map();
@@ -937,7 +954,14 @@ function renderFriendly() {
   $("verdict-sentence").textContent = c.sentence;
   $("verdict-sub").textContent = c.sub;
 
-  $("items").replaceChildren(...friendlyItems(v).map((it) => {
+  // 문제부터 위로(실패 → 확인 → 통과). 문제가 있으면 통과한 것은 한 줄로 접는다 — 볼 것만 펼쳐 둔다
+  const ORDER = { fail: 0, warn: 1, pass: 2 };
+  const all = friendlyItems(v).sort((a, b) => ORDER[a.level] - ORDER[b.level]);
+  const passed = all.filter((it) => it.level === "pass");
+  const problems = all.filter((it) => it.level !== "pass");
+  $("verdict-score").replaceChildren(Object.assign(document.createElement("strong"), { textContent: passed.length }),
+    Object.assign(document.createElement("span"), { textContent: ` / ${all.length} 항목 통과` }));
+  const itemLi = (it) => {
     const li = Object.assign(document.createElement("li"), { className: `item ${it.level}` });
     const d = document.createElement("details");
     const s = document.createElement("summary");
@@ -946,7 +970,21 @@ function renderFriendly() {
     d.append(s, Object.assign(document.createElement("p"), { textContent: it.detail }));
     li.append(d);
     return li;
-  }));
+  };
+  const rows = problems.map(itemLi);
+  if (problems.length && passed.length > 1) {
+    const li = Object.assign(document.createElement("li"), { className: "item pass group" });
+    const d = document.createElement("details");
+    const s = document.createElement("summary");
+    s.append(Object.assign(document.createElement("span"), { textContent: "나머지 항목" }),
+      Object.assign(document.createElement("span"), { className: "short", textContent: `✓ ${passed.length}개 모두 통과` }));
+    const inner = Object.assign(document.createElement("ul"), { className: "items inner" });
+    inner.append(...passed.map(itemLi));
+    d.append(s, inner);
+    li.append(d);
+    rows.push(li);
+  } else rows.push(...passed.map(itemLi));
+  $("items").replaceChildren(...rows);
 
   const fixList = fixes(v);
   $("fixes").hidden = !fixList.length;

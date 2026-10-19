@@ -216,11 +216,6 @@ body.app {
 .app .fridge-card .segmented { margin-top: 8px; }
 .app .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .app .layout > * { min-width: 0; }
-@media (min-width: 960px) {
-  .app .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-  .app .plan-col { position: sticky; top: 8px; }
-  .app .bottom-bar { max-width: 460px; margin-left: auto; }
-}
 
 /* ③ 결과 */
 .app .verdict-head { border-radius: 16px; padding: 18px; margin: 4px 0 14px; }
@@ -273,3 +268,58 @@ svg .contact text { fill: #fff; font-size: 70px; font-weight: 700; text-anchor: 
 .app .scan-hint { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--warn); }
 .app #scan-doors { align-items: center; margin-bottom: 8px; }
 .app input:disabled { opacity: .6; }
+
+/* ── 휴대폰 전용 (건웅 10/19) — 컴퓨터로 열어도 가운데 휴대폰 폭 한 줄. 넓은 화면 두 칸 배치는 없앴다 ── */
+html:has(> body.app) { background: var(--bg); }
+body.app { max-width: 440px; margin: 0 auto; min-height: 100dvh; background: var(--bg); }
+.app .desk-note { display: none; }
+@media (min-width: 600px) {
+  html:has(> body.app) { background: #e3e4e0; }
+  body.app { margin: 0 auto 32px; border-radius: 0 0 28px 28px; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(16, 18, 22, .14); }
+  .app .desk-note { display: block; position: sticky; top: 0; z-index: 2; margin: 0; padding: 10px 16px; text-align: center;
+    font-size: 13px; color: var(--muted); background: #e3e4e0; }
+}
+@media (min-width: 600px) and (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):has(> body.app) { background: #08090b; }
+  html:not([data-theme="light"]) .app .desk-note { background: #08090b; }
+}
+
+/* 브랜드 */
+.app .brand { display: inline-flex; align-items: center; gap: 8px; letter-spacing: -0.02em; }
+.app .brand-mark { width: 26px; height: 26px; padding: 3px; border-radius: 8px; background: var(--fg); fill: none; stroke: var(--bg);
+  stroke-width: 1.8; stroke-linecap: round; }
+
+/* ① 많이 찾는 모델 */
+.app .quick { margin: 14px 0 4px; }
+.app .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.app .chip { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 12px; min-height: 56px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; cursor: pointer; }
+.app .chip b { font-size: 14px; }
+.app .chip small { font-size: 12px; color: var(--muted); }
+.app .chip:active, .app .results .result:active, .app .big:active { transform: scale(.98); }
+
+/* 카드·버튼 질감 — 선 대신 옅은 그림자 한 단계 */
+.app .card, .app .choice, .app .chip, .app .items, .app .fix-list li, .app .results .result {
+  border-color: transparent; box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 4px 16px rgba(16, 18, 22, .05); }
+.app .choice[aria-pressed="true"] { border-color: var(--fg); }
+.app .big { transition: transform .12s ease; border-radius: 14px; }
+
+/* ③ 결론 카드 — 판정색의 아주 연한 단계로 부드러운 그라데이션, 큰 숫자 (docs/10 §3·§5) */
+.app .verdict-head { position: relative; padding: 20px 18px 18px; border-radius: 20px; }
+.app .verdict-head.pass { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--pass) 14%, var(--pass-bg)), var(--pass-bg) 60%); }
+.app .verdict-head.warn { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--warn) 14%, var(--warn-bg)), var(--warn-bg) 60%); }
+.app .verdict-head.fail { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--fail) 12%, var(--fail-bg)), var(--fail-bg) 60%); }
+.app .verdict-head h2 { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; }
+.app .verdict-score { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); color: var(--muted); font-size: 14px; }
+.app .verdict-score strong { font-size: 28px; font-weight: 800; color: var(--fg); letter-spacing: -0.02em; margin-right: 2px; }
+.app .items.inner { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.app .items.inner li { border-top: 1px solid var(--line); }
+.app .items .group > details > summary { color: var(--muted); }
+.app #ar-more { margin-top: 6px; }
+.app #ar-more summary { font-size: 14px; color: var(--muted); font-weight: 500; }
+
+/* 접기 메뉴는 제목처럼 보이지 않게 — 작은 회색 글씨 + 화살표 */
+.app details.more > summary { list-style: none; font-size: 14px; font-weight: 500; color: var(--muted); gap: 6px; }
+.app details.more > summary::-webkit-details-marker { display: none; }
+.app details.more > summary::after { content: "›"; font-size: 18px; line-height: 1; transition: transform .15s ease; }
+.app details.more[open] > summary::after { transform: rotate(90deg); }
