@@ -323,3 +323,24 @@ body.app { max-width: 440px; margin: 0 auto; min-height: 100dvh; background: var
 .app details.more > summary::-webkit-details-marker { display: none; }
 .app details.more > summary::after { content: "›"; font-size: 18px; line-height: 1; transition: transform .15s ease; }
 .app details.more[open] > summary::after { transform: rotate(90deg); }
+
+/* ── 평면도의 냉장고·문 (② 자리 정하기가 가장 예뻐야 함 — 건웅 10/19) ──
+   냉장고: 옅은 그림자 + 둥근 흰 본체 + 앞쪽 문짝 칸·손잡이. 문: 도면식 — 연한 부채꼴, 가는 호, 열린 문짝 선 */
+svg .fridge-shadow { fill: #16181d; opacity: .10; }
+svg .fridge-body { fill: var(--card); stroke: var(--fg); stroke-width: 14; }
+svg .fridge-door { fill: color-mix(in srgb, var(--fg) 6%, var(--card)); stroke: var(--fg); stroke-width: 7; }
+svg .fridge-handle { stroke: var(--fg); stroke-width: 14; stroke-linecap: round; }
+svg text.fridge-model { font-size: 74px; font-weight: 700; fill: var(--fg); letter-spacing: -1px; }
+svg .swing-fill { stroke: none; opacity: .10; }
+svg .swing-arc { fill: none; stroke-width: 7; }
+svg .swing-rest { fill: none; stroke: var(--muted); stroke-width: 6; stroke-dasharray: 26 20; }
+svg .swing-leaf { stroke-width: 18; stroke-linecap: round; }
+svg .swing-hinge { stroke: var(--card); stroke-width: 6; }
+svg .swing.pass .swing-fill, svg .swing.pass .swing-hinge { fill: var(--pass); }
+svg .swing.pass .swing-arc, svg .swing.pass .swing-leaf { stroke: var(--pass); }
+svg .swing.warn .swing-fill, svg .swing.warn .swing-hinge { fill: var(--warn); }
+svg .swing.warn .swing-arc, svg .swing.warn .swing-leaf { stroke: var(--warn); }
+svg .swing.fail .swing-fill, svg .swing.fail .swing-hinge { fill: var(--fail); }
+svg .swing.fail .swing-arc, svg .swing.fail .swing-leaf { stroke: var(--fail); }
+svg text.door { font-size: 64px; }
+svg text.fridge-size { font-size: 54px; font-weight: 500; fill: var(--muted); }
