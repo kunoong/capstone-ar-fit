@@ -13,7 +13,7 @@ pytest.importorskip("pxr")
 from pxr import Usd, UsdGeom, UsdShade, UsdValidation
 
 from arfit import judge
-from arfit.arscene import _ascii_tmpdir, build_usdz
+from arfit.arscene import COLORS, _ascii_tmpdir, build_usdz
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SAMPLES = REPO / "examples" / "samples"
@@ -115,7 +115,7 @@ def test_냉장고_상자는_본체_설치여유_위여유_중_가장_나쁜_결
     tight = judge(load("product_rm70f90.json"), room, {"x": 0, "y": 0, "rotation": 0})          # 벽에 딱 붙임 → 설치 여유 실패
     assert {c["rule"]: c["outcome"] for c in tight["checks"]}["설치 여유"] == "실패"
     assert color_of(stage_of(ok), "Body") == ((0.93, 0.94, 0.95), 0.6)
-    assert color_of(stage_of(tight), "Body") == ((0.7, 0.15, 0.12), 0.6)
+    assert color_of(stage_of(tight), "Body") == (COLORS["실패"][0], 0.6)  # 색값은 화면과 함께 바뀐다(docs/10) — 실패 색인지만 본다
 
 
 def test_설치_여유는_본체_둘레_바닥_띠로():
