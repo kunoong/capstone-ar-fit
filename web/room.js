@@ -6,7 +6,7 @@ import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
   initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves, placeAtScan,
 } from "./placement-data.js";
-import { el, drawVerdictShapes, renderResult, arNotes } from "./verdict-view.js";
+import { el, drawVerdictShapes, drawDoorSwings, renderResult, arNotes } from "./verdict-view.js";
 import { conclusion, items as friendlyItems, fixes, measures, plain } from "./result-text.js";
 
 const SNAP = 10;
@@ -101,22 +101,54 @@ function drawPlan() {
   // 판정 결과(문이 도는 영역·설치 여유)는 냉장고 밑에. 새 결과를 기다리는 동안은 흐리게
   if (fp && judging.verdict) {
     const g = el("g", { class: `verdict${judging.busy ? " stale" : ""}` });
-    drawVerdictShapes(g, judging.verdict, { body: false });
+    drawVerdictShapes(g, judging.verdict, { body: false, swings: false });
     svg.append(g);
   }
   if (fp) drawFridge(svg, fp);
+  // 문 열림은 냉장고 위에 — 조금만 열리는 문(예: 9°)도 문짝이 냉장고 그림에 가려지지 않게
+  if (fp && judging.verdict) {
+    const g = el("g", { class: `verdict${judging.busy ? " stale" : ""}` });
+    drawDoorSwings(g, judging.verdict);
+    svg.append(g);
+  }
   if (fp && judging.verdict) drawContacts(svg, judging.verdict);
 }
 
-// 냉장고 — 본체 사각형, 문 쪽 굵은 선, 뒷면 왼쪽 모서리(x, y 가 가리키는 점)
+// 냉장고를 위에서 본 모습 — 그림자, 둥근 본체, 앞쪽 문짝 칸(양문이면 가운데에서 나눔)과 손잡이.
+// 판정 결과를 기다리지 않고 자리만으로 그려서, 끄는 동안에도 손가락을 바로 따라온다
 function drawFridge(svg, [x0, y0, x1, y1]) {
   const { p, box } = fridge;
   const g = el("g", { class: "fridge" });
-  g.append(el("rect", { class: "fridge-body", x: x0, y: y0, width: x1 - x0, height: y1 - y0 }));
-  const front = { 0: [x0, y1, x1, y1], 90: [x0, y0, x0, y1], 180: [x0, y0, x1, y0], 270: [x1, y0, x1, y1] }[p.rotation];
-  g.append(el("line", { class: "fridge-front", x1: front[0], y1: front[1], x2: front[2], y2: front[3] }));
-  g.append(el("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 20 }, box.model));
-  g.append(el("text", { class: "dim", x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 70 }, `문 쪽 ${frontSide(p.rotation)}`));
+  const w = x1 - x0, h = y1 - y0;
+  g.append(el("rect", { class: "fridge-shadow", x: x0 + 18, y: y0 + 34, width: w, height: h, rx: 36 }));
+  g.append(el("rect", { class: "fridge-body", x: x0, y: y0, width: w, height: h, rx: 36 }));
+  // 문짝 두께 = 전체 깊이 − 문 뺀 깊이 (판정기가 쓴 크기, 없으면 깊이의 12%)
+  const size = judging.verdict?.meta?.product_size;
+  // 도면 값이 아주 얇아도(예: 14mm) 화면에서 문짝으로 보이게 60mm 는 둔다
+  const door = Math.min(Math.max((size?.depth && size?.depth_without_door ? size.depth - size.depth_without_door : box.d * 0.12), 60), box.d * 0.3);
+  const doorCount = Object.keys(judging.verdict?.geometry?.doors ?? {}).length || 2;
+  const split = doorCount >= 2;
+  // 제품 기준(앞면이 아래)으로 문짝 칸을 정하고, 놓인 방향으로 돌린다
+  const local = split
+    ? [[0, box.d - door, box.w / 2, box.d], [box.w / 2, box.d - door, box.w, box.d]]
+    : [[0, box.d - door, box.w, box.d]];
+  const toPlan = ([ax, ay]) => ({
+    0: [x0 + ax, y0 + ay], 90: [x1 - ay, y0 + ax], 180: [x1 - ax, y1 - ay], 270: [x0 + ay, y1 - ax],
+  }[p.rotation]);
+  for (const [ax0, ay0, ax1, ay1] of local) {
+    const a = toPlan([ax0, ay0]), b = toPlan([ax1, ay1]);
+    g.append(el("rect", { class: "fridge-door", x: Math.min(a[0], b[0]) + 6, y: Math.min(a[1], b[1]) + 6,
+      width: Math.abs(b[0] - a[0]) - 12, height: Math.abs(b[1] - a[1]) - 12, rx: 14 }));
+  }
+  // 손잡이 — 양문이면 가운데 양쪽, 한 문이면 오른쪽 끝
+  const handles = split ? [box.w / 2 - 60, box.w / 2 + 60] : [box.w - 70];
+  for (const hx of handles) {
+    const a = toPlan([hx, box.d - door * 0.15]), b = toPlan([hx, box.d - door * 0.85]);
+    g.append(el("line", { class: "fridge-handle", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }));
+  }
+  const [cx, cy] = toPlan([box.w / 2, (box.d - door) / 2]);
+  g.append(el("text", { class: "fridge-model", x: cx, y: cy + 4 }, box.model));
+  g.append(el("text", { class: "fridge-size", x: cx, y: cy + 84 }, `${Math.round(box.w)} × ${Math.round(box.d)}`));
   // x, y 가 가리키는 점 — 자리 정하기에서만. 결과 화면의 점은 "문이 닿는 곳" 하나뿐이어야 헷갈리지 않는다 (#68)
   if ($("step-result").hidden) g.append(el("circle", { class: "fridge-anchor", cx: p.x, cy: p.y, r: 30 }));
   svg.append(g);

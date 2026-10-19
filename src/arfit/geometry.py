@@ -29,6 +29,21 @@ def _leaf_at(door: Door, product: Product, angle: float) -> Polygon:
     return affinity.translate(affinity.rotate(leaf, -angle, origin=(0, 0)), product.width - a, door.axis_y)
 
 
+def door_hinge(door: Door, product: Product) -> tuple[float, float]:
+    """문이 도는 축(경첩) — 제품 좌표(뒷면 왼쪽 모서리가 원점)."""
+    x = door.inset if door.hinge == "left" else product.width - door.inset
+    return (x, door.axis_y)
+
+
+def door_tip(door: Door, product: Product, angle: float) -> tuple[float, float]:
+    """문 끝(경첩 반대쪽 모서리)이 angle 도만큼 열렸을 때 있는 곳. 화면에서 문 열림 호를 그리는 데 쓴다."""
+    hx, hy = door_hinge(door, product)
+    r = door.length - door.inset
+    t = math.radians(angle if door.hinge == "left" else -angle)
+    sign = 1 if door.hinge == "left" else -1
+    return (hx + sign * r * math.cos(t), hy + sign * r * math.sin(t))
+
+
 def door_sweep(door: Door, product: Product, upto: float):
     angles = []
     a = 0.0

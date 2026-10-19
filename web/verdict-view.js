@@ -27,32 +27,69 @@ function worst(outcomes) {
 }
 
 // 판정기가 계산한 도형 — 문이 도는 영역(결과 색), 서랍, 설치 여유, 본체(body 가 참일 때), 문 옆 표식·각도
-export function drawVerdictShapes(parent, verdict, { body = true } = {}) {
+// swings=false 면 문 열림(경첩·호)은 빼고 그린다 — 평면도에서는 냉장고 그림 위에 따로 얹는다(drawDoorSwings)
+export function drawVerdictShapes(parent, verdict, { body = true, swings = true } = {}) {
   const doorOutcome = {};
   for (const c of verdict.checks) {
     if (c.rule.startsWith("문 열림")) doorOutcome[c.rule.split("— ")[1]] = c.outcome;
   }
   const angles = verdict.meta?.achievable_angles ?? {};
   const sweeps = verdict.geometry.sweeps ?? {};
+  const doors = verdict.geometry.doors ?? {};
   for (const [name, coords] of Object.entries(sweeps)) {
+    if (doors[name]) continue;  // 경첩·호가 있으면 도면처럼 그린다(아래). 예전 판정 결과만 영역으로
     const outcome = doorOutcome[name] ?? "통과";
     parent.append(el("path", { class: `sweep ${LEVEL[outcome]}`, d: pathOf(coords) }));
   }
+  if (swings) drawDoorSwings(parent, verdict);
   for (const coords of Object.values(verdict.geometry.drawers ?? {})) {
     parent.append(el("path", { class: "sweep pass", d: pathOf(coords) }));
   }
   parent.append(el("path", { class: "clearance", d: pathOf(verdict.geometry.clearance) }));
   if (body) parent.append(el("path", { class: "body", d: pathOf(verdict.geometry.body) }));
 
-  // 문 옆에 표식과 실제 열 수 있는 각도를 글자로 적는다
+  // 문 옆에 표식과 실제 열 수 있는 각도를 글자로 적는다 — 호가 있으면 열린 범위 가운데, 경첩에서 반지름 0.55 지점
+  const seen = new Set();
   for (const [name, pts] of Object.entries(sweeps)) {
     if (!pts.length) continue;
-    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     const outcome = doorOutcome[name] ?? "통과";
     const angle = angles[name] != null ? ` ${angles[name]}°` : "";
+    let [cx, cy] = [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+    const d = doors[name];
+    if (d) {
+      const k = Math.max(1, Math.round(d.arc.filter((_, i) => d.angles[i] <= d.reach).length / 2)) - 1;
+      [cx, cy] = [d.hinge[0] + (d.arc[k][0] - d.hinge[0]) * 0.55, d.hinge[1] + (d.arc[k][1] - d.hinge[1]) * 0.55];
+      // 4도어처럼 위·아래 문이 평면에서 겹치면 글자는 한 번만
+      const key = `${d.hinge}|${d.reach}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
     parent.append(el("text", { class: `door ${LEVEL[outcome]}`, x: cx, y: cy }, `${MARK[outcome]}${angle}`));
   }
+}
+
+export function drawDoorSwings(parent, verdict) {
+  const outcome = {};
+  for (const c of verdict.checks) if (c.rule.startsWith("문 열림")) outcome[c.rule.split("— ")[1]] = c.outcome;
+  for (const [name, d] of Object.entries(verdict.geometry.doors ?? {})) drawDoorSwing(parent, d, LEVEL[outcome[name] ?? "통과"]);
+}
+
+// 도면식 문 열림 — 열 수 있는 데까지 연한 부채꼴과 호, 그 각도에 선 문짝. 끝까지 못 열면 남은 호는 점선
+function drawDoorSwing(parent, d, level) {
+  const upto = d.angles.findLastIndex((a) => a <= d.reach);
+  const open = d.arc.slice(0, upto + 1);
+  const rest = d.arc.slice(Math.max(upto, 0));
+  const line = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("");
+  const g = el("g", { class: `swing ${level}` });
+  if (open.length > 1) {
+    g.append(el("path", { class: "swing-fill", d: `M${d.hinge[0]} ${d.hinge[1]}${line(open).replace("M", "L")}Z` }));
+    g.append(el("path", { class: "swing-arc", d: line(open) }));
+  }
+  if (rest.length > 1 && d.reach < d.max) g.append(el("path", { class: "swing-rest", d: line(rest) }));
+  const tip = open.at(-1) ?? d.arc[0];
+  g.append(el("line", { class: "swing-leaf", x1: d.hinge[0], y1: d.hinge[1], x2: tip[0], y2: tip[1] }));
+  g.append(el("circle", { class: "swing-hinge", cx: d.hinge[0], cy: d.hinge[1], r: 16 }));
+  parent.append(g);
 }
 
 // 결과 글 — 전체 판정, 항목별 판정과 이유, 안내

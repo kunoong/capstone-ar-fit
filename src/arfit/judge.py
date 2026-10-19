@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from shapely import affinity
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from . import geometry as g
@@ -354,6 +354,7 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
 
     sweeps = {}
     angles = {}
+    doors = {}
     for door in p.doors:
         full = place(g.door_sweep(door, p, door.max_angle))
         at90 = place(g.door_sweep(door, p, min(90.0, door.max_angle)))
@@ -362,6 +363,17 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
         c_90, _ = classify_tiers(at90, space, body_tiers)
         ach = achievable_angle(door, p, place, room, body_obs)
         angles[door.name] = ach
+        # 화면이 도면처럼 그리는 값: 경첩, 문 끝이 지나는 호(3° 마다), 닫힌 문짝 (#74 뒤 건웅 — "문 열리는 모양이 이상하다")
+        steps = [*range(0, int(door.max_angle), 3), door.max_angle]
+        pt = lambda xy: [round(c) for c in place(Point(xy)).coords[0]]
+        doors[door.name] = {
+            "hinge": pt(g.door_hinge(door, p)),
+            "arc": [pt(g.door_tip(door, p, a)) for a in steps],
+            "angles": [round(a, 1) for a in steps],
+            "reach": ach,
+            "max": door.max_angle,
+            "closed": g.coords(place(g.door_at(door, p, 0))),
+        }
         top_label = f"{door.max_angle:.0f}°"
         if c_full == PASS:
             outcome, detail = PASS, f"{top_label}까지 끝까지 열림"
@@ -427,6 +439,7 @@ def judge(product_raw: dict, room_raw: dict, placement_raw: dict) -> dict:
             "body": g.coords(body),
             "clearance": g.coords(zone),
             "sweeps": sweeps,
+            "doors": doors,
             "drawers": drawers,
         },
         "meta": {
