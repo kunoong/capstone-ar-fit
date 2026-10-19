@@ -10,10 +10,11 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="app">
+<p class="desk-note">휴대폰 화면에 맞춘 서비스예요 — 휴대폰으로 열면 AR 까지 볼 수 있어요</p>
 <!-- 단계 흐름 (#59 화면 시안): ① 모델 고르기 → ② 자리 정하기 → ③ 결과. 한 화면에 할 일 하나, 아래에 큰 버튼 하나 -->
 <header class="app-bar">
   <button id="back" class="icon-btn" type="button" aria-label="이전 단계" hidden>‹</button>
-  <span class="brand">arfit</span>
+  <span class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M5 9.5h14M8.5 5.5v2M8.5 12.5v4"/></svg>arfit</span>
   <span id="step-count" class="step-count" aria-live="polite">1 / 3</span>
 </header>
 <ol class="stepbar" aria-label="단계">
@@ -34,6 +35,10 @@
     </div>
     <p class="hint">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요.</p>
     <p id="catalog-note" class="hint"></p>
+    <div id="quick" class="quick" hidden>
+      <p class="field-label">많이 찾는 모델</p>
+      <div id="quick-list" class="chips"></div>
+    </div>
     <ul id="model-results" class="results" aria-label="찾은 모델"></ul>
     <div id="product-card" class="card product-card" hidden></div>
     <details class="more">
@@ -164,6 +169,7 @@
         <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
         <h2 id="verdict-sentence"></h2>
         <p id="verdict-sub" class="verdict-sub"></p>
+        <p id="verdict-score" class="verdict-score"></p>
       </div>
       <div class="layout">
         <div class="plan-col">
@@ -190,7 +196,10 @@
           <ul id="items" class="items"></ul>
           <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
           <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
-          <ul id="ar-note" class="notes" hidden></ul>
+          <details id="ar-more" class="more" hidden>
+            <summary>AR 에는 무엇이 나오나요</summary>
+            <ul id="ar-note" class="notes"></ul>
+          </details>
           <ul id="plain-notes" class="notes"></ul>
           <details class="more">
             <summary>판정기 원문</summary>
