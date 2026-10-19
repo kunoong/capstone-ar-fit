@@ -3,9 +3,11 @@
 
 // 측정 방식 → measure_error (issue #5: 직접 줄자 10mm / 기타 30mm)
 export const METHODS = [
-  { id: "tape", label: "직접 줄자", error: 10 },
-  { id: "other", label: "기타 (눈대중·앱 등)", error: 30 },
+  { id: "tape", label: "줄자로 쟀어요", error: 10 },
+  { id: "other", label: "눈대중·스캔 앱", error: 30 },
 ];
+// 결과 화면 "줄자로 여기만"에서 잰 가구·냉장고장 하나의 오차 (#71 — 그 항목만 이 오차로 판정)
+export const TAPE_ERROR = 10;
 
 // outline: 사각형이 아닌 방(스캔한 ㄱ자 주방 등)의 꼭짓점 [[x, y], …] — 사각형 방이면 null.
 // 있으면 width·depth 는 방을 감싸는 사각형 크기이고, 화면에서 바꿀 수 없다
@@ -130,6 +132,7 @@ export function toRoomJson(state) {
     obstacles: state.obstacles.map((o) => {
       const out = { name: o.name, rect: [o.x, o.y, o.w, o.d] };
       if (o.bottom) out.bottom = o.bottom;
+      if (o.measureError != null) out.measure_error = o.measureError;
       if (o.height != null) out.height = o.height;
       return out;
     }),
@@ -138,6 +141,7 @@ export function toRoomJson(state) {
     room.alcoves = state.alcoves.map((a) => {
       const out = { name: a.name, rect: alcoveRect(a, w, d) };
       if (a.top != null) out.top = a.top;
+      if (a.measureError != null) out.measure_error = a.measureError;
       return out;
     });
   }
@@ -186,7 +190,8 @@ export function fromRoomJson(raw) {
   const obstacles = (raw.obstacles ?? []).map((o, i) => {
     const r = (o.rect ?? []).map(Number);
     if (r.length !== 4 || r.some((v) => !Number.isFinite(v))) throw new Error(`obstacles[${i}] 의 rect 가 [x, y, 폭, 깊이] 가 아닙니다`);
-    return { name: String(o.name ?? ""), x: r[0] - x0, y: r[1] - y0, w: r[2], d: r[3], bottom: o.bottom ?? null, height: o.height ?? null };
+    return { name: String(o.name ?? ""), x: r[0] - x0, y: r[1] - y0, w: r[2], d: r[3], bottom: o.bottom ?? null, height: o.height ?? null,
+      ...(o.measure_error != null ? { measureError: Number(o.measure_error) } : {}) };
   });
   const alcoves = [];
   (raw.alcoves ?? []).forEach((a, i) => {
@@ -195,7 +200,7 @@ export function fromRoomJson(raw) {
     const { shape, note } = alcoveFromRect([r[0] - x0, r[1] - y0, r[2], r[3]], x1 - x0, y1 - y0);
     const name = String(a.name ?? "냉장고장");
     if (note) notes.push(`${name}: ${note}`);
-    if (shape) alcoves.push({ name, ...shape, top: a.top ?? null });
+    if (shape) alcoves.push({ name, ...shape, top: a.top ?? null, ...(a.measure_error != null ? { measureError: Number(a.measure_error) } : {}) });
   });
   const route = (raw.route ?? []).map((r, i) => {
     if (!(r?.kind in ROUTE_KINDS)) throw new Error(`route[${i}].kind 는 door / hall / corner 중 하나여야 합니다`);

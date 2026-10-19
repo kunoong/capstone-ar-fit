@@ -43,7 +43,60 @@ export function conclusion(verdict) {
     const model = verdict?.meta?.model;
     return { level, label, sentence: `${model ? `${model} 냉장고가` : "냉장고가"} 이 자리에 들어가고 문도 끝까지 열려요`, sub: "" };
   }
-  return { level, label, sentence: sentenceOf(worst, verdict), sub: worst.detail ?? "" };
+  const others = checks.filter((c) => c !== worst && c.outcome !== "통과").length;
+  const sub = [subOf(worst, verdict), others ? `이 밖에 ${others}곳을 더 봐 주세요 — 아래 항목별 결과` : ""].filter(Boolean).join(" ");
+  return { level, label, sentence: sentenceOf(worst, verdict), sub };
+}
+
+// 판정기 원문의 "이(가)", "와(과)" 를 앞 낱말에 맞는 조사로 — "벽와(과)" → "벽과"
+export function plain(text) {
+  const pairs = { "이(가)": ["이", "가"], "을(를)": ["을", "를"], "와(과)": ["과", "와"], "은(는)": ["은", "는"] };
+  return String(text ?? "").replace(/(이\(가\)|을\(를\)|와\(과\)|은\(는\))/g, (mark, _m, offset, all) => {
+    // 앞 글자로 고른다. "공간(뒤 50mm, 옆 50mm)이(가)" 처럼 괄호로 끝나면 괄호 앞 글자로
+    const before = all.slice(0, offset).replace(/\([^()]*\)$/, "");
+    const last = before.slice(-1) || "가";
+    return josa(last, ...pairs[mark]).slice(last.length);
+  });
+}
+
+// 결론 아래 한두 문장 — 왜 그런지와 무엇을 하면 되는지. 판정기 원문은 "판정기 원문" 접기 안에 그대로 있다
+const cmOf = (mm) => Math.max(1, Math.round(mm / 10));
+function subOf(c, verdict) {
+  const { kind } = parse(c.rule);
+  const d = c.detail ?? "";
+  const border = c.outcome === "경계";
+  const err = Number(d.match(/측정 오차 (\d+)mm/)?.[1] ?? verdict?.meta?.measure_error ?? 30);
+  const near = d.match(/^(?:\S.*?)이\(가\) (.+?)와\(과\)/)?.[1];
+  switch (kind) {
+    case "본체":
+      if (border) return `냉장고 옆과 ${near ? josa(near, "", "") : "벽·가구"} 사이가 ${cmOf(err)}cm도 안 돼요. 재는 오차보다 작아서, 그 사이를 줄자로 재 주세요.`;
+      return `냉장고가 ${near ? josa(near, "과", "와") : "벽·가구와"} 겹쳐요. 다른 자리를 찾거나 더 작은 모델을 골라 보세요.`;
+    case "설치 여유": {
+      const gap = d.match(/\((뒤 \d+mm, 옆 \d+mm)\)/)?.[1];
+      const want = gap ? `제조사가 띄우라는 공간(${gap})` : "제조사가 띄우라는 공간";
+      return border ? `${want}이 거의 딱 맞아요. 냉장고 뒤·옆 틈을 줄자로 재 주세요.`
+        : `${want}이 ${near ? josa(near, "과", "와") : "벽·가구와"} 겹쳐요. 열이 빠지지 않아 고장이 날 수 있어요.`;
+    }
+    case "위 여유": {
+      if (border && c.need != null) return `줄자로 바닥에서 ${c.limit ?? "위 수납장"} 아랫면까지 재서 ${Math.round(c.need)}mm 넘으면 들어가요.`;
+      const short = d.match(/(\d+)mm 모자람/)?.[1];
+      return short ? `${c.limit ?? "위 수납장"} 아랫면이 ${cmOf(Number(short))}cm 낮아요. 키가 더 작은 모델을 찾아보세요.` : "";
+    }
+    case "문": {
+      if (border) return "문을 끝까지 열 때 앞의 가구·벽과 아슬아슬해요. 문 앞 공간을 줄자로 재 주세요.";
+      const f = c.fix;
+      if (f?.move && f.mm > 0) return `${josa(f.move, "을", "를")} 약 ${Math.ceil(f.mm / 10)}cm 옮기면 끝까지 열려요.`;
+      const angle = verdict?.meta?.achievable_angles?.[parse(c.rule).name];
+      return angle != null && angle < 90 ? "90°도 못 열어서 칸 안의 물건을 꺼내기 어려워요." : "90°까지는 열려서 쓸 수는 있지만, 끝까지는 못 열어요.";
+    }
+    case "서랍":
+      return border ? "서랍을 끝까지 뺄 때 앞이 아슬아슬해요. 서랍 앞 공간을 줄자로 재 주세요." : "서랍 앞에 가구·벽이 있어 끝까지 못 빼요.";
+    case "반입":
+      if (/문을 떼면/.test(d)) return "냉장고 문을 떼면 지나갈 수 있어요. 설치 기사와 미리 확인해 주세요.";
+      return border ? "폭이 재는 오차만큼 빠듯해요. 문틀 안쪽 폭을 줄자로 다시 재 주세요." : "이 폭으로는 냉장고(운반 여유 포함)가 지나가지 못해요.";
+    default:
+      return plain(d);
+  }
 }
 
 function sentenceOf(c, verdict) {
@@ -93,7 +146,7 @@ export function items(verdict) {
       case "반입": [label, short] = [`${name} 지나가기`, o === "경계" ? "확인 필요" : o === "통과" ? "지나감" : "못 지나감"]; break;
       default: [label, short] = [c.rule, o];
     }
-    return { label, short, outcome: o, level: LEVEL[o] ?? "pass", detail: c.detail ?? "" };
+    return { label, short, outcome: o, level: LEVEL[o] ?? "pass", detail: plain(c.detail) };
   });
 }
 
