@@ -38,7 +38,7 @@
       <div id="quick-list" class="chips"></div>
     </div>
     <div id="product-card" class="card product-card" hidden></div>
-    
+
     <!-- 검색 패널에서 기능을 합침 -->
     <!-- <details class="more">
       <summary>목록에서 고르기</summary>
@@ -178,7 +178,11 @@
         <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
         <h2 id="verdict-sentence"></h2>
         <p id="verdict-sub" class="verdict-sub"></p>
-        <p id="verdict-score" class="verdict-score"></p>
+        <div class="verdict-foot">
+          <p id="verdict-score" class="verdict-score"></p>
+          <button id="items-toggle" class="link-btn" type="button" aria-expanded="false">자세히 보기</button>
+        </div>
+        <ul id="items" class="items" hidden></ul>
       </div>
       <div class="layout">
         <div class="plan-col">
@@ -201,10 +205,7 @@
             <h3 id="h-fixes">이렇게 하면 돼요</h3>
             <ol id="fix-list" class="fix-list"></ol>
           </section>
-          <h3>항목별 결과</h3>
-          <ul id="items" class="items"></ul>
-          <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
-          <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+          
           <details id="ar-more" class="more" hidden>
             <summary>AR 에는 무엇이 나오나요</summary>
             <ul id="ar-note" class="notes"></ul>
@@ -219,7 +220,10 @@
         </div>
       </div>
     </div>
-    <div class="bottom-bar"><button id="edit-place" class="big" type="button">자리 다시 정하기</button></div>
+    <div class="bottom-bar">
+      <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
+      <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+    </div>
   </section>
 </main>
 <script>

@@ -900,7 +900,6 @@ function updateStepButtons() {
 $("back").addEventListener("click", () => showStep(Math.max(1, step - 1)));
 $("to-place").addEventListener("click", () => fridge && showStep(2));
 $("to-result").addEventListener("click", () => fridge && judging.verdict && showStep(3));
-$("edit-place").addEventListener("click", () => showStep(2));
 
 // ── ① 모델 고르기 — 모델명으로 찾기, 제품 카드 ──
 const squash = (t) => String(t ?? "").toLowerCase().replace(/[\s_-]/g, "");
@@ -981,6 +980,18 @@ function renderProductCard() {
 const HEAD_MARK = { pass: "✓", warn: "!", fail: "✕" };
 // 마지막으로 줄자로 잰 값 — 다시 판정하면 결과 화면을 새로 그리므로 따로 기억해 둔다
 let measured = null;
+
+$("items-toggle").addEventListener("click", () => {
+  const open = $("items").hidden;
+  $("items").hidden = !open;
+  $("items-toggle").setAttribute("aria-expanded", open);
+  if (open){
+    $("items-toggle").textContent = "접기";
+  }
+  else{
+    $("items-toggle").textContent = "자세히 보기";
+  }
+});
 
 function renderFriendly() {
   const v = judging.verdict;
