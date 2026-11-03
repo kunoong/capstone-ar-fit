@@ -558,7 +558,13 @@ function catalogNote() {
 
 function syncFridge() {
   $("fridge-fields").hidden = !fridge;
-  $("product").value = fridge?.id ?? "";
+  // $("product").value = fridge?.id ?? "";
+  if(fridge){
+    $("search-open-text").textContent = fridge.box.model || fridge.id;
+  }
+  else{
+    $("search-open-text").textContent = "모델명을 검색해 주세요";
+  }
   renderProductCard();
   if (!fridge) {
     $("fridge-note").textContent = catalogNote();
@@ -591,17 +597,17 @@ async function loadCatalog() {
     catalog.fromDb = false;
     if (e.noServer === false) catalog.problem = `제품 목록을 받지 못했습니다 (${e.message}) — 판정 서버 로그를 확인하세요. 우선 샘플 두 개로 고릅니다.`;
   }
-  const select = $("product");
-  select.replaceChildren(Object.assign(document.createElement("option"), { value: "", textContent: "놓지 않음" }));
-  // 제조사별로 묶는다. 사람 확인 전인 제품은 이름 뒤에 표시
-  const groups = new Map();
-  for (const it of catalog.items) {
-    if (!groups.has(it.maker)) groups.set(it.maker, Object.assign(document.createElement("optgroup"), { label: it.maker || "제조사 모름" }));
-    const label = (it.model || it.id) + (catalog.fromDb && !it.human_checked ? " · 확인 전" : "");
-    groups.get(it.maker).append(Object.assign(document.createElement("option"), { value: it.id, textContent: label }));
-  }
-  select.append(...groups.values());
-  select.disabled = false;
+  // const select = $("product");
+  // select.replaceChildren(Object.assign(document.createElement("option"), { value: "", textContent: "놓지 않음" }));
+  // // 제조사별로 묶는다. 사람 확인 전인 제품은 이름 뒤에 표시
+  // const groups = new Map();
+  // for (const it of catalog.items) {
+  //   if (!groups.has(it.maker)) groups.set(it.maker, Object.assign(document.createElement("optgroup"), { label: it.maker || "제조사 모름" }));
+  //   const label = (it.model || it.id) + (catalog.fromDb && !it.human_checked ? " · 확인 전" : "");
+  //   groups.get(it.maker).append(Object.assign(document.createElement("option"), { value: it.id, textContent: label }));
+  // }
+  // select.append(...groups.values());
+  // select.disabled = false;
   renderQuickPicks();
   syncFridge();
 }
@@ -660,7 +666,7 @@ async function chooseProduct(id, p = null) {
 }
 
 function buildFridgeControls() {
-  $("product").addEventListener("change", () => chooseProduct($("product").value));
+  // $("product").addEventListener("change", () => chooseProduct($("product").value));
   for (const rot of ROTATIONS) {
     const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${rot}°` });
     b.dataset.rotation = rot;
@@ -904,16 +910,16 @@ function renderModelResults() {
   const ul = $("model-results");
   ul.replaceChildren();
   $("quick").hidden = !!q || !catalog.fromDb || !$("quick-list").children.length;
-  if (!q) return;
+  
   // 같은 모델이 샘플(rm70f90)과 실제 판매 모델 목록(rm70f90m2d)에 둘 다 있으면, id 가 모델명인 쪽(실제 목록) 하나만
   const byModel = new Map();
   for (const it of catalog.items.filter((x) => squash(x.model || x.id).includes(q) || squash(x.id).includes(q))) {
     const key = squash(it.model || it.id);
     if (!byModel.has(key) || squash(it.id) === key) byModel.set(key, it);
   }
-  const hits = [...byModel.values()].slice(0, 6);
+  const hits = [...byModel.values()];
   if (!hits.length) {
-    ul.append(Object.assign(document.createElement("li"), { className: "empty", textContent: "찾는 모델이 없어요 — 모델명을 다시 확인하거나 아래 목록에서 골라 주세요" }));
+    ul.append(Object.assign(document.createElement("li"), { className: "empty", textContent: "찾는 모델이 없어요 — 모델명을 다시 확인해주세요" }));
     return;
   }
   for (const it of hits) {
@@ -930,9 +936,15 @@ function renderModelResults() {
 function pickModel(it) {
   $("model-search").value = it.model || it.id;
   $("model-results").replaceChildren();
+  $("search-panel").hidden=true;
   chooseProduct(it.id);
 }
-
+$("search-open").addEventListener("click", () => {
+  $("search-panel").hidden=false;
+  $("model-search").focus();
+  renderModelResults();
+});
+$("search-close").addEventListener("click", () => $("search-panel").hidden=true);
 $("model-search").addEventListener("input", renderModelResults);
 $("model-search").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
