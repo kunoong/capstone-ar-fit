@@ -28,24 +28,33 @@
   <section id="step-model" class="step" data-step="1" aria-labelledby="h-model">
     <h2 id="h-model">어떤 냉장고를<br>들이려고 하세요?</h2>
     <p class="lead">모델명을 넣으면 제조사 설치 도면에서 읽은 크기와 문 열리는 각도로 판정해요.</p>
-    <label class="field-label" for="model-search">모델명</label>
-    <div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-      <input id="model-search" type="search" placeholder="예: RM70F90M2D" autocomplete="off" spellcheck="false">
-    </div>
-    <p class="hint">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요.</p>
+    <label class="field-label" for="search-open">모델명</label>
+    <button id="search-open" class="search search-open" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="search-open-text">모델명을 검색해 주세요</span>
+    </button>
     <p id="catalog-note" class="hint"></p>
     <div id="quick" class="quick" hidden>
       <p class="field-label">많이 찾는 모델</p>
       <div id="quick-list" class="chips"></div>
     </div>
-    <ul id="model-results" class="results" aria-label="찾은 모델"></ul>
     <div id="product-card" class="card product-card" hidden></div>
-    <details class="more">
+
+    <!-- 검색 패널에서 기능을 합침 -->
+    <!-- <details class="more">
       <summary>목록에서 고르기</summary>
       <label class="field-label">제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
-    </details>
-    <div class="bottom-bar"><button id="to-place" class="big primary" type="button" disabled>다음 — 우리 집 자리</button></div>
+    </details> -->
+    
+    <div id="search-panel" class="search-panel" hidden>
+      <button id="search-close" class="icon-btn" type="button" aria-label="검색 닫기">‹</button>
+      <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="model-search" type="search" placeholder="예: RM70F90M2D" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="hint">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요.</p>
+      <ul id="model-results" class="results" aria-label="찾은 모델"></ul>
+    </div>
+    <div class="bottom-bar"><button id="to-place" class="big primary" type="button" disabled>다음</button></div>
   </section>
 
   <!-- ② 자리 정하기 -->
@@ -169,7 +178,11 @@
         <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
         <h2 id="verdict-sentence"></h2>
         <p id="verdict-sub" class="verdict-sub"></p>
-        <p id="verdict-score" class="verdict-score"></p>
+        <div class="verdict-foot">
+          <p id="verdict-score" class="verdict-score"></p>
+          <button id="items-toggle" class="link-btn" type="button" aria-expanded="false">자세히 보기</button>
+        </div>
+        <ul id="items" class="items" hidden></ul>
       </div>
       <div class="layout">
         <div class="plan-col">
@@ -192,10 +205,7 @@
             <h3 id="h-fixes">이렇게 하면 돼요</h3>
             <ol id="fix-list" class="fix-list"></ol>
           </section>
-          <h3>항목별 결과</h3>
-          <ul id="items" class="items"></ul>
-          <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
-          <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+          
           <details id="ar-more" class="more" hidden>
             <summary>AR 에는 무엇이 나오나요</summary>
             <ul id="ar-note" class="notes"></ul>
@@ -210,7 +220,10 @@
         </div>
       </div>
     </div>
-    <div class="bottom-bar"><button id="edit-place" class="big" type="button">자리 다시 정하기</button></div>
+    <div class="bottom-bar">
+      <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
+      <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+    </div>
   </section>
 </main>
 <script>
