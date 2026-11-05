@@ -283,8 +283,6 @@ function syncForm() {
   // 스캔한 꺾인 방은 감싸는 크기만 보여 준다 — 가로·세로를 바꾸면 벽 모양과 어긋난다
   $("width").disabled = $("depth").disabled = Boolean(state.outline);
   $("outline-note").hidden = !state.outline;
-  $("choice-scan").setAttribute("aria-pressed", String(Boolean(state.scan)));
-  $("choice-manual").setAttribute("aria-pressed", String(!state.scan));
   $("ceiling").value = state.ceiling ?? "";
   for (const input of $("methods").querySelectorAll("input")) {
     input.checked = METHODS.find((m) => m.id === input.value).error === state.measureError;
@@ -806,7 +804,8 @@ function renderScanCard() {
   note.hidden = !sc?.fridge?.in_alcove;
   if (!sc) return;
   const corners = state.outline?.length ?? 4;
-  $("scan-status").textContent = `✓ 스캔한 방 — 모서리 ${corners}개, 가구 ${state.obstacles.length}개, 문 ${sc.doors.length}개` +
+  $("scan-status").textContent = "✓ 스캔한 방";
+  $("scan-detail").textContent = `모서리 ${corners}개, 가구 ${state.obstacles.length}개, 문 ${sc.doors.length}개` +
     (sc.fridge && fridge ? ". 지금 냉장고가 있는 자리에 새 냉장고를 놓았어요" : "");
   $("scan-notes").replaceChildren(...sc.notes.map((t) => html("li", { textContent: `ⓘ ${t}` })));
   if (sc.fridge?.in_alcove) {
@@ -836,6 +835,7 @@ function buildScanDoors() {
 async function openScan(file) {
   $("scan-card").hidden = false;
   $("scan-status").textContent = `${file.name} 을 읽는 중…`;
+  $("scan-detail").textContent = "";
   try {
     let raw;
     try {
@@ -862,14 +862,12 @@ async function openScan(file) {
   }
 }
 
-$("choice-scan").addEventListener("click", () => $("scan-file").click());
 $("scan-file").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (file) openScan(file);
   e.target.value = "";
 });
-$("choice-manual").addEventListener("click", () => {
-  $("room-details").open = true;
+$("room-manual").addEventListener("click", () => {
   if (!state.scan && !state.outline) return;
   if (!confirm("스캔한 방을 지우고 직접 입력으로 새로 시작할까요?")) return;
   fileName = "room.json";

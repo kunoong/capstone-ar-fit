@@ -142,7 +142,7 @@ svg .alcove text { font-size: 70px; fill: var(--muted); }
    색은 판정에만: 통과 파랑·확인 주황·실패 진한 빨강. 주황과 빨강은 밝기를 크게 벌려 녹색약에서도 구분된다
    (색차 15 이상, 글자 대비 4.5 이상 — docs/10_화면_다듬기.md). 휴대폰(390px) 먼저 */
 body.app {
-  --bg: #f6f6f3; --fg: #16181d; --muted: #5d6169; --line: #e2e2dc; --card: #fff;
+  --bg: #fff; --fg: #16181d; --muted: #5d6169; --line: #e2e2dc; --card: #fff;
   --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #ad5317; --warn-bg: #fcefe6; --fail: #7f1d1d; --fail-bg: #f9e7e7;
   font-family: "Pretendard", system-ui, "Malgun Gothic", sans-serif;
   font-variant-numeric: tabular-nums;  /* mm 숫자가 세로로 줄 맞게 — Pretendard 숫자는 기본이 비례폭 */
@@ -170,6 +170,12 @@ body.app {
 .app .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
 .app button, .app .button { min-height: 44px; border-radius: 10px; }
 .app input, .app select { min-height: 40px; }
+.app input[type="radio"], .app input[type="checkbox"] { min-height: 0; padding: 0; margin: 0; }
+.app #methods label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.app .size-fields { display: grid; gap: 16px; margin: 8px 0 12px; }
+.app .size-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
+.app .size-fields input { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
+.app .size-fields input::placeholder { color: #9ca3af; font-weight: 300; }
 .app .big { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; font-size: 16px; font-weight: 600;
   border-radius: 12px; border: 1px solid var(--fg); background: var(--card); color: var(--fg); text-decoration: none; cursor: pointer; }
 .app .big.primary { background: var(--fg); color: var(--bg); }
@@ -268,6 +274,10 @@ svg .contact .bubble { fill: var(--fail); }
 svg .contact text { fill: #fff; font-size: 70px; font-weight: 700; text-anchor: middle; stroke: none; }
 .app .scan-card { border-color: var(--pass); }
 .app .scan-status { margin: 0 0 6px; font-weight: 600; }
+.app .scan-card { position: relative; }
+.app .scan-head .scan-status { padding-right: 24px; margin-bottom: 2px; }
+.app .scan-detail { margin: 0 0 8px; font-size: 14px; color: var(--fg); }
+.app .scan-head .icon-btn { position: absolute; top: 2px; right: 2px; font-size: 16px; color: var(--muted); }
 .app .scan-hint { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--warn); }
 .app #scan-doors { align-items: center; margin-bottom: 8px; }
 .app input:disabled { opacity: .6; }
@@ -301,9 +311,9 @@ body.app { max-width: 440px; margin: 0 auto; min-height: 100dvh; background: var
 .app .chip small { font-size: 12px; color: var(--muted); }
 .app .chip:active, .app .results .result:active, .app .big:active { transform: scale(.98); }
 
-/* 카드·버튼 질감 — 선 대신 옅은 그림자 한 단계 */
+/* 카드·버튼 질감 — 흰 배경과 구분되게 연한 선 + 옅은 그림자 */
 .app .card, .app .choice, .app .chip, .app .items, .app .fix-list li, .app .results .result {
-  border-color: transparent; box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 4px 16px rgba(16, 18, 22, .05); }
+  border-color: var(--line); box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 4px 16px rgba(16, 18, 22, .05); }
 .app .choice[aria-pressed="true"] { border-color: var(--fg); }
 .app .big { transition: transform .12s ease; border-radius: 14px; }
 
