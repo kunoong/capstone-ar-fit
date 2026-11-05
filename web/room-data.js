@@ -110,7 +110,7 @@ export function alcoveFromRect([x, y, w, d], W, D) {
 }
 
 // ── 반입 경로(route #46) — 현관에서 이 방까지 냉장고가 지나가는 곳, 순서대로 ──
-export const ROUTE_KINDS = { door: "문", hall: "복도", corner: "꺾이는 곳" };
+export const ROUTE_KINDS = { door: "문", hall: "복도", corner: "꺾이는 길" };
 
 function routeJson(r) {
   if (r.kind === "corner") return { kind: "corner", name: r.name, width_in: r.width_in, width_out: r.width_out };

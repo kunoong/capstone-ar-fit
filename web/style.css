@@ -79,16 +79,6 @@ legend { font-weight: 600; padding: 0 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.table-wrap { position: relative; overflow-x: auto; margin-bottom: 8px; }
-.obstacles { width: 100%; border-collapse: collapse; font-size: 14px; }
-.obstacles:has(tbody:empty) thead { display: none; }
-.obstacles th { text-align: left; font-weight: 400; color: var(--muted); padding: 0 2px 4px; }
-.obstacles td { padding: 2px; }
-.obstacles input { width: 100%; min-width: 3.6em; padding: 4px 5px; -moz-appearance: textfield; }
-.obstacles input::-webkit-inner-spin-button, .obstacles input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.obstacles td:first-child input { min-width: 5.5em; }
-.obstacles tr.selected input { border-color: var(--pass); }
-.obstacles .del { padding: 4px 8px; }
 .problems { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 4px; font-size: 14px; }
 .problems li { padding: 6px 10px; border-radius: 6px; }
 .problems .warn { color: var(--warn); background: var(--warn-bg); }
@@ -111,6 +101,9 @@ svg .fridge { cursor: grab; touch-action: none; }
 svg .fridge-body { fill: var(--pass-bg); stroke: var(--pass); stroke-width: 16; }
 svg .fridge-front { stroke: var(--pass); stroke-width: 40; }
 svg .fridge-anchor { fill: var(--fg); }
+svg .fridge-rotate { cursor: grab; touch-action: none; }
+svg .fridge-rotate circle { fill: #fff; stroke: var(--line); stroke-width: 12; }
+svg .fridge-rotate text { fill: var(--fg); font-size: 170px; font-weight: 700; text-anchor: middle; }
 svg .fridge text { fill: var(--pass); font-weight: 600; }
 svg .fridge text.dim { fill: var(--muted); font-weight: 400; }
 
@@ -142,7 +135,7 @@ svg .alcove text { font-size: 70px; fill: var(--muted); }
    색은 판정에만: 통과 파랑·확인 주황·실패 진한 빨강. 주황과 빨강은 밝기를 크게 벌려 녹색약에서도 구분된다
    (색차 15 이상, 글자 대비 4.5 이상 — docs/10_화면_다듬기.md). 휴대폰(390px) 먼저 */
 body.app {
-  --bg: #f6f6f3; --fg: #16181d; --muted: #5d6169; --line: #e2e2dc; --card: #fff;
+  --bg: #fff; --fg: #16181d; --muted: #5d6169; --line: #e2e2dc; --card: #fff;
   --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #ad5317; --warn-bg: #fcefe6; --fail: #7f1d1d; --fail-bg: #f9e7e7;
   font-family: "Pretendard", system-ui, "Malgun Gothic", sans-serif;
   font-variant-numeric: tabular-nums;  /* mm 숫자가 세로로 줄 맞게 — Pretendard 숫자는 기본이 비례폭 */
@@ -170,6 +163,51 @@ body.app {
 .app .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
 .app button, .app .button { min-height: 44px; border-radius: 10px; }
 .app input, .app select { min-height: 40px; }
+.app input[type="radio"], .app input[type="checkbox"] { min-height: 0; padding: 0; margin: 0; }
+.app #methods label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.app .size-fields { display: grid; gap: 16px; margin: 8px 0 12px; }
+.app .size-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
+.app .size-fields input { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
+.app .size-fields input::placeholder { color: #9ca3af; font-weight: 300; }
+.app .add-form { display: grid; gap: 8px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+.app .add-form label, .app .form-label { display: grid; gap: 8px; margin: 8px 0 0; font-size: 14px; font-weight: 500; }
+.app .add-form input { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
+.app .add-form input::placeholder { color: #9ca3af; font-weight: 300; }
+.app .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.app .list-title { margin: 0 0 12px; font-size: 18px; }
+.app .item-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.app .item-list .item { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.app .item-list .item.selected { box-shadow: inset 0 0 0 2px var(--fg); }
+.app .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.app .item-info { display: grid; gap: 4px; font-size: 14px; }
+.app .item-info span { color: var(--muted); font-weight: 300; }
+.app .item-del { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 16px; background: #fef2f2; cursor: pointer; }
+.app .item-del svg { width: 16px; height: 16px; fill: none; stroke: var(--fail); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app .item-menu { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 16px; background: #f3f4f6; cursor: pointer; }
+.app .item-menu svg { width: 18px; height: 18px; fill: var(--muted); }
+.app .item-head .item-info { flex: 1; }
+.app .item-panel { position: fixed; inset: 0; z-index: 11; display: grid; place-items: center; padding: 16px; background: rgba(16, 18, 22, .45); }
+.app .item-panel[hidden] { display: none; }
+.app .item-sheet { width: 100%; max-width: 408px; max-height: 80dvh; overflow-y: auto; padding: 8px 16px 20px; border-radius: 16px; background: var(--card); box-shadow: 0 10px 40px rgba(16, 18, 22, .25); }
+.app .item-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.app .item-sheet-head h2 { margin: 0; font-size: 20px; }
+.app .item-sheet-head .icon-btn { font-size: 20px; color: var(--muted); }
+.app .item-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; }
+.app .item-fields[hidden] { display: none; }
+.app .item-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
+.app .item-fields input, .app .item-fields select { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
+.app .item-handle { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.app .item-handle svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.app .item-list .item.dragging { opacity: .7; box-shadow: 0 6px 20px rgba(16, 18, 22, .15); }
+.app .type-chips { display: flex; gap: 8px; }
+.app .type-chips button { min-height: 40px; padding: 0 16px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f3f4f6; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.app .type-chips button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.app .sheet-tab > .hint { margin-top: 0; }
+.app .add-btn { display: block; margin: 6px auto 4px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.app #room-open { display: block; }
+.app .sheet-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
+.app .sheet-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f3f4f6; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.app .sheet-tabs button[aria-selected="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .app .big { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; font-size: 16px; font-weight: 600;
   border-radius: 12px; border: 1px solid var(--fg); background: var(--card); color: var(--fg); text-decoration: none; cursor: pointer; }
 .app .big.primary { background: var(--fg); color: var(--bg); }
@@ -215,7 +253,11 @@ body.app {
 .app .live-chip.pass { color: var(--pass); background: var(--pass-bg); }
 .app .live-chip.warn { color: var(--warn); background: var(--warn-bg); }
 .app .live-chip.fail { color: var(--fail); background: var(--fail-bg); }
-.app .fridge-card .segmented { margin-top: 8px; }
+.app .pos-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.app .fridge-pos { margin: 0; font-size: 12px; color: var(--muted); }
+.app .pos-row .add-btn { margin: 0 0 0 auto; }
+.app .plan-card .live-chip { display: block; width: fit-content; margin: 6px auto 4px; }
+.app .plan-card .live-chip[hidden] { display: none; }
 .app .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .app .layout > * { min-width: 0; }
 
@@ -268,6 +310,10 @@ svg .contact .bubble { fill: var(--fail); }
 svg .contact text { fill: #fff; font-size: 70px; font-weight: 700; text-anchor: middle; stroke: none; }
 .app .scan-card { border-color: var(--pass); }
 .app .scan-status { margin: 0 0 6px; font-weight: 600; }
+.app .scan-card { position: relative; }
+.app .scan-head .scan-status { padding-right: 24px; margin-bottom: 2px; }
+.app .scan-detail { margin: 0 0 8px; font-size: 14px; color: var(--fg); }
+.app .scan-head .icon-btn { position: absolute; top: 2px; right: 2px; font-size: 16px; color: var(--muted); }
 .app .scan-hint { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--warn); }
 .app #scan-doors { align-items: center; margin-bottom: 8px; }
 .app input:disabled { opacity: .6; }
@@ -301,9 +347,9 @@ body.app { max-width: 440px; margin: 0 auto; min-height: 100dvh; background: var
 .app .chip small { font-size: 12px; color: var(--muted); }
 .app .chip:active, .app .results .result:active, .app .big:active { transform: scale(.98); }
 
-/* 카드·버튼 질감 — 선 대신 옅은 그림자 한 단계 */
+/* 카드·버튼 질감 — 흰 배경과 구분되게 연한 선 + 옅은 그림자 */
 .app .card, .app .choice, .app .chip, .app .items, .app .fix-list li, .app .results .result {
-  border-color: transparent; box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 4px 16px rgba(16, 18, 22, .05); }
+  border-color: var(--line); box-shadow: 0 1px 2px rgba(16, 18, 22, .05), 0 4px 16px rgba(16, 18, 22, .05); }
 .app .choice[aria-pressed="true"] { border-color: var(--fg); }
 .app .big { transition: transform .12s ease; border-radius: 14px; }
 
