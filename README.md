@@ -6,6 +6,8 @@
 
 2026-2학기 캡스톤 설계 및 실습 / 2인 (이건웅 · 예건)
 
+<p align="center"><img src="docs/design/소개영상/arfit-demo.webp" width="320" alt="arfit 소개 영상 — 냉장고를 고르면 우리 집 주방에서 문이 끝까지 열리는지 확인한다"></p>
+
 ## 한 줄 차별점
 
 SpaceCheck은 스스로 "측정 도구가 아니라 시각화 도구"라고 말한다. Will It Fit 류는 치수를 사람이 직접 넣는다.

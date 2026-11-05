@@ -344,3 +344,59 @@ svg .swing.fail .swing-fill, svg .swing.fail .swing-hinge { fill: var(--fail); }
 svg .swing.fail .swing-arc, svg .swing.fail .swing-leaf { stroke: var(--fail); }
 svg text.door { font-size: 64px; }
 svg text.fridge-size { font-size: 54px; font-weight: 500; fill: var(--muted); }
+
+/* ── 소개 영상의 디자인을 앱에 (docs/design/소개영상) ──
+   냉장고 문 패널 색: 목록 카드 · 고른 제품 · 결과 헤더 · 평면도의 냉장고가 한 물건으로 이어진다 */
+.panel-navy { --panel: radial-gradient(70% 90% at 85% 12%, #5b78b8 0%, transparent 60%), radial-gradient(80% 80% at 10% 100%, #16264d 0%, transparent 70%), linear-gradient(160deg, #34548f 0%, #24396a 55%, #182746 100%); background: var(--panel); }
+.panel-beige { --panel: radial-gradient(70% 90% at 80% 10%, #e9dcc8 0%, transparent 60%), linear-gradient(160deg, #cbb89c 0%, #ad9a7e 60%, #8f7d63 100%); background: var(--panel); }
+.panel-charcoal { --panel: radial-gradient(70% 90% at 85% 10%, #8a8e96 0%, transparent 60%), linear-gradient(160deg, #5b5f67 0%, #44474e 60%, #2f3238 100%); background: var(--panel); }
+.panel-sand { --panel: radial-gradient(70% 90% at 85% 10%, #e6d6be 0%, transparent 60%), linear-gradient(160deg, #c8b293 0%, #a48d6d 60%, #85704f 100%); background: var(--panel); }
+
+/* ① 많이 찾는 모델 — 패널 색 카드, 흰 글자 */
+.app .chip[class*="panel-"] { background: var(--panel); min-height: 84px; padding: 12px 14px; align-content: end; color: #fff; border: 0; box-shadow: 0 1px 2px rgba(16, 18, 22, .08), 0 6px 18px rgba(16, 18, 22, .1); }
+.app .chip[class*="panel-"] b { font-size: 15px; }
+.app .chip[class*="panel-"] small { color: rgba(255, 255, 255, .75); }
+
+/* 고른 제품 카드의 머리 — 같은 패널 색 */
+.app .product-head.panel-navy { margin: -14px -14px 12px; padding: 20px 16px 16px; border: 0; border-radius: 14px 14px 0 0; color: #fff; }
+.app .product-head.panel-navy small, .app .product-head.panel-navy .dims { color: rgba(255, 255, 255, .78); }
+.app .product-head.panel-navy .fridge-icon { background: rgba(255, 255, 255, .12); stroke: #fff; }
+
+/* ③ 결과 맨 위 — 고른 냉장고 */
+.app .result-hero { display: grid; gap: 2px; margin: 0 -16px 16px; padding: 18px 20px 20px; color: #fff; }
+.app .result-hero small { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .75); }
+.app .result-hero strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+.app .result-hero span { font-size: 15px; color: rgba(255, 255, 255, .85); }
+
+/* 판정 — 평면도 아래, 결론이 화면에서 가장 큰 글자 */
+.app .verdict-head, .app .verdict-head.pass, .app .verdict-head.warn, .app .verdict-head.fail { background: none; padding: 4px 0 0; margin: 4px 0 12px; border-radius: 0; }
+.app .verdict-label { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; gap: 10px; }
+.app .verdict-head .mark { width: 30px; height: 30px; font-size: 16px; }
+.app .verdict-head h2 { font-size: 17px; font-weight: 700; margin: 8px 0 4px; letter-spacing: -0.01em; }
+.app .verdict-score { margin: 8px 0 0; padding-top: 0; border-top: 0; font-size: 14px; }
+.app .verdict-score strong { font-size: 17px; }
+
+/* 항목은 새 판정이 처음 보일 때 하나씩 */
+@keyframes item-in { from { opacity: 0; transform: translateY(6px); } }
+.app .items.reveal > li { animation: item-in .45s cubic-bezier(.3, .75, .1, 1) both; animation-delay: calc(.9s + var(--i, 0) * 90ms); }
+
+/* 평면도의 냉장고 — 네이비 패널 (그라데이션은 drawFridge 의 defs) */
+svg .fridge-body { fill: url(#fridge-panel); stroke: none; }
+svg .fridge-door { fill: rgba(255, 255, 255, .1); stroke: rgba(255, 255, 255, .4); }
+svg .fridge-handle { stroke: rgba(255, 255, 255, .75); }
+svg .fridge text.fridge-model, svg text.fridge-model { fill: #fff; stroke: none; }
+svg text.fridge-size { fill: rgba(255, 255, 255, .78); stroke: none; }
+
+/* 문이 지나갈 자리(점선), 새 판정이 처음 보이면 문이 닫힌 데서부터 돌아 열린다 */
+svg .swing-ghost { fill: none; stroke: #8f9399; stroke-width: 8; stroke-dasharray: 22 18; }
+svg .swing-arc { stroke-dasharray: 1; }
+svg .swing-leaf { transform-box: view-box; }
+@keyframes swing-leaf { from { transform: var(--from); } }
+@keyframes swing-arc { from { stroke-dashoffset: 1; } }
+@keyframes swing-fade { from { opacity: 0; } }
+svg.swing-in .swing-leaf { animation: swing-leaf .8s cubic-bezier(.3, .75, .1, 1) both; animation-delay: calc(.2s + var(--k) * .35s); }
+svg.swing-in .swing-arc { animation: swing-arc .8s cubic-bezier(.3, .75, .1, 1) both; animation-delay: calc(.2s + var(--k) * .35s); }
+svg.swing-in .swing-fill, svg.swing-in text.door { animation: swing-fade .4s ease both; animation-delay: calc(.6s + var(--k) * .35s); }
+@media (prefers-reduced-motion: reduce) {
+  svg.swing-in .swing-leaf, svg.swing-in .swing-arc, svg.swing-in .swing-fill, svg.swing-in text.door, .app .items.reveal > li { animation: none; }
+}

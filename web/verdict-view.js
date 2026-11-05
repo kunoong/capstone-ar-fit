@@ -71,23 +71,28 @@ export function drawVerdictShapes(parent, verdict, { body = true, swings = true 
 export function drawDoorSwings(parent, verdict) {
   const outcome = {};
   for (const c of verdict.checks) if (c.rule.startsWith("문 열림")) outcome[c.rule.split("— ")[1]] = c.outcome;
-  for (const [name, d] of Object.entries(verdict.geometry.doors ?? {})) drawDoorSwing(parent, d, LEVEL[outcome[name] ?? "통과"]);
+  Object.entries(verdict.geometry.doors ?? {}).forEach(([name, d], k) => drawDoorSwing(parent, d, LEVEL[outcome[name] ?? "통과"], k));
 }
 
 // 도면식 문 열림 — 열 수 있는 데까지 연한 부채꼴과 호, 그 각도에 선 문짝. 끝까지 못 열면 남은 호는 점선
-function drawDoorSwing(parent, d, level) {
+function drawDoorSwing(parent, d, level, k = 0) {
   const upto = d.angles.findLastIndex((a) => a <= d.reach);
   const open = d.arc.slice(0, upto + 1);
   const rest = d.arc.slice(Math.max(upto, 0));
   const line = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("");
-  const g = el("g", { class: `swing ${level}` });
+  // 이 문이 돌아서 갈 방향(시계·반시계): 닫힌 문짝에서 열린 문짝으로의 회전 부호
+  const [hx, hy] = d.hinge, [cx, cy] = d.arc[0], [ox, oy] = (open.at(-1) ?? d.arc[0]);
+  const turn = Math.sign((cx - hx) * (oy - hy) - (cy - hy) * (ox - hx)) || 1;
+  const g = el("g", { class: `swing ${level}`, style: `--k: ${k}; --from: rotate(${-turn * d.reach}deg)` });
+  // 문이 끝까지 열 때 지나갈 자리 — 판정 전에도 보이는 평면도의 질문
+  g.append(el("path", { class: "swing-ghost", d: line(d.arc) }));
   if (open.length > 1) {
     g.append(el("path", { class: "swing-fill", d: `M${d.hinge[0]} ${d.hinge[1]}${line(open).replace("M", "L")}Z` }));
-    g.append(el("path", { class: "swing-arc", d: line(open) }));
+    g.append(el("path", { class: "swing-arc", d: line(open), pathLength: 1 }));
   }
   if (rest.length > 1 && d.reach < d.max) g.append(el("path", { class: "swing-rest", d: line(rest) }));
   const tip = open.at(-1) ?? d.arc[0];
-  g.append(el("line", { class: "swing-leaf", x1: d.hinge[0], y1: d.hinge[1], x2: tip[0], y2: tip[1] }));
+  g.append(el("line", { class: "swing-leaf", x1: d.hinge[0], y1: d.hinge[1], x2: tip[0], y2: tip[1], style: `transform-origin: ${hx}px ${hy}px` }));
   g.append(el("circle", { class: "swing-hinge", cx: d.hinge[0], cy: d.hinge[1], r: 16 }));
   parent.append(g);
 }

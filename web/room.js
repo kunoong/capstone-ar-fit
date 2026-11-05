@@ -111,6 +111,10 @@ function drawPlan() {
     drawDoorSwings(g, judging.verdict);
     svg.append(g);
   }
+  // 결과에 처음 들어올 때만 문이 닫힌 데서부터 돈다
+  const swing = !!fp && firstShow(judging.verdict);
+  svg.classList.toggle("swing-in", swing);
+  if (swing) revealed = judging.verdict;
   if (fp && judging.verdict) drawContacts(svg, judging.verdict);
 }
 
@@ -119,6 +123,11 @@ function drawPlan() {
 function drawFridge(svg, [x0, y0, x1, y1]) {
   const { p, box } = fridge;
   const g = el("g", { class: "fridge" });
+  const grad = el("linearGradient", { id: "fridge-panel", x1: 0, y1: 0, x2: 1, y2: 1 });
+  grad.append(el("stop", { offset: 0, "stop-color": "#3d5f9e" }), el("stop", { offset: 0.55, "stop-color": "#26396a" }), el("stop", { offset: 1, "stop-color": "#1a2a4d" }));
+  const defs = el("defs");
+  defs.append(grad);
+  g.append(defs);
   const w = x1 - x0, h = y1 - y0;
   g.append(el("rect", { class: "fridge-shadow", x: x0 + 18, y: y0 + 34, width: w, height: h, rx: 36 }));
   g.append(el("rect", { class: "fridge-body", x: x0, y: y0, width: w, height: h, rx: 36 }));
@@ -607,12 +616,17 @@ async function loadCatalog() {
 }
 
 // 처음 화면이 비어 보이지 않게 — 사람이 도면과 대조한 모델부터 넷을 바로 고를 수 있게 둔다
+// 고른 모델은 네이비(결과 헤더·평면도의 냉장고와 같은 색), 나머지는 차례로 다른 패널 색
+const OTHER_PANELS = ["panel-beige", "panel-charcoal", "panel-sand"];
 function renderQuickPicks() {
   const seen = new Set();
   const picks = [...catalog.items].sort((a, b) => b.human_checked - a.human_checked)
     .filter((it) => it.model && !seen.has(squash(it.model)) && seen.add(squash(it.model))).slice(0, 4);
+  // 카드는 냉장고 문 패널 색 — 고른 모델은 결과 화면 헤더와 평면도에서도 같은 색 (docs/design/소개영상)
+  let k = 0;
   $("quick-list").replaceChildren(...picks.map((it) => {
-    const b = Object.assign(document.createElement("button"), { type: "button", className: "chip" });
+    const picked = fridge && squash(fridge.box.model) === squash(it.model);
+    const b = Object.assign(document.createElement("button"), { type: "button", className: `chip ${picked ? "panel-navy" : OTHER_PANELS[k++ % OTHER_PANELS.length]}` });
     b.append(Object.assign(document.createElement("b"), { textContent: it.model }),
       Object.assign(document.createElement("small"), { textContent: it.maker || "" }));
     b.addEventListener("click", () => pickModel(it));
@@ -942,6 +956,7 @@ $("model-search").addEventListener("keydown", (e) => {
 
 function renderProductCard() {
   const card = $("product-card");
+  if (catalog.items.length) renderQuickPicks();
   $("catalog-note").textContent = catalogNote();
   card.hidden = !fridge;
   updateStepButtons();
@@ -954,7 +969,7 @@ function renderProductCard() {
   text.append(Object.assign(document.createElement("small"), { textContent: [box.maker || "제조사 모름", doors ? `${doors}도어` : ""].filter(Boolean).join(" · ") }),
     Object.assign(document.createElement("strong"), { textContent: box.model }),
     Object.assign(document.createElement("span"), { className: "dims", textContent: `폭 ${box.w} · 높이 ${box.height ?? "모름"} · 깊이 ${box.d}mm` }));
-  const head = Object.assign(document.createElement("div"), { className: "product-head" });
+  const head = Object.assign(document.createElement("div"), { className: "product-head panel-navy" });
   head.append(icon, text);
   const lines = [];
   if (raw?.provenance?.source) lines.push(["ok", "제조사 설치 도면에서 문·여유 공간을 읽었어요"]);
@@ -970,8 +985,25 @@ const HEAD_MARK = { pass: "✓", warn: "!", fail: "✕" };
 // 마지막으로 줄자로 잰 값 — 다시 판정하면 결과 화면을 새로 그리므로 따로 기억해 둔다
 let measured = null;
 
+// 결과 화면 맨 위 — 고른 냉장고를 제품 카드와 같은 말로
+function renderResultHero(v) {
+  const hero = $("result-hero");
+  hero.hidden = !v || !fridge;
+  if (hero.hidden) return;
+  const { box, raw } = fridge;
+  const doors = raw?.doors?.length;
+  $("rh-kind").textContent = [box.maker || "제조사 모름", doors ? `${doors}도어` : ""].filter(Boolean).join(" · ");
+  $("rh-model").textContent = box.model;
+  $("rh-dims").textContent = `${box.w} × ${box.height ?? "?"} × ${box.d}mm`;
+}
+
+// 새 판정이 결과 화면에 처음 보일 때 한 번만: 문이 돌며 열리고 항목이 하나씩 (끄는 동안은 움직이지 않음)
+let revealed = null;
+const firstShow = (v) => v && !$("step-result").hidden && v !== revealed;
+
 function renderFriendly() {
   const v = judging.verdict;
+  renderResultHero(v);
   $("verdict-head").hidden = !v;
   $("measure").hidden = true;
   $("fixes").hidden = true;
@@ -982,7 +1014,8 @@ function renderFriendly() {
   const c = conclusion(v);
   $("verdict-head").className = `verdict-head ${c.level}`;
   $("verdict-mark").textContent = HEAD_MARK[c.level];
-  $("verdict-label").textContent = c.label;
+  // 큰 제목은 짧은 결론만("거의 맞아요"), 나머지는 아래 문장이 말한다
+  $("verdict-label").textContent = c.label.split(" — ")[0];
   $("verdict-sentence").textContent = c.sentence;
   $("verdict-sub").textContent = c.sub;
 
@@ -1016,6 +1049,8 @@ function renderFriendly() {
     li.append(d);
     rows.push(li);
   } else rows.push(...passed.map(itemLi));
+  rows.forEach((li, i) => li.style.setProperty("--i", i));
+  $("items").classList.toggle("reveal", firstShow(v));
   $("items").replaceChildren(...rows);
 
   const fixList = fixes(v);

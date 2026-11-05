@@ -165,11 +165,11 @@
   <section id="step-result" class="step" data-step="3" aria-labelledby="verdict-sentence" hidden>
     <div id="result" class="result" aria-live="polite">
       <p id="judge-status" class="hint"></p>
-      <div id="verdict-head" class="verdict-head" hidden>
-        <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
-        <h2 id="verdict-sentence"></h2>
-        <p id="verdict-sub" class="verdict-sub"></p>
-        <p id="verdict-score" class="verdict-score"></p>
+      <!-- 고른 냉장고: 목록 카드와 같은 패널 색 (docs/design/소개영상) -->
+      <div id="result-hero" class="result-hero panel-navy" hidden>
+        <small id="rh-kind"></small>
+        <strong id="rh-model"></strong>
+        <span id="rh-dims"></span>
       </div>
       <div class="layout">
         <div class="plan-col">
@@ -183,6 +183,12 @@
           </ul>
         </div>
         <div class="form-col">
+          <div id="verdict-head" class="verdict-head" hidden>
+            <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
+            <h2 id="verdict-sentence"></h2>
+            <p id="verdict-sub" class="verdict-sub"></p>
+            <p id="verdict-score" class="verdict-score"></p>
+          </div>
           <section id="measure" class="card tape-card" hidden aria-labelledby="h-measure">
             <h3 id="h-measure">줄자로 여기만 재 주세요</h3>
             <div id="measure-list"></div>
