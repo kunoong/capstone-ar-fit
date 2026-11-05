@@ -898,8 +898,16 @@ function updateStepButtons() {
 }
 
 $("back").addEventListener("click", () => showStep(Math.max(1, step - 1)));
-$("to-place").addEventListener("click", () => fridge && showStep(2));
+$("to-place").addEventListener("click", () => {
+  if (!fridge) return;
+  showStep(2);
+  $("room-panel").hidden = false;
+});
 $("to-result").addEventListener("click", () => fridge && judging.verdict && showStep(3));
+$("room-open").addEventListener("click", () => $("room-panel").hidden = false);
+$("room-close").addEventListener("click", () => $("room-panel").hidden = true);
+$("room-done").addEventListener("click", () => $("room-panel").hidden = true);
+$("room-scan").addEventListener("click", () => $("scan-file").click());
 
 // ── ① 모델 고르기 — 모델명으로 찾기, 제품 카드 ──
 const squash = (t) => String(t ?? "").toLowerCase().replace(/[\s_-]/g, "");

@@ -82,6 +82,7 @@
           <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
         </div>
         <p class="hint">냉장고와 가구를 손가락으로 끌어서 옮겨요. 아래 버튼으로 냉장고를 돌려요.</p>
+        <button id="room-open" class="link-btn" type="button">방 크기 수정하기 ›</button>
         <p id="live-chip" class="live-chip" hidden></p>
         <div id="fridge-fields" class="card fridge-card" hidden>
           <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
@@ -121,16 +122,6 @@
 
         <details id="room-details" class="card more">
           <summary id="room-summary">방 크기 · 가구</summary>
-          <div class="row">
-            <label>가로 (x) <input id="width" type="number" min="1" step="10" inputmode="numeric"> mm</label>
-            <label>세로 (y) <input id="depth" type="number" min="1" step="10" inputmode="numeric"> mm</label>
-            <label>천장 높이 <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="모름"> mm</label>
-          </div>
-          <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
-          <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요. 직접 입력하려면 위에서 '직접 입력'을 고르세요.</p>
-          <h4>어떻게 쟀나요</h4>
-          <div id="methods" class="row"></div>
-          <p id="error-note" class="hint"></p>
           <h4>가구</h4>
           <div class="table-wrap">
           <table class="obstacles">
@@ -165,6 +156,25 @@
           <details><summary>room.json 미리 보기</summary><pre id="preview"></pre></details>
           <details><summary>placement 미리 보기</summary><pre id="placement-preview">냉장고를 놓으면 여기에 나옵니다.</pre></details>
         </details>
+      </div>
+    </div>
+    <div id="room-panel" class="search-panel" hidden>
+      <button id="room-close" class="icon-btn" type="button" aria-label="방 크기 닫기">‹</button>
+      <h2 id="h-room">방 크기를 알려주세요</h2>
+      <p class="lead">가로·세로를 mm 로 넣어 주세요. 천장 높이는 몰라도 돼요.</p>
+      <div class="row">
+        <label>가로 (x) <input id="width" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 3500">mm</label>
+        <label>세로 (y) <input id="depth" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 4500">mm</label>
+        <label>천장 높이 (선택) <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 2600">mm</label>
+      </div>
+      <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
+      <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요.</p>
+      <h4>어떻게 쟀나요</h4>
+      <div id="methods" class="row"></div>
+      <p id="error-note" class="hint"></p>
+      <button id="room-scan" class="link-btn" type="button">스캔한 파일을 사용하기 ›</button>
+      <div class="bottom-bar">
+        <button id="room-done" class="big primary" type="button">다음</button>
       </div>
     </div>
     <div class="bottom-bar"><button id="to-result" class="big primary" type="button" disabled>들어갈지 보기</button></div>
