@@ -60,77 +60,27 @@
   <!-- ② 자리 정하기 -->
   <section id="step-place" class="step" data-step="2" aria-labelledby="h-place" hidden>
     <h2 id="h-place">놓을 자리를 알려 주세요</h2>
-    <p class="lead">아이폰으로 스캔한 파일을 열거나, 방 크기와 가구를 직접 넣으세요. 냉장고를 끌어서 놓는 대로 바로 판정해요.</p>
+    <p class="lead">가구를 끌어서 놓을 자리에 두세요.<br>추가 버튼으로 사물과 경로를 추가하세요.</p>
     <input id="scan-file" type="file" accept=".json,application/json" hidden>
     <div class="layout">
       <div class="plan-col">
-        <div id="plan-slot-place" class="card plan-card">
-          <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
+        <div class="pos-row">
+          <p id="fridge-pos" class="fridge-pos" hidden></p>
+          <button id="add-open" class="add-btn" type="button">+ 추가</button>
         </div>
-        <p class="hint">냉장고와 가구를 손가락으로 끌어서 옮겨요. 아래 버튼으로 냉장고를 돌려요.</p>
+        <div class="card plan-card">
+          <div id="plan-slot-place">
+            <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
+          </div>
+          <p id="live-chip" class="live-chip" hidden></p>
+        </div>
         <button id="room-open" class="link-btn" type="button">방 크기 수정하기 ›</button>
-        <p id="live-chip" class="live-chip" hidden></p>
-        <div id="fridge-fields" class="card fridge-card" hidden>
-          <div id="rotations" class="segmented" role="group" aria-label="회전"></div>
-          <details class="more">
-            <summary>숫자로 옮기기</summary>
-            <div class="row">
-              <label>x <input id="px" type="number" step="10" inputmode="numeric"> mm</label>
-              <label>y <input id="py" type="number" step="10" inputmode="numeric"> mm</label>
-            </div>
-            <p id="fridge-note" class="hint"></p>
-          </details>
-        </div>
       </div>
 
       <div class="form-col">
-        <section class="card tape-card" aria-labelledby="h-alcove">
-          <h3 id="h-alcove">냉장고장이 있으면 — 줄자로 세 곳만 재 주세요</h3>
-          <p class="hint">벽보다 뒤로 들어간 냉장고 자리예요. 폭·깊이·위 장 아랫면 높이를 재서 넣으면 그 값으로 판정해요.
-            시작 위치는 위·아래 벽이면 왼쪽 끝부터, 왼쪽·오른쪽 벽이면 위쪽 끝부터 잰 거리예요.</p>
-          <p id="alcove-scan-note" class="scan-hint" hidden></p>
-          <ul id="alcoves" class="rows"></ul>
-          <button id="add-alcove" type="button">냉장고장 추가</button>
-        </section>
-
-        <section class="card" aria-labelledby="h-route">
-          <h3 id="h-route">들어오는 길</h3>
-          <p class="hint">현관에서 이 방까지 냉장고가 지나가는 곳을 순서대로 적어요. 모든 곳을 지나가야 들어와요.
-            문·복도는 문틀 안쪽 폭, 꺾이는 곳은 들어오는 복도 폭과 나가는 복도 폭이에요.</p>
-          <div id="scan-doors" class="row" hidden></div>
-          <ol id="route" class="rows"></ol>
-          <div class="row">
-            <button type="button" data-add-route="door">+ 문</button>
-            <button type="button" data-add-route="hall">+ 복도</button>
-            <button type="button" data-add-route="corner">+ 꺾이는 곳</button>
-          </div>
-        </section>
-
-        <details id="room-details" class="card more">
-          <summary id="room-summary">방 크기 · 가구</summary>
-          <h4>가구</h4>
-          <div class="table-wrap">
-          <table class="obstacles">
-            <thead><tr><th>이름</th><th>x</th><th>y</th><th>폭</th><th>깊이</th><th>아랫면</th><th>윗면</th><th><span class="sr">삭제</span></th></tr></thead>
-            <tbody id="obstacles"></tbody>
-          </table>
-          </div>
-          <div class="row">
-            <select id="preset" aria-label="추가할 가구">
-              <option value="식탁|1200|800|740">식탁 1200×800</option>
-              <option value="싱크대|1800|600|850">싱크대 1800×600</option>
-              <option value="벽장|900|600|">벽장 900×600</option>
-              <option value="상부장|1200|400|2300|1500">상부장 1200×400 (바닥에서 1500 위)</option>
-              <option value="가구|600|600|">기타 600×600</option>
-            </select>
-            <button id="add" type="button">가구 추가</button>
-          </div>
-          <p class="hint">단위는 mm 예요. 위치(x, y)는 평면도 왼쪽 위에서 가구 왼쪽 위 모서리까지예요. 상부장처럼 떠 있는 가구만 아랫면 높이를 적고, 천장까지 닿지 않는 가구는 윗면 높이를 적어요.</p>
-        </details>
-
         <ul id="problems" class="problems" aria-live="polite"></ul>
 
-        <details class="card more">
+        <details class="more">
           <summary>파일로 저장 · 불러오기</summary>
           <div class="row actions">
             <button id="save" type="button" class="primary">room.json 저장</button>
@@ -172,7 +122,73 @@
         <button id="room-done" class="big primary" type="button">다음</button>
       </div>
     </div>
-    <div class="bottom-bar"><button id="to-result" class="big primary" type="button" disabled>들어갈지 보기</button></div>
+    <div id="add-panel" class="search-panel" hidden>
+      <button id="add-close" class="icon-btn" type="button" aria-label="추가 닫기">‹</button>
+      <div class="sheet-tabs" role="tablist" aria-label="추가할 것">
+        <button id="tab-btn-furniture" type="button" role="tab" aria-selected="true" aria-controls="room-details" data-tab="room-details">가구</button>
+        <button id="tab-btn-alcove" type="button" role="tab" aria-selected="false" aria-controls="tab-alcove" data-tab="tab-alcove">냉장고장</button>
+        <button id="tab-btn-route" type="button" role="tab" aria-selected="false" aria-controls="tab-route" data-tab="tab-route">들어오는 길</button>
+      </div>
+      <div id="room-details" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-furniture">
+        <div class="add-form">
+          <label>가구 이름 <input id="new-name" type="text" placeholder="예: 식탁, 책상, 침대, 상부장 등"></label>
+          <p class="form-label">규격 (가로 × 세로)</p>
+          <div class="pair">
+            <input id="new-w" type="number" min="1" step="10" inputmode="numeric" placeholder="가로 (mm)" aria-label="가로 (mm)">
+            <input id="new-d" type="number" min="1" step="10" inputmode="numeric" placeholder="세로 (mm)" aria-label="세로 (mm)">
+          </div>
+          <button id="add" class="add-btn" type="button">+ 추가</button>
+        </div>
+        <h3 id="room-summary" class="list-title">목록</h3>
+        <ul id="obstacles" class="item-list"></ul>
+      </div>
+      <section id="tab-alcove" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-alcove" hidden>
+        <p class="hint">벽보다 뒤로 들어간 냉장고 자리예요. 줄자로 잰 가로·깊이를 넣어 주세요.</p>
+        <p id="alcove-scan-note" class="scan-hint" hidden></p>
+        <div class="add-form">
+          <label>이름 <input id="new-alcove-name" type="text" placeholder="예: 냉장고장, 세탁기 자리 등"></label>
+          <p class="form-label">규격 (가로 × 깊이)</p>
+          <div class="pair">
+            <input id="new-alcove-w" type="number" min="1" step="10" inputmode="numeric" placeholder="가로 (mm)" aria-label="가로 (mm)">
+            <input id="new-alcove-d" type="number" min="1" step="10" inputmode="numeric" placeholder="깊이 (mm)" aria-label="깊이 (mm)">
+          </div>
+          <button id="add-alcove" class="add-btn" type="button">+ 추가</button>
+        </div>
+        <h3 class="list-title">냉장고장 목록</h3>
+        <ul id="alcoves" class="item-list"></ul>
+      </section>
+      <section id="tab-route" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-route" hidden>
+        <div class="add-form">
+          <p class="form-label">경로 유형</p>
+          <div class="type-chips" role="group" aria-label="경로 유형">
+            <button type="button" data-route-kind="door" aria-pressed="true">문</button>
+            <button type="button" data-route-kind="hall" aria-pressed="false">복도</button>
+            <button type="button" data-route-kind="corner" aria-pressed="false">꺾이는 길</button>
+          </div>
+          <label>경로 이름 <input id="new-route-name" type="text" placeholder="예: 현관문, 복도 등"></label>
+          <p id="new-route-label" class="form-label">문 규격</p>
+          <div class="pair">
+            <input id="new-route-a" type="number" min="1" step="10" inputmode="numeric" placeholder="폭 (mm)" aria-label="폭 (mm)">
+            <input id="new-route-b" type="number" min="1" step="10" inputmode="numeric" placeholder="높이 (mm, 선택)" aria-label="높이 (mm, 선택)">
+          </div>
+          <button id="add-route" class="add-btn" type="button">+ 추가</button>
+        </div>
+        <div id="scan-doors" class="row" hidden></div>
+        <h3 class="list-title">진입 경로</h3>
+        <p class="hint">현관에서 이 방까지 지나가는 순서대로예요.</p>
+        <ol id="route" class="item-list"></ol>
+      </section>
+    </div>
+    <div id="item-panel" class="item-panel" hidden>
+      <div class="item-sheet" role="dialog" aria-modal="true" aria-labelledby="item-title">
+        <div class="item-sheet-head">
+          <h2 id="item-title"></h2>
+          <button id="item-close" class="icon-btn" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div id="item-body"></div>
+      </div>
+    </div>
+    <div class="bottom-bar"><button id="to-result" class="big primary" type="button" disabled>다음</button></div>
   </section>
 
   <!-- ③ 결과 -->

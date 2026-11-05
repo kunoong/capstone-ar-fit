@@ -3,7 +3,7 @@
 
 import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS, stripScan, TAPE_ERROR } from "./room-data.js";
 import {
-  ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, frontSide, clampInRoom, rotateTo,
+  ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, clampInRoom, rotateTo,
   initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves, placeAtScan,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, drawDoorSwings, renderResult, arNotes } from "./verdict-view.js";
@@ -152,6 +152,22 @@ function drawFridge(svg, [x0, y0, x1, y1]) {
   // x, y 가 가리키는 점 — 자리 정하기에서만. 결과 화면의 점은 "문이 닿는 곳" 하나뿐이어야 헷갈리지 않는다 (#68)
   if ($("step-result").hidden) g.append(el("circle", { class: "fridge-anchor", cx: p.x, cy: p.y, r: 30 }));
   svg.append(g);
+  if ($("step-result").hidden) {
+    const r = el("g", { class: "fridge-rotate", role: "button", tabindex: 0, "aria-label": `냉장고 돌리기 — 누른 채로 끌어서 돌려요 (지금 ${p.rotation}°)` });
+    r.append(el("circle", { cx: x1, cy: y0, r: 130 }), el("text", { x: x1, y: y0 + 55 }, "↻"));
+    svg.append(r);
+  }
+}
+
+function rotateFridge() {
+  if (!fridge) return;
+  const next = ROTATIONS[(ROTATIONS.indexOf(fridge.p.rotation) + 1) % ROTATIONS.length];
+  setFridge(rotateTo(fridge.p, next, fridge.box, state));
+}
+
+function showRotatePreview(svg, drag) {
+  const turn = `rotate(${drag.angle - drag.base} ${drag.cx} ${drag.cy})`;
+  for (const g of svg.querySelectorAll(".fridge, .fridge-rotate")) g.setAttribute("transform", turn);
 }
 
 // 냉장고장 — 방 밖에 붙은 칸. 벽선 중 입구 부분은 지워서 방과 이어진 것처럼 그린다
@@ -176,6 +192,16 @@ function enableDrag() {
   const svg = $("plan");
   let drag = null;
   svg.addEventListener("pointerdown", (e) => {
+    if (fridge && e.target.closest(".fridge-rotate")) {
+      const [x0, y0, x1, y1] = footprint(fridge.p, fridge.box);
+      const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+      const [mx, my] = toMm(svg, e);
+      drag = { rotate: true, cx, cy,
+        from: (Math.atan2(my - cy, mx - cx) * 180) / Math.PI, base: fridge.p.rotation, angle: fridge.p.rotation };
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
     if (fridge && e.target.closest(".fridge")) {
       const [mx, my] = toMm(svg, e);
       const [x0, y0] = footprint(fridge.p, fridge.box);
@@ -195,6 +221,17 @@ function enableDrag() {
   });
   svg.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    if (drag.rotate) {
+      const [mx, my] = toMm(svg, e);
+      let a = drag.base + (Math.atan2(my - drag.cy, mx - drag.cx) * 180) / Math.PI - drag.from;
+      a = ((a % 360) + 360) % 360;
+      const near = (Math.round(a / 90) * 90) % 360;
+      const gap = Math.min(Math.abs(a - near), 360 - Math.abs(a - near));
+      if (gap < 12) a = near;
+      drag.angle = a;
+      showRotatePreview(svg, drag);
+      return;
+    }
     if (drag.fridge) {
       const [mx, my] = toMm(svg, e);
       const a = anchorAt(mx - drag.dx, my - drag.dy, fridge.p.rotation, fridge.box);
@@ -209,31 +246,44 @@ function enableDrag() {
     syncRow(drag.i);
     refresh();
   });
-  const end = () => { drag = null; };
+  const end = () => {
+    if (drag?.rotate) {
+      const q = (Math.round(drag.angle / 90) * 90) % 360;
+      if (q !== drag.base) setFridge(rotateTo(fridge.p, q, fridge.box, state));
+      else drawPlan();
+    }
+    drag = null;
+  };
   svg.addEventListener("pointerup", end);
+  svg.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest(".fridge-rotate")) {
+      e.preventDefault();
+      rotateFridge();
+    }
+  });
   svg.addEventListener("pointercancel", end);
 }
 
 // ── 가구 표 ──
 const FIELDS = [
   ["name", "이름", "text"],
-  ["x", "x", "number"],
-  ["y", "y", "number"],
-  ["w", "폭", "number"],
-  ["d", "깊이", "number"],
-  ["bottom", "아랫면", "number"],
-  ["height", "윗면", "number"],
+  ["x", "위치 x", "number"],
+  ["y", "위치 y", "number"],
+  ["w", "가로", "number"],
+  ["d", "세로", "number"],
+  ["bottom", "아랫면 높이", "number"],
+  ["height", "윗면 높이", "number"],
 ];
+const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
 
 function buildRows() {
   const body = $("obstacles");
   body.replaceChildren();
   state.obstacles.forEach((o, i) => {
-    const tr = document.createElement("tr");
-    tr.dataset.index = i;
-    if (i === selected) tr.className = "selected";
+    const fields = [];
     for (const [key, label, type] of FIELDS) {
-      const td = document.createElement("td");
+      const field = html("label", { textContent: label });
       const input = Object.assign(document.createElement("input"), { type, value: o[key] ?? "" });
       input.dataset.key = key;
       input.setAttribute("aria-label", `${o.name || `가구 ${i + 1}`} ${label}`);
@@ -245,33 +295,30 @@ function buildRows() {
         o[key] = type === "number" ? num(input) : input.value;
         refresh();
       });
-      td.append(input);
-      tr.append(td);
+      field.append(input);
+      fields.push(field);
     }
-    const del = Object.assign(document.createElement("button"), { type: "button", textContent: "✕", className: "del" });
-    del.setAttribute("aria-label", `${o.name || `가구 ${i + 1}`} 삭제`);
-    del.addEventListener("click", () => {
+    const li = itemCard(() => o.name || `가구 ${i + 1}`, () => `가로 ${o.w ?? "?"} × 세로 ${o.d ?? "?"} mm`, fields, () => {
       state.obstacles.splice(i, 1);
       selected = -1;
       buildRows();
       refresh();
     });
-    const td = document.createElement("td");
-    td.append(del);
-    tr.append(td);
-    body.append(tr);
+    li.dataset.index = i;
+    if (i === selected) li.classList.add("selected");
+    body.append(li);
   });
 }
 
 function syncRow(i) {
-  const tr = $("obstacles").querySelector(`tr[data-index="${i}"]`);
-  if (!tr) return;
-  for (const input of tr.querySelectorAll("input")) input.value = state.obstacles[i][input.dataset.key] ?? "";
+  const li = $("obstacles").querySelector(`[data-index="${i}"]`);
+  if (!li) return;
+  for (const input of li.querySelectorAll("input")) input.value = state.obstacles[i][input.dataset.key] ?? "";
 }
 
 function select(i, redraw = true) {
   selected = i;
-  for (const tr of $("obstacles").children) tr.classList.toggle("selected", Number(tr.dataset.index) === i);
+  for (const li of $("obstacles").children) li.classList.toggle("selected", Number(li.dataset.index) === i);
   if (redraw) drawPlan();
   else for (const g of $("plan").querySelectorAll(".obstacle-item")) g.classList.toggle("selected", Number(g.dataset.index) === i);
 }
@@ -312,7 +359,7 @@ function refresh() {
   followScanSpot();
   renderScanCard();
   // 접어 둔 "방 크기 · 가구" 제목에 지금 값을 — 펼치지 않아도 무엇이 들어 있는지 보이게 (#68)
-  $("room-summary").textContent = `방 크기 · 가구 — ${state.outline ? "스캔한 방" : `${state.width ?? "?"} × ${state.depth ?? "?"}mm`}, 가구 ${state.obstacles.length}개`;
+  $("room-summary").textContent = `목록 ${state.obstacles.length}개`;
   const { errors, warnings } = check(state);
   const list = $("problems");
   list.replaceChildren(
@@ -364,11 +411,51 @@ function choiceField(obj, key, options, onChange) {
   return select;
 }
 
-function deleteButton(list, i, what, rebuild) {
-  const b = Object.assign(document.createElement("button"), { type: "button", textContent: "✕", className: "del" });
-  b.setAttribute("aria-label", `${what} 삭제`);
-  b.addEventListener("click", () => { list.splice(i, 1); rebuild(); refresh(); });
-  return b;
+function itemCard(title, detail, fields, onDelete, extra = []) {
+  const li = html("li", { className: "item" });
+  const name = html("b");
+  const size = html("span");
+  const show = () => {
+    name.textContent = title();
+    size.textContent = detail();
+  };
+  show();
+  const info = html("div", { className: "item-info" });
+  info.append(name, size);
+  const box = html("div", { className: "item-fields", hidden: true });
+  box.append(...fields);
+  box.addEventListener("input", show);
+  box.addEventListener("change", show);
+  li.openItem = () => openItem(li, box, title());
+  const menu = html("button", { type: "button", className: "item-menu", innerHTML: DOTS });
+  menu.setAttribute("aria-label", `${title()} 자세히`);
+  menu.addEventListener("click", li.openItem);
+  const del = html("button", { type: "button", className: "item-del", innerHTML: TRASH });
+  del.setAttribute("aria-label", `${title()} 지우기`);
+  del.addEventListener("click", onDelete);
+  const head = html("div", { className: "item-head" });
+  head.append(info, ...extra, menu, del);
+  li.append(head, box);
+  return li;
+}
+
+let itemOpen = null;
+
+function openItem(li, box, title) {
+  $("item-title").textContent = title;
+  box.hidden = false;
+  $("item-body").replaceChildren(box);
+  itemOpen = { li, box };
+  $("item-panel").hidden = false;
+}
+
+function closeItem() {
+  if (itemOpen) {
+    itemOpen.box.hidden = true;
+    itemOpen.li.append(itemOpen.box);
+    itemOpen = null;
+  }
+  $("item-panel").hidden = true;
 }
 
 function buildAlcoves() {
@@ -376,13 +463,12 @@ function buildAlcoves() {
   ul.replaceChildren();
   state.alcoves ??= [];
   state.alcoves.forEach((a, i) => {
-    const li = document.createElement("li");
-    li.append(labeled("이름", textField(a, "name", "냉장고장")),
-      labeled("벽", choiceField(a, "side", SIDES.map((s) => [s, s]))),
-      labeled("시작 위치", numberField(a, "pos")), labeled("폭", numberField(a, "width")),
-      labeled("깊이", numberField(a, "depth")), labeled("위 장 아랫면", numberField(a, "top", "없음")),
-      deleteButton(state.alcoves, i, a.name || "냉장고장", buildAlcoves));
-    ul.append(li);
+    ul.append(itemCard(() => a.name || "냉장고장", () => `가로 ${a.width ?? "?"} × 깊이 ${a.depth ?? "?"} mm · ${a.side} 벽`,
+      [labeled("이름", textField(a, "name", "냉장고장")),
+        labeled("벽", choiceField(a, "side", SIDES.map((s) => [s, s]))),
+        labeled("시작 위치", numberField(a, "pos")), labeled("가로", numberField(a, "width")),
+        labeled("깊이", numberField(a, "depth")), labeled("위 장 아랫면", numberField(a, "top", "없음"))],
+      () => { state.alcoves.splice(i, 1); buildAlcoves(); refresh(); }));
   });
 }
 
@@ -391,6 +477,57 @@ const ROUTE_DEFAULTS = {
   hall: { kind: "hall", name: "복도", width: 1000, height: null },
   corner: { kind: "corner", name: "복도 꺾임", width_in: 1000, width_out: 1000 },
 };
+
+const HANDLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
+
+function moveRoute(from, to) {
+  const [r] = state.route.splice(from, 1);
+  state.route.splice(to, 0, r);
+  buildRoute();
+  refresh();
+}
+
+function enableRouteDrag(handle, li) {
+  handle.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const ol = li.parentElement;
+    ol.setPointerCapture(e.pointerId);
+    li.classList.add("dragging");
+    const move = (ev) => {
+      const after = [...ol.children].find((x) => {
+        if (x === li) return false;
+        const box = x.getBoundingClientRect();
+        return ev.clientY < box.top + box.height / 2;
+      }) ?? null;
+      if (li.nextElementSibling !== after) ol.insertBefore(li, after);
+    };
+    const done = () => {
+      ol.removeEventListener("pointermove", move);
+      ol.removeEventListener("pointerup", done);
+      ol.removeEventListener("pointercancel", done);
+      li.classList.remove("dragging");
+      const to = [...ol.children].indexOf(li);
+      const from = Number(li.dataset.index);
+      if (to !== from) moveRoute(from, to);
+    };
+    ol.addEventListener("pointermove", move);
+    ol.addEventListener("pointerup", done);
+    ol.addEventListener("pointercancel", done);
+  });
+  handle.addEventListener("keydown", (e) => {
+    const from = Number(li.dataset.index);
+    const to = e.key === "ArrowUp" ? from - 1 : e.key === "ArrowDown" ? from + 1 : null;
+    if (to == null || to < 0 || to >= state.route.length) return;
+    e.preventDefault();
+    moveRoute(from, to);
+    $("route").querySelector(`[data-index="${to}"] .item-handle`)?.focus();
+  });
+}
+
+function routeText(r) {
+  if (r.kind === "corner") return `${ROUTE_KINDS.corner} · 들어오는 폭 ${r.width_in ?? "?"} · 나가는 폭 ${r.width_out ?? "?"} mm`;
+  return `${ROUTE_KINDS[r.kind]} · 폭 ${r.width ?? "?"}${r.height != null ? ` · 높이 ${r.height}` : ""} mm`;
+}
 
 function buildRoute() {
   const ol = $("route");
@@ -407,19 +544,21 @@ function buildRoute() {
       const width = old.width ?? old.width_in;
       if (r.kind === "corner") Object.assign(r, width != null ? { width_in: width, width_out: old.width_out ?? width } : {});
       else Object.assign(r, width != null ? { width } : {}, old.kind !== "corner" ? { height: old.height ?? null } : {});
+      const wasOpen = !$("item-panel").hidden;
       buildRoute();
+      if (wasOpen) $("route").children[i]?.openItem();
     });
-    li.append(labeled("종류", kind), labeled("이름", textField(r, "name", ROUTE_KINDS[r.kind])));
-    if (r.kind === "corner") li.append(labeled("들어오는 폭", numberField(r, "width_in")), labeled("나가는 폭", numberField(r, "width_out")));
-    else li.append(labeled("폭", numberField(r, "width")), labeled("높이", numberField(r, "height", "모름")));
-    if (i > 0) {
-      const up = Object.assign(document.createElement("button"), { type: "button", textContent: "↑", className: "del" });
-      up.setAttribute("aria-label", `${r.name || ROUTE_KINDS[r.kind]} 앞으로`);
-      up.addEventListener("click", () => { [state.route[i - 1], state.route[i]] = [state.route[i], state.route[i - 1]]; buildRoute(); refresh(); });
-      li.append(up);
-    }
-    li.append(deleteButton(state.route, i, r.name || ROUTE_KINDS[r.kind], buildRoute));
-    ol.append(li);
+    const fields = [labeled("종류", kind), labeled("이름", textField(r, "name", ROUTE_KINDS[r.kind]))];
+    if (r.kind === "corner") fields.push(labeled("들어오는 폭", numberField(r, "width_in")), labeled("나가는 폭", numberField(r, "width_out")));
+    else fields.push(labeled("폭", numberField(r, "width")), labeled("높이", numberField(r, "height", "모름")));
+    const card = itemCard(() => `${i + 1}. ${r.name || ROUTE_KINDS[r.kind]}`, () => routeText(r), fields,
+      () => { state.route.splice(i, 1); buildRoute(); refresh(); });
+    card.dataset.index = i;
+    const handle = html("button", { type: "button", className: "item-handle", innerHTML: HANDLE });
+    handle.setAttribute("aria-label", `${r.name || ROUTE_KINDS[r.kind]} 순서 바꾸기 — 끌거나 위·아래 화살표`);
+    enableRouteDrag(handle, card);
+    card.querySelector(".item-head").prepend(handle);
+    ol.append(card);
   });
 }
 
@@ -555,7 +694,7 @@ function catalogNote() {
 }
 
 function syncFridge() {
-  $("fridge-fields").hidden = !fridge;
+  $("fridge-pos").hidden = !fridge;
   // $("product").value = fridge?.id ?? "";
   if(fridge){
     $("search-open-text").textContent = fridge.box.model || fridge.id;
@@ -564,17 +703,9 @@ function syncFridge() {
     $("search-open-text").textContent = "모델명을 검색해 주세요";
   }
   renderProductCard();
-  if (!fridge) {
-    $("fridge-note").textContent = catalogNote();
-    return;
-  }
-  const { p, box, checked } = fridge;
-  $("px").value = p.x;
-  $("py").value = p.y;
-  for (const b of $("rotations").children) b.setAttribute("aria-pressed", String(Number(b.dataset.rotation) === p.rotation));
-  $("fridge-note").textContent = `${box.maker} ${box.model} — 폭 ${box.w} × 깊이 ${box.d}mm (문 포함). ` +
-    `x, y 는 냉장고 뒷면 왼쪽 모서리(평면도의 작은 점)예요. 문 쪽: ${frontSide(p.rotation)}.` +
-    (checked ? "" : " ⚠ 확인 전 — 사람이 도면과 아직 대조하지 않은 제품이라 치수가 틀릴 수 있습니다.");
+  if (!fridge) return;
+  const { p } = fridge;
+  $("fridge-pos").textContent = `냉장고 위치  x ${Math.round(p.x)}, y ${Math.round(p.y)} (mm)`;
 }
 
 // ── 제품 목록 — 판정 서버의 제품 DB(GET /products). 서버가 없으면(http.server) 샘플 파일 두 개 ──
@@ -665,21 +796,6 @@ async function chooseProduct(id, p = null) {
 
 function buildFridgeControls() {
   // $("product").addEventListener("change", () => chooseProduct($("product").value));
-  for (const rot of ROTATIONS) {
-    const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${rot}°` });
-    b.dataset.rotation = rot;
-    b.addEventListener("click", () => setFridge(rotateTo(fridge.p, rot, fridge.box, state)));
-    $("rotations").append(b);
-  }
-  // 숫자로 고칠 때는 방 밖으로 밀지 않는다 (경고만) — 적은 값 그대로 판정기에 가야 하니까
-  for (const [id, key] of [["px", "x"], ["py", "y"]]) {
-    $(id).addEventListener("input", () => {
-      const v = num($(id));
-      if (v == null || !Number.isFinite(v)) return;
-      fridge.p = { ...fridge.p, [key]: v };
-      refresh();
-    });
-  }
 }
 
 const formatPlacement = () =>
@@ -725,32 +841,63 @@ $("width").addEventListener("input", () => { state.width = num($("width")); refr
 $("depth").addEventListener("input", () => { state.depth = num($("depth")); refresh(); });
 $("ceiling").addEventListener("input", () => { state.ceiling = num($("ceiling")); refresh(); });
 $("add-alcove").addEventListener("click", () => {
-  // 위쪽 벽 가운데에 흔한 냉장고장 크기로 — 줄자로 잰 값으로 고친다.
+  const w = num($("new-alcove-w"));
+  const d = num($("new-alcove-d"));
+  if (!(w > 0)) return $("new-alcove-w").focus();
+  if (!(d > 0)) return $("new-alcove-d").focus();
   // 스캔에서 냉장고가 장 안에 있었으면 그 뒤 벽, 스캔한 냉장고 자리에서 시작
   const f = state.scan?.fridge;
   const at = f?.in_alcove && !state.alcoves?.length ? scanAlcoveSpot(f) : null;
-  (state.alcoves ??= []).push({ name: "냉장고장", side: at?.side ?? "위쪽", pos: at?.pos ?? snap(Math.max((state.width - 950) / 2, 0)),
-    width: 950, depth: 760, top: null });
+  (state.alcoves ??= []).push({ name: $("new-alcove-name").value.trim() || "냉장고장", side: at?.side ?? "위쪽",
+    pos: at?.pos ?? snap(Math.max((state.width - w) / 2, 0)), width: w, depth: d, top: null });
+  for (const id of ["new-alcove-name", "new-alcove-w", "new-alcove-d"]) $(id).value = "";
   buildAlcoves();
   refresh();
 });
-for (const b of document.querySelectorAll("[data-add-route]")) {
+const ROUTE_FORM = {
+  door: ["문 규격", "폭 (mm)", "높이 (mm, 선택)"],
+  hall: ["복도 규격", "폭 (mm)", "높이 (mm, 선택)"],
+  corner: ["꺾이는 길 규격", "들어오는 폭 (mm)", "나가는 폭 (mm)"],
+};
+let routeKind = "door";
+for (const b of document.querySelectorAll("[data-route-kind]")) {
   b.addEventListener("click", () => {
-    (state.route ??= []).push({ ...ROUTE_DEFAULTS[b.dataset.addRoute] });
-    buildRoute();
-    refresh();
+    routeKind = b.dataset.routeKind;
+    for (const other of document.querySelectorAll("[data-route-kind]")) other.setAttribute("aria-pressed", other === b);
+    const [label, a, c] = ROUTE_FORM[routeKind];
+    $("new-route-label").textContent = label;
+    for (const [id, text] of [["new-route-a", a], ["new-route-b", c]]) {
+      $(id).placeholder = text;
+      $(id).setAttribute("aria-label", text);
+    }
   });
 }
+$("add-route").addEventListener("click", () => {
+  const a = num($("new-route-a"));
+  const b = num($("new-route-b"));
+  if (!(a > 0)) return $("new-route-a").focus();
+  if (routeKind === "corner" && !(b > 0)) return $("new-route-b").focus();
+  const name = $("new-route-name").value.trim() || ROUTE_KINDS[routeKind];
+  (state.route ??= []).push(routeKind === "corner"
+    ? { kind: "corner", name, width_in: a, width_out: b }
+    : { kind: routeKind, name, width: a, height: b > 0 ? b : null });
+  for (const id of ["new-route-name", "new-route-a", "new-route-b"]) $(id).value = "";
+  buildRoute();
+  refresh();
+});
 $("add").addEventListener("click", () => {
-  const [name, w, d, h, b] = $("preset").value.split("|");
+  const w = num($("new-w"));
+  const d = num($("new-d"));
+  if (!(w > 0)) return $("new-w").focus();
+  if (!(d > 0)) return $("new-d").focus();
   const k = state.obstacles.length;
-  const item = { name, w: Number(w), d: Number(d), bottom: b ? Number(b) : null, height: h ? Number(h) : null };
+  const item = { name: $("new-name").value.trim() || "가구", w, d, bottom: null, height: null };
   [item.x, item.y] = freeSpot(item);
   state.obstacles.push(item);
   selected = k;
+  for (const id of ["new-name", "new-w", "new-d"]) $(id).value = "";
   buildRows();
   refresh();
-  $("obstacles").lastChild.querySelector("input").focus();
 });
 $("save").addEventListener("click", download);
 $("save-placement").addEventListener("click", downloadPlacement);
@@ -810,8 +957,8 @@ function renderScanCard() {
   $("scan-notes").replaceChildren(...sc.notes.map((t) => html("li", { textContent: `ⓘ ${t}` })));
   if (sc.fridge?.in_alcove) {
     note.textContent = state.alcoves?.length
-      ? "스캔으로는 장 안쪽이 안 보여요. 아래 칸에 줄자로 잰 폭·깊이·위 장 아랫면 높이를 넣으면 냉장고가 장 안으로 따라 들어가요."
-      : "스캔에서 냉장고가 벽 안쪽 칸(냉장고장)에 들어 있었어요. 스캔으로는 장 안쪽이 안 보여서, '냉장고장 추가'를 누르고 줄자로 잰 값을 넣어 주세요.";
+      ? "스캔으로는 장 안쪽이 안 보여요. 목록의 '자세히'에 줄자로 잰 가로·깊이·위 장 아랫면 높이를 넣으면 냉장고가 장 안으로 따라 들어가요."
+      : "스캔에서 냉장고가 벽 안쪽 칸(냉장고장)에 들어 있었어요. 스캔으로는 장 안쪽이 안 보여서, 줄자로 잰 가로·깊이를 넣고 '+ 추가'를 눌러 주세요.";
   }
 }
 
@@ -906,6 +1053,21 @@ $("room-open").addEventListener("click", () => $("room-panel").hidden = false);
 $("room-close").addEventListener("click", () => $("room-panel").hidden = true);
 $("room-done").addEventListener("click", () => $("room-panel").hidden = true);
 $("room-scan").addEventListener("click", () => $("scan-file").click());
+$("add-open").addEventListener("click", () => $("add-panel").hidden = false);
+$("add-close").addEventListener("click", () => $("add-panel").hidden = true);
+$("item-close").addEventListener("click", closeItem);
+$("item-panel").addEventListener("click", (e) => {
+  if (e.target === $("item-panel")) closeItem();
+});
+for (const tab of document.querySelectorAll("[data-tab]")) {
+  tab.addEventListener("click", () => {
+    for (const other of document.querySelectorAll("[data-tab]")) {
+      const on = other === tab;
+      other.setAttribute("aria-selected", on);
+      $(other.dataset.tab).hidden = !on;
+    }
+  });
+}
 
 // ── ① 모델 고르기 — 모델명으로 찾기, 제품 카드 ──
 const squash = (t) => String(t ?? "").toLowerCase().replace(/[\s_-]/g, "");
