@@ -167,12 +167,12 @@ body.app {
 .app #methods label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .app .size-fields { display: grid; gap: 16px; margin: 8px 0 12px; }
 .app .size-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
-.app .size-fields input { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
-.app .size-fields input::placeholder { color: #9ca3af; font-weight: 300; }
-.app .add-form { display: grid; gap: 8px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+.app .size-fields input { width: 100%; min-height: 48px; padding: 0 16px; background: var(--field); border: 1px solid var(--field-line); border-radius: 14px; font-size: 16px; }
+.app .size-fields input::placeholder { color: var(--placeholder); font-weight: 400; }
+.app .add-form { display: grid; gap: 8px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .app .add-form label, .app .form-label { display: grid; gap: 8px; margin: 8px 0 0; font-size: 14px; font-weight: 500; }
-.app .add-form input { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
-.app .add-form input::placeholder { color: #9ca3af; font-weight: 300; }
+.app .add-form input { width: 100%; min-height: 48px; padding: 0 16px; background: var(--field); border: 1px solid var(--field-line); border-radius: 14px; font-size: 16px; }
+.app .add-form input::placeholder { color: var(--placeholder); font-weight: 400; }
 .app .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .app .list-title { margin: 0 0 12px; font-size: 18px; }
 .app .item-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
@@ -181,9 +181,9 @@ body.app {
 .app .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .app .item-info { display: grid; gap: 4px; font-size: 14px; }
 .app .item-info span { color: var(--muted); font-weight: 300; }
-.app .item-del { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 16px; background: #fef2f2; cursor: pointer; }
+.app .item-del { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 16px; background: var(--fail-bg); cursor: pointer; }
 .app .item-del svg { width: 16px; height: 16px; fill: none; stroke: var(--fail); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.app .item-menu { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 16px; background: #f3f4f6; cursor: pointer; }
+.app .item-menu { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 16px; background: var(--field); cursor: pointer; }
 .app .item-menu svg { width: 18px; height: 18px; fill: var(--muted); }
 .app .item-head .item-info { flex: 1; }
 .app .item-panel { position: fixed; inset: 0; z-index: 11; display: grid; place-items: center; padding: 16px; background: rgba(16, 18, 22, .45); }
@@ -195,18 +195,18 @@ body.app {
 .app .item-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; }
 .app .item-fields[hidden] { display: none; }
 .app .item-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
-.app .item-fields input, .app .item-fields select { width: 100%; min-height: 48px; padding: 0 16px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; font-size: 16px; }
+.app .item-fields input, .app .item-fields select { width: 100%; min-height: 48px; padding: 0 16px; background: var(--field); border: 1px solid var(--field-line); border-radius: 14px; font-size: 16px; }
 .app .item-handle { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
 .app .item-handle svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .app .item-list .item.dragging { opacity: .7; box-shadow: 0 6px 20px rgba(16, 18, 22, .15); }
 .app .type-chips { display: flex; gap: 8px; }
-.app .type-chips button { min-height: 40px; padding: 0 16px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f3f4f6; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.app .type-chips button { min-height: 40px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .app .type-chips button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .app .sheet-tab > .hint { margin-top: 0; }
 .app .add-btn { display: block; margin: 6px auto 4px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .app #room-open { display: block; }
 .app .sheet-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
-.app .sheet-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f3f4f6; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.app .sheet-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .app .sheet-tabs button[aria-selected="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .app .big { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; font-size: 16px; font-weight: 600;
   border-radius: 12px; border: 1px solid var(--fg); background: var(--card); color: var(--fg); text-decoration: none; cursor: pointer; }
@@ -398,3 +398,234 @@ svg .swing.fail .swing-fill, svg .swing.fail .swing-hinge { fill: var(--fail); }
 svg .swing.fail .swing-arc, svg .swing.fail .swing-leaf { stroke: var(--fail); }
 svg text.door { font-size: 64px; }
 svg text.fridge-size { font-size: 54px; font-weight: 500; fill: var(--muted); }
+
+/* ── 소개 영상의 디자인을 앱에 (docs/design/소개영상) ──
+   냉장고 문 패널 색: 목록 카드 · 고른 제품 · 결과 헤더 · 평면도의 냉장고가 한 물건으로 이어진다 */
+.panel-navy { --panel: radial-gradient(70% 90% at 85% 12%, #5b78b8 0%, transparent 60%), radial-gradient(80% 80% at 10% 100%, #16264d 0%, transparent 70%), linear-gradient(160deg, #34548f 0%, #24396a 55%, #182746 100%); background: var(--panel); }
+.panel-beige { --panel: radial-gradient(70% 90% at 80% 10%, #e9dcc8 0%, transparent 60%), linear-gradient(160deg, #cbb89c 0%, #ad9a7e 60%, #8f7d63 100%); background: var(--panel); }
+.panel-charcoal { --panel: radial-gradient(70% 90% at 85% 10%, #8a8e96 0%, transparent 60%), linear-gradient(160deg, #5b5f67 0%, #44474e 60%, #2f3238 100%); background: var(--panel); }
+.panel-sand { --panel: radial-gradient(70% 90% at 85% 10%, #e6d6be 0%, transparent 60%), linear-gradient(160deg, #c8b293 0%, #a48d6d 60%, #85704f 100%); background: var(--panel); }
+
+/* ① 많이 찾는 모델 — 패널 색 카드, 흰 글자 */
+.app .chip[class*="panel-"] { background: var(--panel); min-height: 84px; padding: 12px 14px; align-content: end; color: #fff; border: 0; box-shadow: 0 1px 2px rgba(16, 18, 22, .08), 0 6px 18px rgba(16, 18, 22, .1); }
+.app .chip[class*="panel-"] b { font-size: 15px; }
+.app .chip[class*="panel-"] small { color: rgba(255, 255, 255, .75); }
+
+/* 고른 제품 카드의 머리 — 같은 패널 색 */
+.app .product-head.panel-navy { margin: -14px -14px 12px; padding: 20px 16px 16px; border: 0; border-radius: 14px 14px 0 0; color: #fff; }
+.app .product-head.panel-navy small, .app .product-head.panel-navy .dims { color: rgba(255, 255, 255, .78); }
+.app .product-head.panel-navy .fridge-icon { background: rgba(255, 255, 255, .12); stroke: #fff; }
+
+/* ③ 결과 맨 위 — 고른 냉장고 */
+.app .result-hero { display: grid; gap: 2px; margin: 4px 0 16px; padding: 18px 20px 20px; border-radius: 16px; color: #fff; }
+.app .result-hero small { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .75); }
+.app .result-hero strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+.app .result-hero span { font-size: 15px; color: rgba(255, 255, 255, .85); }
+
+/* 판정 — 평면도 아래, 결론이 화면에서 가장 큰 글자 */
+.app .verdict-head, .app .verdict-head.pass, .app .verdict-head.warn, .app .verdict-head.fail { background: none; padding: 4px 0 0; margin: 4px 0 12px; border-radius: 0; }
+.app .verdict-label { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; gap: 10px; }
+.app .verdict-head .mark { width: 30px; height: 30px; font-size: 16px; }
+.app .verdict-head h2 { font-size: 17px; font-weight: 700; margin: 8px 0 4px; letter-spacing: -0.01em; }
+.app .verdict-score { margin: 8px 0 0; padding-top: 0; border-top: 0; font-size: 14px; }
+.app .verdict-score strong { font-size: 17px; }
+
+/* 항목은 새 판정이 처음 보일 때 하나씩 */
+@keyframes item-in { from { opacity: 0; transform: translateY(6px); } }
+.app .items.reveal > li { animation: item-in .45s cubic-bezier(.3, .75, .1, 1) both; animation-delay: calc(.9s + var(--i, 0) * 90ms); }
+
+/* 평면도의 냉장고 — 네이비 패널 (그라데이션은 drawFridge 의 defs) */
+svg .fridge-body { fill: url(#fridge-panel); stroke: none; }
+svg .fridge-door { fill: rgba(255, 255, 255, .1); stroke: rgba(255, 255, 255, .4); }
+svg .fridge-handle { stroke: rgba(255, 255, 255, .75); }
+svg .fridge text.fridge-model, svg text.fridge-model { fill: #fff; stroke: none; }
+svg text.fridge-size { fill: rgba(255, 255, 255, .78); stroke: none; }
+
+/* 문이 지나갈 자리(점선), 새 판정이 처음 보이면 문이 닫힌 데서부터 돌아 열린다 */
+svg .swing-ghost { fill: none; stroke: #8f9399; stroke-width: 8; stroke-dasharray: 22 18; }
+svg .swing-arc { stroke-dasharray: 1; }
+svg .swing-leaf { transform-box: view-box; }
+@keyframes swing-leaf { from { transform: var(--from); } }
+@keyframes swing-arc { from { stroke-dashoffset: 1; } }
+@keyframes swing-fade { from { opacity: 0; } }
+svg.swing-in .swing-leaf { animation: swing-leaf .8s cubic-bezier(.3, .75, .1, 1) both; animation-delay: calc(.2s + var(--k) * .35s); }
+svg.swing-in .swing-arc { animation: swing-arc .8s cubic-bezier(.3, .75, .1, 1) both; animation-delay: calc(.2s + var(--k) * .35s); }
+svg.swing-in .swing-fill, svg.swing-in text.door { animation: swing-fade .4s ease both; animation-delay: calc(.6s + var(--k) * .35s); }
+@media (prefers-reduced-motion: reduce) {
+  svg.swing-in .swing-leaf, svg.swing-in .swing-arc, svg.swing-in .swing-fill, svg.swing-in text.door, .app .items.reveal > li { animation: none; }
+}
+
+/* ── 다듬기 (11/10, 중간발표 전) ──
+   입력칸 색을 토큰으로(다크에서 밝은 칸에 밝은 글자가 되던 문제), 아래 버튼을 화면 바닥에 고정,
+   누르는 곳 44px 이상, 초점 표시, 불러오는 중·없음·오류 상태, 평면도 글자를 읽히는 크기로 */
+body.app { --field: #f3f4f6; --field-line: #e5e7eb; --placeholder: #666c77; --focus: #1d4ed8;
+  -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.app { --field: #24272c; --field-line: #363a41; --placeholder: #9ba1a8; --focus: #8fb0ff; }
+}
+.app [hidden] { display: none !important; }
+html:has(> body.app) { scrollbar-gutter: stable; }
+html:has(.app .search-panel:not([hidden]), .app .item-panel:not([hidden])) { overflow: hidden; }
+
+/* 초점 — 키보드로 옮겨 다닐 때만 보이는 테두리 */
+.app :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.app input:focus-visible, .app select:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
+.app .search input:focus-visible { box-shadow: none; }
+.app .search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
+.app input[type="radio"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
+svg .fridge-rotate:focus { outline: none; }
+svg .fridge-rotate:focus-visible circle:not(.hit) { stroke: var(--focus); stroke-width: 30; }
+
+/* 글자 리듬 */
+.app .step h2 { font-size: 26px; line-height: 1.3; font-weight: 800; letter-spacing: -0.03em; margin: 16px 0 8px; }
+.app .verdict-head h2 { font-size: 18px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; margin: 10px 0 4px; }
+.app .item-sheet-head h2 { font-size: 20px; font-weight: 700; margin: 0; }
+body.app { word-break: keep-all; overflow-wrap: anywhere; }   /* 한글은 낱말 단위로 줄바꿈 */
+.app .lead { line-height: 1.55; margin-bottom: 20px; }
+.app .hint { line-height: 1.5; }
+.app h4 { font-size: 14px; font-weight: 600; color: var(--fg); margin: 20px 0 8px; }
+.app input, .app select { min-height: 44px; font-size: 16px; }   /* 16px 아래면 아이폰이 입력할 때 화면을 확대한다 */
+.app button { transition: transform .12s ease, background-color .12s ease; }
+.app button:active:not(:disabled) { transform: scale(.98); }
+
+/* 머리 — 뒤로·닫기 버튼은 선으로 그린 아이콘, 누르는 곳 44px */
+.app .app-bar { padding: 12px 16px 8px; min-height: 64px; }
+.app .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border-radius: 12px; }
+.app .icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.app .icon-btn:active { background: var(--field); }
+.app .app-bar .icon-btn { margin-right: -8px; }
+.app .stepbar { margin-bottom: 4px; }
+.app .stepbar li { transition: background-color .25s ease; }
+
+/* 아래 큰 버튼 — 화면 바닥에 고정 (내용이 짧아도 엄지 자리에) */
+.app main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.app .bottom-bar { position: fixed; z-index: 5; bottom: 0; left: max(0px, calc(50% - 220px)); right: max(0px, calc(50% - 220px)); margin: 0;
+  padding: 24px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 24px); pointer-events: none; }
+.app .bottom-bar > * { pointer-events: auto; }
+.app .big { border-radius: 16px; font-size: 17px; font-weight: 700; }
+.app .big.primary:disabled { opacity: 1; background: var(--field); border-color: var(--field); color: var(--placeholder); }
+
+/* 전체 화면 패널 — 휴대폰 폭 안에서만, 살짝 올라오며 열린다 */
+.app .search-panel { inset: 0 max(0px, calc(50% - 220px)); padding: 10px 16px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain;
+  animation: panel-in .22s cubic-bezier(.3, .75, .1, 1); }
+.app .search-panel.has-bar { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.app .search-panel > h2 { margin-top: 8px; }
+.app .panel-bar { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: 12px; }
+.app .panel-bar h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.app .item-sheet { animation: panel-in .2s cubic-bezier(.3, .75, .1, 1); padding: 12px 16px 20px; border-radius: 20px; }
+.app .item-sheet-head .icon-btn { margin: 0 -10px 0 0; }
+.app .item-sheet > .hint { margin: -4px 0 14px; }
+.app .item-fields label:has(input[type="text"]), .app .item-fields label:has(select) { grid-column: 1 / -1; }
+.app .item-fields label.mini { color: var(--fg); }
+@keyframes panel-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes step-in { from { opacity: 0; } }
+.app .step:not([hidden]) { animation: step-in .25s ease; }
+
+/* ① 모델 고르기 */
+.app .search { border-radius: 16px; transition: border-color .15s ease, box-shadow .15s ease; }
+.app .search-open.filled { color: var(--fg); font-weight: 700; }
+.app .search-sheet { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 2px; align-content: start; align-items: center; }
+.app .search-sheet > .hint, .app .search-sheet > .results { grid-column: 1 / -1; }
+.app .search-sheet > .hint { margin-top: 10px; }
+.app .results { gap: 8px; margin-top: 14px; }
+.app .results .result { min-height: 56px; padding: 12px 16px; border-radius: 14px; }
+.app .results .result b { font-size: 16px; }
+.app .results .empty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 48px 16px; font-size: 14px; line-height: 1.5; }
+.app .results .empty b { color: var(--fg); font-size: 16px; overflow-wrap: anywhere; }
+.app #catalog-retry { margin-top: 2px; color: var(--fg); font-weight: 600; }
+.app .quick { margin: 20px 0 4px; }
+.app .quick .field-label { margin-bottom: 10px; }
+.app .chips { gap: 10px; }
+.app .chip { position: relative; }
+.app .chip[class*="panel-"] { min-height: 92px; border-radius: 16px; }
+/* 밝은 패널 위 흰 글자는 대비가 2.7 이라 못 읽는다 — 밝은 패널은 짙은 글자로 (대비 5 이상) */
+.panel-beige { --panel: radial-gradient(70% 90% at 80% 10%, #efe3d0 0%, transparent 60%), linear-gradient(160deg, #d6c5ab 0%, #bba98d 60%, #a5937a 100%); background: var(--panel); }
+.panel-sand { --panel: radial-gradient(70% 90% at 85% 10%, #ecdcc4 0%, transparent 60%), linear-gradient(160deg, #d3bfa2 0%, #b59f80 60%, #a08a6b 100%); background: var(--panel); }
+.app .chip.panel-beige, .app .chip.panel-sand { color: #16181d; }
+.app .chip.panel-beige small, .app .chip.panel-sand small { color: #16181d; }
+.app .chip.panel-charcoal small, .app .chip.panel-navy small { color: rgba(255, 255, 255, .86); }
+.app .chip.picked::after { content: "✓"; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: #fff; color: #24396a; font-size: 13px; font-weight: 800; }
+.app .chip.skeleton { min-height: 92px; border: 0; border-radius: 16px; box-shadow: none; cursor: default;
+  background: linear-gradient(100deg, var(--field) 35%, color-mix(in srgb, var(--field) 55%, var(--card)) 50%, var(--field) 65%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.app .product-card { margin-top: 14px; border-radius: 18px; overflow: hidden; }
+.app .product-head.panel-navy { border-radius: 0; }
+.app .ticks { gap: 8px; line-height: 1.45; }
+
+/* ② 방 크기 · 추가 시트 */
+.app .size-fields label, .app .add-form label, .app .form-label, .app .item-fields label { font-weight: 600; }
+.app #methods { display: grid; gap: 8px; }
+.app #methods label { gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 14px; background: var(--field); font-size: 15px; cursor: pointer; }
+.app #methods label:has(input:checked) { border-color: var(--fg); background: var(--card); font-weight: 600; }
+.app #methods input { accent-color: var(--fg); width: 18px; height: 18px; }
+.app .field-error { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--fail); }
+.app .field-error::before { content: "✕ "; }
+.app .link-row { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; }
+.app .link-btn { text-underline-offset: 3px; }
+.app .add-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; }
+.app .add-form .add-btn { width: 100%; min-height: 48px; margin: 10px 0 0; border-radius: 14px; border-color: var(--fg); background: var(--fg); color: var(--bg); font-size: 15px; }
+.app .add-form { padding-bottom: 20px; margin-bottom: 20px; }
+.app .sheet-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 16px; border-radius: 16px; background: var(--field); }
+.app .sheet-tabs button { min-height: 44px; padding: 0 6px; border: 0; border-radius: 12px; background: none; font-weight: 600; }
+.app .type-chips button { min-height: 44px; }
+.app .item-list:empty::before { content: attr(data-empty); display: block; padding: 18px 16px; border: 1px dashed var(--line); border-radius: 14px;
+  color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+.app .item-list .item { padding: 10px 10px 10px 14px; border-radius: 14px; }
+.app .item-info span { font-weight: 400; }
+.app .item-head { gap: 4px; }
+.app .item-menu, .app .item-del, .app .item-handle { width: 44px; height: 44px; min-height: 44px; border-radius: 12px; }
+.app .item-del svg { width: 18px; height: 18px; }
+.app .item-handle { margin-left: -8px; }
+
+/* ② 평면도 주변 */
+.app .plan-card { border-radius: 18px; }
+.app .plan-card .live-chip { display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 8px auto 6px; padding: 8px 14px; border-radius: 16px; line-height: 1.4; }
+.app .live-chip.busy { color: var(--muted); background: var(--field); font-weight: 500; }
+.app .live-chip.busy::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--muted); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.app .chip-retry { flex: none; min-height: 44px; margin: -10px -8px -10px 0; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.app .problems { gap: 6px; margin: 4px 0 12px; }
+.app .problems li { padding: 10px 12px; border-radius: 12px; line-height: 1.45; }
+.app .problems .info { color: var(--fg); background: var(--field); }
+
+/* 평면도 글자 — 화면에서 10~11px 로 읽히게 (--u: 화면 1px 이 평면도에서 몇 mm 인지, drawPlan 이 넣는다) */
+.app #plan text { font-size: clamp(90px, calc(var(--u, 10) * 11px), 135px); stroke-width: calc(var(--u, 10) * 2.4px); }
+.app #plan text.dim { font-size: clamp(70px, calc(var(--u, 10) * 10.5px), 130px); }
+.app #plan text.door { font-size: clamp(64px, calc(var(--u, 10) * 7.8px), 90px); }
+.app #plan .alcove text { font-size: clamp(70px, calc(var(--u, 10) * 10.5px), 125px); }
+svg .fridge-rotate circle { fill: var(--card); stroke: var(--obstacle-line); }
+svg .fridge-rotate circle.hit { fill: transparent; stroke: none; }
+
+/* ③ 결과 */
+.app .result-hero { border-radius: 18px; }
+.app .verdict-sub { line-height: 1.55; }
+.app .more-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; background: var(--field); color: var(--fg); font-weight: 600; text-decoration: none; }
+.app .more-btn::after { content: "›"; font-size: 17px; line-height: 1; transform: rotate(90deg); transition: transform .15s ease; }
+.app .more-btn[aria-expanded="true"]::after { transform: rotate(-90deg); }
+.app .verdict-head .items { margin-top: 12px; }
+.app .items summary { align-items: center; line-height: 1.4; }
+.app .items details p { line-height: 1.5; }
+.app .caption { margin-top: 8px; }
+.app .legend { gap: 6px 16px; }
+.app #plain-notes { gap: 6px; margin-top: 12px; }
+.app #plain-notes li { padding: 10px 12px; border-radius: 12px; background: var(--field); color: var(--fg); font-size: 13px; line-height: 1.5; }
+.app .fix-list li { border-radius: 14px; line-height: 1.5; }
+.app .measure .row button { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app .search-panel, .app .item-sheet, .app .step:not([hidden]), .app .chip.skeleton, .app .live-chip.busy::before { animation: none; }
+  .app button, .app .stepbar li, .app .search, .app .more-btn::after { transition: none; }
+  .app button:active:not(:disabled), .app .chip:active, .app .big:active { transform: none; }
+}
+
+/* 다크 화면 — 시트가 어두운 바탕에 묻히지 않게 선을 두르고, 판정 아이콘 글자는 바탕색으로(노랑 위 흰 글자는 안 보인다) */
+.app .item-sheet { border: 1px solid var(--line); }
+.app .verdict-head .mark { color: var(--bg); }
+
+/* ③ 항목 줄은 누르면 까닭이 펼쳐진다 — 펼칠 수 있다는 표시 */
+.app .items summary .short { margin-left: auto; }
+.app .items summary::after { content: "›"; flex: none; color: var(--muted); font-size: 16px; line-height: 1; transform: rotate(90deg); transition: transform .15s ease; }
+.app .items details[open] > summary::after { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .app .items summary::after { transition: none; } }
+.app .sheet-tab > .hint { margin-bottom: 10px; }
