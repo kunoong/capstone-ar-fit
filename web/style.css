@@ -590,10 +590,10 @@ body.app { word-break: keep-all; overflow-wrap: anywhere; }   /* 한글은 낱�
 .app .problems .info { color: var(--fg); background: var(--field); }
 
 /* 평면도 글자 — 화면에서 10~11px 로 읽히게 (--u: 화면 1px 이 평면도에서 몇 mm 인지, drawPlan 이 넣는다) */
-#plan text { font-size: clamp(90px, calc(var(--u, 10) * 11px), 135px); stroke-width: calc(var(--u, 10) * 2.4px); }
-#plan text.dim { font-size: clamp(70px, calc(var(--u, 10) * 10.5px), 130px); }
-#plan text.door { font-size: clamp(64px, calc(var(--u, 10) * 7.8px), 90px); }
-#plan .alcove text { font-size: clamp(70px, calc(var(--u, 10) * 10.5px), 125px); }
+.app #plan text { font-size: clamp(90px, calc(var(--u, 10) * 11px), 135px); stroke-width: calc(var(--u, 10) * 2.4px); }
+.app #plan text.dim { font-size: clamp(70px, calc(var(--u, 10) * 10.5px), 130px); }
+.app #plan text.door { font-size: clamp(64px, calc(var(--u, 10) * 7.8px), 90px); }
+.app #plan .alcove text { font-size: clamp(70px, calc(var(--u, 10) * 10.5px), 125px); }
 svg .fridge-rotate circle { fill: var(--card); stroke: var(--obstacle-line); }
 svg .fridge-rotate circle.hit { fill: transparent; stroke: none; }
 
