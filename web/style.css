@@ -622,3 +622,10 @@ svg .fridge-rotate circle.hit { fill: transparent; stroke: none; }
 /* 다크 화면 — 시트가 어두운 바탕에 묻히지 않게 선을 두르고, 판정 아이콘 글자는 바탕색으로(노랑 위 흰 글자는 안 보인다) */
 .app .item-sheet { border: 1px solid var(--line); }
 .app .verdict-head .mark { color: var(--bg); }
+
+/* ③ 항목 줄은 누르면 까닭이 펼쳐진다 — 펼칠 수 있다는 표시 */
+.app .items summary .short { margin-left: auto; }
+.app .items summary::after { content: "›"; flex: none; color: var(--muted); font-size: 16px; line-height: 1; transform: rotate(90deg); transition: transform .15s ease; }
+.app .items details[open] > summary::after { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .app .items summary::after { transition: none; } }
+.app .sheet-tab > .hint { margin-bottom: 10px; }

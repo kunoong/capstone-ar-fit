@@ -1086,14 +1086,31 @@ function updateStepButtons() {
   $("to-result").disabled = !(fridge && judging.verdict);
 }
 
-$("back").addEventListener("click", () => showStep(Math.max(1, step - 1)));
+// 휴대폰의 뒤로 가기(버튼·화면 가장자리 쓸기)가 페이지를 떠나지 않고 앞 단계로 가게 — 단계를 방문 기록에 쌓는다
+function goStep(n) {
+  if (n > step) history.pushState({ step: n }, "");
+  showStep(n);
+}
+history.replaceState({ step: 1 }, "");
+window.addEventListener("popstate", (e) => {
+  closeItem();
+  for (const id of ["search-panel", "add-panel", "room-panel"]) $(id).hidden = true;
+  let n = Math.min(Math.max(Number(e.state?.step) || 1, 1), 3);
+  if (n === 3 && !judging.verdict) n = 2;
+  if (n >= 2 && !fridge) n = 1;
+  if (n !== step) showStep(n);
+});
+$("back").addEventListener("click", () => {
+  if (step > 1 && history.state?.step === step && !history.state.panel) history.back();
+  else showStep(Math.max(1, step - 1));
+});
 $("to-place").addEventListener("click", () => {
   if (!fridge) return;
-  showStep(2);
+  goStep(2);
   $("room-error").hidden = true;
   openPanel("room-panel");
 });
-$("to-result").addEventListener("click", () => fridge && judging.verdict && showStep(3));
+$("to-result").addEventListener("click", () => fridge && judging.verdict && goStep(3));
 // 전체 화면 패널 — 열면 닫기 버튼으로, 닫으면 열었던 버튼으로 초점을 돌려준다 (키보드·화면 낭독기)
 const openers = new Map();
 // 손가락으로 닫았을 때는 초점 테두리가 엉뚱한 곳에 뜨지 않게, 키보드로 닫았을 때만 돌려준다
@@ -1102,6 +1119,8 @@ document.addEventListener("keydown", () => { byKeyboard = true; }, true);
 document.addEventListener("pointerdown", () => { byKeyboard = false; }, true);
 function openPanel(id, focus) {
   openers.set(id, document.activeElement);
+  // 패널도 방문 기록에 — 휴대폰 뒤로 가기가 단계를 건너뛰지 않고 패널만 닫는다
+  if ($(id).hidden) history.pushState({ step, panel: id }, "");
   $(id).hidden = false;
   $(id).scrollTop = 0;
   (focus ?? $(id).querySelector(".icon-btn"))?.focus({ preventScroll: true });
@@ -1109,6 +1128,7 @@ function openPanel(id, focus) {
 function closePanel(id) {
   if ($(id).hidden) return;
   $(id).hidden = true;
+  if (history.state?.panel === id) history.back();
   const back = openers.get(id);
   if (byKeyboard && back?.isConnected && !back.closest("[hidden]")) back.focus({ preventScroll: true });
   else document.activeElement?.blur?.();
@@ -1460,7 +1480,7 @@ loadCatalog().then(async () => {
     // 하던 것이 있으면 자리 정하기부터 — 모델 검색 칸에도 그 모델을
     if (fridge) {
       $("model-search").value = fridge.box.model;
-      showStep(2);
+      goStep(2);
     }
   } catch {}
 });
