@@ -15,7 +15,7 @@ from arfit.productdb import ProductDB
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 KITCHEN = json.loads((REPO / "examples" / "samples" / "room_kitchen.json").read_text(encoding="utf-8"))
-SPOT = {"x": 1600, "y": 60, "rotation": 0}
+SPOT = {"x": 1600, "y": 0, "rotation": 0}      # 위쪽 벽 가운데에 등을 대고 아래(식탁 쪽)를 본다
 
 client = TestClient(app)
 
@@ -73,10 +73,15 @@ def test_목록의_결과는_그_위치로_판정기를_직접_부른_것과_같
         assert p["passed"] == sum(c["outcome"] == "통과" for c in verdict["checks"])
 
 
-def test_제품은_자리_뒷면_가운데에_맞춰_놓인다():
+def test_제품은_자리_뒷면_가운데에_맞추고_뒤_여유만큼_앞으로_낸다(library_db):
     for p in fit().json()["products"]:
-        assert p["placement"]["rotation"] == 0 and p["placement"]["y"] == 60
+        assert p["placement"]["rotation"] == 0
         assert p["placement"]["x"] + p["size"]["width"] / 2 == pytest.approx(1600, abs=0.1)
+        # 벽(y=0)에서 제조사 뒤 여유 + 재는 오차(30) + 1mm — 그래서 벽에 등을 댄 자리에서도 설치 여유가 통과한다
+        rear = (library_db.get_by_id(p["id"]).get("clearance") or {}).get("rear") or 0
+        assert p["placement"]["y"] >= rear + 31
+        zone = next(c for c in p["checks"] if c["rule"] == "설치 여유")
+        assert zone["outcome"] == "통과", (p["model"], zone["detail"])
 
 
 def test_구석에_찍은_자리에서는_벽_안으로_밀어_넣는다():
@@ -89,6 +94,8 @@ def test_구석에_찍은_자리에서는_벽_안으로_밀어_넣는다():
 def test_자리가_냉장고장_안이면_냉장고장_안에_놓는다():
     room = dict(KITCHEN, alcoves=[{"name": "냉장고장", "rect": [1000, -800, 1000, 800], "top": 2000}])
     assert place_at_spot({"x": 1100, "y": -800, "rotation": 0}, 900, 700, room) == {"x": 1000, "y": -800, "rotation": 0}
+    # 뒤 81mm, 옆 40mm 를 띄우면: 안쪽 벽에서 81mm 앞, 냉장고장 옆 벽에서 40mm
+    assert place_at_spot({"x": 1100, "y": -800, "rotation": 0}, 900, 700, room, rear_gap=81, side_gap=40) == {"x": 1040, "y": -719, "rotation": 0}
     r = fit(room, {"x": 1500, "y": -800, "rotation": 0})
     assert r.status_code == 200 and r.json()["products"]
 

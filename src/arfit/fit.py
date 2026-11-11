@@ -5,6 +5,10 @@
 자리(spot)는 {"x", "y", "rotation"} — **자리 뒷면의 가운데 점**과 놓는 방향(placement 의 rotation 과 같은 뜻, 0 이면 문이 y+ 쪽).
 제품은 뒷면 가운데를 그 점에 맞춘 뒤, 화면의 clampInRoom(web/placement-data.js)과 같은 규칙으로 방 안에 밀어 넣는다
 (자리가 냉장고장 안이고 제품이 그 폭에 들어가면 냉장고장 안으로). 그래서 구석에 찍은 자리에서도 벽을 뚫고 놓이지 않는다.
+
+설치 기사가 놓듯이 놓는다: 자리의 뒷선에서 **제조사가 띄우라는 뒤 여유 + 재는 오차**만큼 앞으로 내고, 옆 벽과도
+옆 여유 + 재는 오차만큼은 띄운다. 벽에 바짝 붙여 놓으면 어느 제품이든 "설치 여유가 모자람"이 되어 목록이 쓸모없어진다.
+자리가 좁아 그만큼 띄울 수 없으면 한쪽에 붙여 놓고, 들어가는지는 판정기가 말한다.
 """
 from __future__ import annotations
 
@@ -30,6 +34,9 @@ HEADLINE = {
 }
 # 뒷면을 따라가는 방향(제품의 왼쪽 → 오른쪽) — geometry.place 의 회전과 같다
 ALONG = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}
+# 앞면이 보는 쪽
+FRONT = {0: (0, 1), 90: (-1, 0), 180: (0, -1), 270: (1, 0)}
+GAP_EXTRA = 1.0    # 판정기는 여유가 오차보다 "커야" 통과 — 딱 오차만큼이면 경계라 1mm 더 띄운다
 SPOT_TOL = 1.0     # 벽선 위에 찍은 자리도 방 안으로 본다
 
 
@@ -72,11 +79,13 @@ def _shift(a: float, b: float, lo: float, hi: float) -> float:
     return hi - b if b > hi else 0.0
 
 
-def place_at_spot(spot: dict, width: float, depth: float, room_raw: dict) -> dict:
-    """제품(폭 width × 깊이 depth)을 자리에 놓는 placement {x, y, rotation} — x, y 는 제품 뒷면 왼쪽 모서리."""
+def place_at_spot(spot: dict, width: float, depth: float, room_raw: dict, rear_gap: float = 0.0, side_gap: float = 0.0) -> dict:
+    """제품(폭 width × 깊이 depth)을 자리에 놓는 placement {x, y, rotation} — x, y 는 제품 뒷면 왼쪽 모서리.
+    rear_gap: 자리 뒷선에서 앞으로 내는 거리, side_gap: 옆 벽(냉장고장 옆 벽)에서 띄우는 거리."""
     rot = spot["rotation"]
     ux, uy = ALONG[rot]
-    x, y = spot["x"] - ux * width / 2, spot["y"] - uy * width / 2
+    fx, fy = FRONT[rot]
+    x, y = spot["x"] - ux * width / 2 + fx * rear_gap, spot["y"] - uy * width / 2 + fy * rear_gap
     x0, y0, x1, y1 = _footprint(x, y, rot, width, depth)
     xs = [p[0] for p in room_raw["walls"]]
     ys = [p[1] for p in room_raw["walls"]]
@@ -98,6 +107,12 @@ def place_at_spot(spot: dict, width: float, depth: float, room_raw: dict) -> dic
         else:
             continue
         break
+    # 벽을 따라서는 양쪽으로 side_gap, 벽에 수직으로는 뒤쪽만 rear_gap 만큼 안쪽에서 가둔다
+    bounds = [list(bounds[0]), list(bounds[1])]
+    along = 0 if rot in (0, 180) else 1
+    bounds[along][0] += side_gap
+    bounds[along][1] -= side_gap
+    bounds[1 - along][0 if (fx + fy) > 0 else 1] += (fx + fy) * rear_gap
     x += _shift(x0, x1, *bounds[0])
     y += _shift(y0, y1, *bounds[1])
     return {"x": round(x, 1), "y": round(y, 1), "rotation": rot}
@@ -110,7 +125,9 @@ def _worst(checks: list[dict]) -> dict | None:
 def fit_one(pid: str, product: dict, room_raw: dict, spot: dict) -> dict:
     """제품 하나를 자리에 놓아 판정한 결과 — 목록 카드 한 장에 쓸 만큼."""
     p = normalize(product)
-    placement = place_at_spot(spot, p.width, p.depth_total, room_raw)
+    err = float(room_raw.get("measure_error", 30))
+    placement = place_at_spot(spot, p.width, p.depth_total, room_raw,
+                              rear_gap=p.rear + err + GAP_EXTRA, side_gap=max(p.side, p.side_hinge_extra) + err + GAP_EXTRA)
     verdict = judge(product, room_raw, placement)
     checks = verdict["checks"]
     worst = _worst(checks)
