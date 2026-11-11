@@ -181,6 +181,8 @@
     <div class="bottom-bar">
       <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
       <a id="ar-link" class="ar-link big primary" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+      <!-- ② 설치 점검표 — 결과 한 장을 이미지로 만들어 보낸다 -->
+      <button id="sheet-open" class="big ghost" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19M10 12.5l1.6 1.6 3-3.2M10 17.5h5"/></svg>점검표 보내기</button>
     </div>
   </section>
 
@@ -288,6 +290,23 @@
       <p class="hint">현관에서 이 방까지 지나가는 순서대로예요.</p>
       <ol id="route" class="item-list" data-empty="아직 넣은 길이 없어요. 비워 두면 들어오는 길은 판정하지 않아요."></ol>
     </section>
+  </div>
+
+  <div id="sheet-panel" class="search-panel has-bar" role="dialog" aria-modal="true" aria-labelledby="h-sheet" hidden>
+    <div class="panel-bar">
+      <button id="sheet-close" class="icon-btn" type="button" aria-label="점검표 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="h-sheet">설치 점검표</h2>
+    </div>
+    <p class="hint sheet-hint">결과를 한 장으로 모았어요. 가족이나 설치 기사님께 보내 두면 설치 날 같이 확인할 수 있어요.</p>
+    <div id="sheet-frame" class="sheet-frame" aria-live="polite">
+      <p id="sheet-status" class="sheet-status" role="status"></p>
+      <img id="sheet-img" alt="" hidden>
+    </div>
+    <p id="sheet-msg" class="hint" role="status"></p>
+    <div class="bottom-bar">
+      <button id="sheet-share" class="big primary" type="button" disabled>보내기</button>
+      <button id="sheet-save" class="big ghost" type="button" disabled>이미지로 저장</button>
+    </div>
   </div>
 
   <div id="item-panel" class="item-panel" hidden>

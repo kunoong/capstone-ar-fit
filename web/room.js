@@ -9,6 +9,7 @@ import {
 import { el, drawVerdictShapes, drawDoorSwings, renderResult, arNotes } from "./verdict-view.js";
 import { conclusion, keyFigure, items as friendlyItems, fixes, plain, josa } from "./result-text.js";
 import { tapeSteps, applyTape, tapeOutcome } from "./tape-guide.js";
+import { checklistData, drawChecklist } from "./checklist.js";
 import { SPOT_BOX, FRONT, FIT_LEVELS, backCenter, alcoveSpot, uniqueModels, groupFit } from "./spot-data.js";
 
 const SNAP = 10;
@@ -721,6 +722,7 @@ const AR_QUICK_LOOK = document.createElement("a").relList.supports?.("ar") ?? fa
 function showArLink(href) {
   const a = $("ar-link");
   a.hidden = !href;
+  $("sheet-open").hidden = !judging.verdict;
   $("ar-more").hidden = !href;
   if (!href) return a.removeAttribute("href");
   a.href = href;
@@ -1107,7 +1109,7 @@ const PATHS = { model: ["home", "place", "result"], spot: ["spot", "fit", "resul
 const STEP_LABELS = { model: ["모델", "자리", "결과"], spot: ["자리", "고르기", "결과"] };
 let path = "model";
 let view = "home";
-const PANELS = ["search-panel", "add-panel", "room-panel"];
+const PANELS = ["search-panel", "add-panel", "room-panel", "sheet-panel"];
 
 function showView(name, nextPath = path) {
   path = nextPath;
@@ -1817,6 +1819,71 @@ function tapeStep(s, i) {
   li.append(why, row, msg);
   return li;
 }
+
+// ── ② 설치 점검표 — 결과 한 장을 PNG 로 만들어 미리 보고, 보내거나(공유) 저장한다 (web/checklist.js) ──
+const sheet = { seq: 0, file: null, url: null, data: null };
+
+async function openSheet() {
+  const v = judging.verdict;
+  if (!v || !fridge) return;
+  const seq = ++sheet.seq;
+  openPanel("sheet-panel");
+  if (sheet.url) URL.revokeObjectURL(sheet.url);
+  Object.assign(sheet, { file: null, url: null });
+  $("sheet-img").hidden = true;
+  $("sheet-msg").textContent = "";
+  $("sheet-status").hidden = false;
+  $("sheet-status").className = "sheet-status busy";
+  $("sheet-status").textContent = "점검표를 만드는 중이에요…";
+  for (const id of ["sheet-share", "sheet-save"]) $(id).disabled = true;
+  try {
+    sheet.data = checklistData({ verdict: v, box: fridge.box, doors: fridge.raw?.doors?.length, state, steps: tapeSteps(v, state, validAlcoves(state)) });
+    const { blob, name } = await drawChecklist(sheet.data);
+    if (seq !== sheet.seq) return;
+    sheet.file = new File([blob], name, { type: "image/png" });
+    sheet.url = URL.createObjectURL(blob);
+    const img = $("sheet-img");
+    img.src = sheet.url;
+    img.alt = `${sheet.data.product.model} 설치 점검표 — ${sheet.data.verdict.label}. ${sheet.data.verdict.sentence}`;
+    img.hidden = false;
+    $("sheet-status").hidden = true;
+    // 파일을 공유할 수 있는 기기(휴대폰)면 '보내기'가 먼저, 아니면 저장만
+    const canShare = !!navigator.canShare?.({ files: [sheet.file] });
+    $("sheet-share").hidden = !canShare;
+    $("sheet-save").className = canShare ? "big ghost" : "big primary";
+    for (const id of ["sheet-share", "sheet-save"]) $(id).disabled = false;
+  } catch (e) {
+    if (seq !== sheet.seq) return;
+    console.info(`점검표를 만들지 못했습니다 (${e.message})`);
+    $("sheet-status").className = "sheet-status fail";
+    $("sheet-status").replaceChildren("✕ 점검표를 만들지 못했어요. ");
+    const again = html("button", { type: "button", className: "chip-retry", textContent: "다시 시도" });
+    again.addEventListener("click", () => { closePanel("sheet-panel"); openSheet(); });
+    $("sheet-status").append(again);
+  }
+}
+
+function saveSheet() {
+  if (!sheet.file) return;
+  const a = html("a", { href: sheet.url, download: sheet.file.name });
+  a.click();
+  $("sheet-msg").textContent = `'${sheet.file.name}' 으로 저장했어요.`;
+}
+
+async function shareSheet() {
+  if (!sheet.file) return;
+  try {
+    await navigator.share({ files: [sheet.file], title: "재봄 설치 점검표", text: `${sheet.data.product.model} — ${sheet.data.verdict.label}` });
+  } catch (e) {
+    if (e.name === "AbortError") return;       // 보내기 창을 그냥 닫음
+    $("sheet-msg").textContent = "보내기 창을 열지 못해서 이미지로 저장했어요.";
+    saveSheet();
+  }
+}
+$("sheet-open").addEventListener("click", openSheet);
+$("sheet-close").addEventListener("click", () => closePanel("sheet-panel"));
+$("sheet-save").addEventListener("click", saveSheet);
+$("sheet-share").addEventListener("click", shareSheet);
 
 // ② 자리 정하기 화면의 작은 판정 표시 — 끄는 대로 바뀐다
 function updateLiveChip() {

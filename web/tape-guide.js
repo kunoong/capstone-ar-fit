@@ -36,7 +36,8 @@ function topStep(c, state) {
     what: `바닥에서 ${limit} 아랫면까지`,
     where: "냉장고가 설 자리 바로 위에서, 바닥부터 위로 곧게 재 주세요.",
     assumed, passAt, failBelow, err,
-    passText: `${mm(passAt)}mm 이상이면 들어가요`,
+    // 지금 넣은 값이 이 기준보다 커도 '확인'일 수 있다 — 스캔·눈대중으로 잰 값은 오차를 더 크게 잡기 때문. 그래서 "줄자로 재서"
+    passText: `줄자로 재서 ${mm(passAt)}mm 이상이면 들어가요`,
     failText: `${mm(failBelow)}mm보다 짧으면 안 들어가요`,
     why: `냉장고 높이와 위에 띄울 공간을 더하면 ${mm(c.need)}mm예요. 줄자로 재도 ${err}mm쯤은 틀릴 수 있다고 보고 그만큼 더 잡았어요.`,
   };

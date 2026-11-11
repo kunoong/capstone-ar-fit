@@ -71,6 +71,8 @@ main { display: block; padding: 4px 16px calc(116px + env(safe-area-inset-bottom
 .big { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 16px; font-size: 17px; font-weight: 700;
   border-radius: var(--r-btn); border: 1.5px solid var(--fg); background: var(--card); color: var(--fg); text-decoration: none; cursor: pointer; transition: transform .12s ease; }
 .big.primary { background: var(--fg); color: var(--on-fg); }
+.big.ghost { min-height: 48px; border-color: var(--line); background: var(--card); font-size: 16px; }
+.big svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .big:active { transform: scale(.98); }
 .big.primary:disabled { opacity: 1; background: var(--field); border-color: var(--field); color: var(--placeholder); }
 .bottom-bar { position: fixed; z-index: 5; bottom: 0; left: max(0px, calc(50% - 220px)); right: max(0px, calc(50% - 220px)); display: grid; gap: 8px; margin: 0;
@@ -381,6 +383,15 @@ svg .spot-arrow { fill: var(--fg); }
 #ar-more summary { font-size: 14px; }
 .ar-link img { filter: brightness(0) invert(1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ar-link img { filter: brightness(0); } }
+/* ② 설치 점검표 — 미리 보기 */
+.step[data-view="result"] { padding-bottom: 60px; }
+.sheet-hint { margin: 0 0 14px; font-size: 14px; }
+.sheet-frame { display: grid; min-height: 240px; padding: 10px; border-radius: var(--r-l); background: var(--field); }
+.sheet-frame img { display: block; width: 100%; height: auto; border-radius: var(--r-m); box-shadow: var(--shadow-pop); animation: panel-in .3s cubic-bezier(.3, .75, .1, 1); }
+.sheet-status { display: flex; align-items: center; justify-content: center; gap: 8px; margin: auto; padding: 24px; font-size: 14px; color: var(--muted); text-align: center; }
+.sheet-status.busy::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--muted); border-radius: 50%; animation: spin .8s linear infinite; }
+.sheet-status.fail { color: var(--fail); font-weight: 600; }
+#sheet-panel.has-bar { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
 /* 판정기 원문 (접어 둔 개발용 보기) */
 .overall { padding: 14px; border-radius: var(--r-s); border: 2px solid; font-size: 18px; font-weight: 700; margin-top: 10px; }
 .overall small { display: block; font-size: 13px; font-weight: 400; margin-top: 2px; }
