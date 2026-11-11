@@ -31,8 +31,15 @@ def library_db(tmp_path):
     app.dependency_overrides.clear()
 
 
+_seen = {}
+
+
 def fit(room=KITCHEN, spot=SPOT):
-    return client.post("/fit", json={"room": room, "spot": spot})
+    # 제품 32개를 다 놓아 보면 10초쯤 걸린다 — 같은 물음은 한 번만 (DB 내용은 테스트마다 같다)
+    key = json.dumps([room, spot], sort_keys=True, ensure_ascii=False)
+    if key not in _seen:
+        _seen[key] = client.post("/fit", json={"room": room, "spot": spot})
+    return _seen[key]
 
 
 def test_예시_주방의_자리에_모든_제품을_놓아_본다(library_db):
@@ -103,3 +110,13 @@ def test_방이_잘못되면_400_과_이유():
     assert r.status_code == 400 and "walls" in r.json()["detail"]
     r = fit(room=dict(KITCHEN, route=[{"kind": "window"}]))
     assert r.status_code == 400 and "route" in r.json()["detail"]
+
+
+def test_ids_를_주면_그_제품만_보고_결과는_전체에서_본_것과_같다():
+    # 화면은 몇 개씩 나눠 물어 목록을 차례로 채운다 — 나눠 물어도 같은 답이어야 한다
+    whole = {p["id"]: p for p in fit().json()["products"]}
+    r = client.post("/fit", json={"room": KITCHEN, "spot": SPOT, "ids": ["s836", "rm70f90", "없는것"]})
+    assert r.status_code == 200
+    part = r.json()["products"]
+    assert sorted(p["id"] for p in part) == ["rm70f90", "s836"]
+    assert all(p == whole[p["id"]] for p in part)

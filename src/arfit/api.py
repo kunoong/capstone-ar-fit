@@ -210,6 +210,9 @@ class FitRequest(BaseModel):
     # 모양 검사는 직접 한다 — 자리가 잘못되면 400 이 아니라 422 와 이유로 답하려고
     spot: Any = Field(default=None, description='{"x": 1600, "y": 0, "rotation": 0} — 자리 뒷면 가운데와 놓는 방향(placement 의 rotation 과 같음)')
 
+    ids: list[str] | None = Field(default=None, max_length=500, description="이 id 의 제품만 본다(GET /products 의 id). 없으면 전부. "
+                                  "제품 하나에 0.3~0.5초쯤 걸려서, 화면은 몇 개씩 나눠 물어 목록을 차례로 채운다")
+
     model_config = {
         "json_schema_extra": {
             "examples": [{
@@ -228,8 +231,13 @@ def post_fit(req: FitRequest, db: ProductDB = Depends(get_db)):
     제품마다 id·제조사·모델·크기(판정기가 쓴 값), 등급(level: pass / warn / fail), 한 줄 결과(headline)와 이유(reason),
     통과한 항목 수(passed / total), 놓은 위치(placement — 그대로 POST /judge 에 보내면 같은 결과)를 돌려준다.
     순서는 통과 → 확인 → 실패, 같은 등급 안에서는 모델명 순. 자리가 잘못되면 422, 방이 잘못되면 400.
+    ids 를 주면 그 제품만 본다.
     아무것도 저장하지 않는다."""
-    products = [(s["id"], db.get_by_id(s["id"])) for s in db.search()]
+    ids = [s["id"] for s in db.search()]
+    if req.ids is not None:
+        want = set(req.ids)
+        ids = [i for i in ids if i in want]       # 없는 id 는 그냥 빠진다
+    products = [(i, db.get_by_id(i)) for i in ids]
     try:
         return fit_all([(pid, p) for pid, p in products if p is not None], req.room, req.spot)
     except SpotError as e:
