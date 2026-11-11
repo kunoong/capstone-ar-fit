@@ -49,6 +49,8 @@ uv run python examples/run_example.py            # 4가지 상황의 판정 결�
 
 `examples/out/verdict_*.json` 이 화면 쪽에서 그대로 쓸 수 있는 판정 결과 샘플이고, 같은 이름의 `room_*.json` 은 그때의 방이다.
 
+웹 화면(`web/room.html`)은 모델부터 고르거나 **자리부터 찾기**로 시작하고, 결과에서 **줄자 안내**와 **설치 점검표 보내기**까지 한다. 브랜드와 색 토큰은 `docs/11_브랜드.md`, `web/tokens.css`.
+
 웹 화면은 빌드 없이 정적 파일로 돼 있고, 판정은 판정 API 서버가 한다. 저장소 루트(`capstone-ar-fit` 폴더, `README.md` 가 있는 곳)에서 서버 하나만 띄우면 화면과 판정이 같이 된다.
 
 ```bash
