@@ -1,13 +1,14 @@
 // 방 입력 화면 — 방(직접 입력한 사각형 또는 아이폰 스캔)과 가구로 room.json 을, 냉장고를 놓아 placement 를 저장·불러온다.
 // 데이터 변환·검사는 room-data.js, placement-data.js, 여기는 화면만.
 
-import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS, stripScan, TAPE_ERROR } from "./room-data.js";
+import { METHODS, newRoom, toRoomJson, formatRoomJson, fromRoomJson, check, heightRange, SIDES, ROUTE_KINDS, stripScan, alcoveRect } from "./room-data.js";
 import {
   ROTATIONS, SAMPLE_PRODUCTS, productBox, footprint, anchorAt, clampInRoom, rotateTo,
   initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves, placeAtScan,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, drawDoorSwings, renderResult, arNotes } from "./verdict-view.js";
-import { conclusion, keyFigure, items as friendlyItems, fixes, measures, plain, josa } from "./result-text.js";
+import { conclusion, keyFigure, items as friendlyItems, fixes, plain, josa } from "./result-text.js";
+import { tapeSteps, applyTape, tapeOutcome } from "./tape-guide.js";
 
 const SNAP = 10;
 const DRAFT_KEY = "arfit.room.draft";
@@ -588,6 +589,7 @@ function buildRoute() {
 
 function replaceState(next, notes = []) {
   state = next;
+  measured = null;
   selected = -1;
   syncForm();
   buildRows();
@@ -808,6 +810,7 @@ let chooseSeq = 0;
 
 async function chooseProduct(id, p = null) {
   const seq = ++chooseSeq;
+  measured = null;
   if (!id) {
     fridge = null;
   } else {
@@ -1282,7 +1285,7 @@ function renderProductCard() {
 
 // ── ③ 결과 — 결론 한 문장, 항목별 결과(쉬운 말), 이렇게 하면 돼요, 줄자로 여기만 ──
 const HEAD_MARK = { pass: "✓", warn: "!", fail: "✕" };
-// 마지막으로 줄자로 잰 값 — 다시 판정하면 결과 화면을 새로 그리므로 따로 기억해 둔다
+// 마지막으로 줄자로 잰 것 { step, value, before, pending } — 다시 판정하면 결과 화면을 새로 그리므로 따로 기억해 둔다
 let measured = null;
 
 $("items-toggle").addEventListener("click", () => {
@@ -1372,67 +1375,175 @@ function renderFriendly() {
   $("fixes").hidden = !fixList.length;
   $("fix-list").replaceChildren(...fixList.map((t) => Object.assign(document.createElement("li"), { textContent: t })));
 
-  const ms = measures(v);
-  $("measure").hidden = !ms.length;
-  $("measure-list").replaceChildren(...ms.map(measureBlock));
+  const steps = tapeSteps(v, state, validAlcoves(state));
+  $("measure").hidden = !steps.length;
+  $("h-measure").textContent = steps.length > 1 ? `줄자로 ${steps.length}곳만 재 주세요` : "줄자로 여기만 재 주세요";
+  $("measure-list").replaceChildren(...steps.map(tapeStep));
+  if (measured) measured.pending = false;
   showMeasured();
 }
 
-// 판정기는 방 전체에 같은 측정 오차를 쓰므로, 줄자로 잰 이 한 곳만은 화면에서 바로 답한다
+// ── ④ 줄자 안내 — 잴 곳마다 한 단계: 무엇을, 어디서 어디까지, 지금 넣은 값과 기준, 잰 값 (web/tape-guide.js) ──
+const nf = (v) => Math.round(v).toLocaleString("ko-KR");
+
+// 줄자로 재 본 결과 — 다시 판정한 그 항목이 어떻게 됐는지, 전체 결과가 바뀌었는지
 function showMeasured() {
   const out = $("measure-result");
-  out.hidden = !measured;
-  if (!measured) return;
-  const { limit, need, value } = measured;
-  out.className = `measure-out ${value >= need ? "pass" : "fail"}`;
-  out.textContent = value >= need
-    ? `✓ 줄자로 잰 ${limit} 아랫면 ${value}mm — ${need}mm 이상이라 들어가요. 이 값은 줄자 오차(${TAPE_ERROR}mm)로 다시 판정했어요.`
-    : `✕ 줄자로 잰 ${limit} 아랫면 ${value}mm — ${need - value}mm 모자라 들어가지 않아요.`;
-}
-
-// 줄자 안내 한 곳 — 무엇을 재는지 그림, 기준값, 잰 값 넣고 다시 판정
-function measureBlock(m) {
-  const box = Object.assign(document.createElement("div"), { className: "measure" });
-  const pic = el("svg", { viewBox: "0 0 80 110", class: "measure-pic", "aria-hidden": "true" });
-  pic.append(el("rect", { class: "cab", x: 4, y: 4, width: 52, height: 12 }), el("rect", { class: "body", x: 10, y: 24, width: 30, height: 80 }),
-    el("path", { class: "arrow", d: "M50 104V18M46 24l4-6 4 6M46 98l4 6 4-6" }));
-  const text = document.createElement("div");
-  text.append(Object.assign(document.createElement("b"), { textContent: m.what }), Object.assign(document.createElement("p"), { textContent: m.text }));
-  const row = Object.assign(document.createElement("div"), { className: "row" });
-  const input = Object.assign(document.createElement("input"), { type: "number", inputMode: "numeric", placeholder: "잰 값 mm", step: 1 });
-  input.setAttribute("aria-label", `${m.what} 잰 값 (mm)`);
-  const go = Object.assign(document.createElement("button"), { type: "button", className: "primary", textContent: "다시 판정" });
-  const out = Object.assign(document.createElement("p"), { className: "measure-out fail" });
-  go.addEventListener("click", () => {
-    const value = Number(input.value);
-    if (!(value > 0)) return (out.textContent = "잰 값을 mm 로 넣어 주세요");
-    if (!applyMeasure(m, value)) return (out.textContent = `'${m.limit}' 을(를) 방 입력에서 찾지 못했어요 — 자리 정하기에서 고쳐 주세요`);
-    measured = { limit: m.limit, need: m.need, value };
-    showMeasured();
-  });
-  row.append(input, go);
-  const wrap = document.createElement("div");
-  wrap.append(text, row, out);
-  box.append(pic, wrap);
-  return box;
-}
-
-// 판정기가 말한 위 장(limit)의 높이를 잰 값으로 고친다 — 천장, 가구(상부장 등) 아랫면, 냉장고장 위 장
-function applyMeasure(m, value) {
-  if (m.limit === "천장") state.ceiling = value;
-  else {
-    const o = state.obstacles.find((x) => x.name === m.limit);
-    const a = (state.alcoves ?? []).find((x) => `${x.name || "냉장고장"} 위 장` === m.limit);
-    // 줄자로 잰 그 가구·냉장고장만 줄자 오차로 판정한다 (#71). 천장은 방 전체 값이라 그대로
-    if (o) Object.assign(o, { bottom: value, measureError: TAPE_ERROR });
-    else if (a) Object.assign(a, { top: value, measureError: TAPE_ERROR });
-    else return false;
+  out.hidden = !measured || !judging.verdict;
+  if (out.hidden) return;
+  if (measured.pending) {
+    out.className = "tape-result busy";
+    out.replaceChildren(html("span", { className: "spinner" }), html("span", { textContent: "잰 값으로 다시 재 보는 중이에요…" }));
+    return;
   }
-  syncForm();
-  buildRows();
-  buildAlcoves();
-  refresh();
-  return true;
+  const { step, value, before } = measured;
+  const r = tapeOutcome(step, judging.verdict);
+  const now = conclusion(judging.verdict).label.split(" — ")[0];
+  out.className = `tape-result ${r.level}`;
+  const mark = html("span", { className: "mark", textContent: r.mark });
+  mark.setAttribute("aria-hidden", "true");
+  const text = html("span", { className: "tape-result-text" });
+  text.append(html("small", { textContent: "줄자로 재 보니" }), html("b", { textContent: r.text }),
+    html("span", { textContent: `${step.what} ${nf(value)}mm` + (before !== now ? ` · 전체 결과가 "${before}"에서 "${now}"로 바뀌었어요` : ` · 전체 결과는 "${now}" 그대로예요`) }));
+  out.replaceChildren(mark, text);
+}
+
+// 어디를 재는지 그림 — 치수선(양 끝 눈금)으로 줄자가 놓이는 자리를 보여 준다
+function tapePic(kind) {
+  const svg = el("svg", { viewBox: "0 0 120 84", class: "tape-pic", "aria-hidden": "true" });
+  const dim = (x1, y1, x2, y2) => {
+    const g = el("g", { class: "tp-dim" });
+    const v = x1 === x2;
+    g.append(el("line", { x1, y1, x2, y2 }),
+      el("line", v ? { x1: x1 - 6, y1, x2: x1 + 6, y2: y1 } : { x1, y1: y1 - 6, x2: x1, y2: y1 + 6 }),
+      el("line", v ? { x1: x2 - 6, y1: y2, x2: x2 + 6, y2 } : { x1: x2, y1: y2 - 6, x2, y2: y2 + 6 }));
+    // 줄자 눈금
+    const n = Math.floor((v ? y2 - y1 : x2 - x1) / 8);
+    for (let i = 1; i < n; i++) g.append(el("line", v ? { class: "tk", x1, y1: y1 + i * 8, x2: x1 + 3.5, y2: y1 + i * 8 } : { class: "tk", x1: x1 + i * 8, y1, x2: x1 + i * 8, y2: y1 - 3.5 }));
+    return g;
+  };
+  if (kind === "top") {
+    svg.append(el("line", { class: "tp-line", x1: 8, y1: 77, x2: 112, y2: 77 }), el("rect", { class: "tp-solid", x: 16, y: 5, width: 62, height: 13, rx: 2 }),
+      el("rect", { class: "tp-fridge", x: 26, y: 23, width: 36, height: 54, rx: 3 }), dim(92, 18, 92, 77));
+  } else if (kind === "width") {
+    svg.append(el("path", { class: "tp-wall", d: "M20 78V10h80v68" }), el("rect", { class: "tp-fridge", x: 36, y: 16, width: 48, height: 40, rx: 3 }), dim(23, 68, 97, 68));
+  } else if (kind === "door") {
+    svg.append(el("line", { class: "tp-line", x1: 8, y1: 77, x2: 112, y2: 77 }), el("path", { class: "tp-wall", d: "M32 77V10h56v67" }), dim(35, 44, 85, 44));
+  } else {
+    svg.append(el("rect", { class: "tp-fridge", x: 12, y: 18, width: 42, height: 48, rx: 3 }), el("rect", { class: "tp-solid", x: 82, y: 26, width: 28, height: 32, rx: 2 }), dim(54, 42, 82, 42));
+  }
+  return svg;
+}
+
+// 냉장고장 폭의 기준 — 폭을 바꿔 가며 판정기에 물어 "이 폭부터 통과"를 찾는다 (1mm 단위, 예닐곱 번). 못 찾으면 null
+const probeCache = new Map();
+function probeWidth(s) {
+  const key = `${judging.sentKey}|${s.key}`;
+  if (!probeCache.has(key)) probeCache.set(key, (async () => {
+    const passes = async (w) => {
+      const trial = structuredClone(state);
+      const done = applyTape(s, w, trial, (a) => alcoveRect(a, trial.width, trial.depth));
+      const [dx, dy] = done?.shift ?? [0, 0];
+      const body = { product: fridge.id, room: toRoomJson(trial), placement: { x: fridge.p.x + dx, y: fridge.p.y + dy, rotation: fridge.p.rotation } };
+      const r = await fetch("/judge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(`${r.status}`);
+      return tapeOutcome(s, await r.json()).level === "pass";
+    };
+    let { lo, hi } = s.probe;
+    if (!(await passes(hi))) return null;
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (await passes(mid)) hi = mid;
+      else lo = mid;
+    }
+    return hi;
+  })().catch(() => null));
+  return probeCache.get(key);
+}
+
+function tapeStep(s, i) {
+  const li = html("li", { className: "tape-step" });
+  const head = html("div", { className: "tape-head" });
+  const title = html("div");
+  title.append(html("b", { textContent: s.what }), html("p", { textContent: s.where }));
+  head.append(html("span", { className: "tape-no", textContent: i + 1 }), title);
+  const body = html("div", { className: "tape-body" });
+  body.append(tapePic(s.pic));
+  li.append(head, body);
+  if (!s.input) {
+    const go = html("button", { type: "button", className: "tape-go", textContent: s.pic === "door" ? "들어오는 길 고치기 ›" : "자리 정하기에서 고치기 ›" });
+    go.addEventListener("click", () => {
+      goView("place", "model");
+      if (s.pic === "door") { openPanel("add-panel"); $("tab-btn-route").click(); }
+    });
+    body.append(go);
+    return li;
+  }
+  const facts = html("dl", { className: "tape-facts" });
+  const fact = (cls, dt, dd) => { const d = html("div", { className: cls }); d.append(html("dt", { textContent: dt }), html("dd", { textContent: dd })); return d; };
+  facts.append(fact("", "지금 넣은 값", s.assumed != null ? `${nf(s.assumed)}mm` : "없음"), fact("pass", "✓", s.passText));
+  if (s.failText) facts.append(fact("fail", "✕", s.failText));
+  body.append(facts);
+  if (s.probe && fridge) {
+    const line = facts.querySelector(".pass");
+    line.classList.add("busy");
+    probeWidth(s).then((at) => {
+      line.classList.remove("busy");
+      if (at == null) {
+        line.className = "";
+        line.replaceChildren(html("dt", { textContent: "기준" }), html("dd", { textContent: "폭만으로는 정해지지 않아요. 재서 넣으면 다시 재 봐요" }));
+        return;
+      }
+      s.passAt = at;
+      line.lastElementChild.textContent = `${nf(at)}mm 이상이면 들어가요`;
+    });
+  }
+  const why = html("details", { className: "tape-why" });
+  why.append(html("summary", { textContent: "이 숫자는 어떻게 나왔나요" }), html("p", { textContent: s.why }));
+  const row = html("div", { className: "tape-input" });
+  const field = html("label", { className: "tape-field" });
+  const input = html("input", { type: "number", inputMode: "numeric", step: 1, min: 1, placeholder: "잰 값" });
+  input.setAttribute("aria-label", `${s.what} 잰 값 (mm)`);
+  field.append(input, html("span", { textContent: "mm" }));
+  const go = html("button", { type: "button", className: "primary", textContent: "다시 재 보기" });
+  const msg = html("p", { className: "tape-msg" });
+  msg.setAttribute("role", "status");
+  // 치는 동안 기준과 견줘 본다 — 판정은 "다시 재 보기"를 눌러야 판정기가 한다
+  input.addEventListener("input", () => {
+    const v = Number(input.value);
+    if (!(v > 0)) return Object.assign(msg, { className: "tape-msg", textContent: "" });
+    const level = v >= s.passAt ? "pass" : v < s.failBelow && s.failText ? "fail" : "warn";
+    msg.className = `tape-msg ${level}`;
+    if (!Number.isFinite(s.passAt)) return Object.assign(msg, { className: "tape-msg", textContent: "" });
+    msg.textContent = v >= s.passAt ? `기준보다 ${nf(v - s.passAt)}mm 여유가 있어요` : `기준까지 ${nf(s.passAt - v)}mm 모자라요`;
+  });
+  const submit = () => {
+    const value = Number(input.value);
+    if (!(value > 0)) {
+      Object.assign(msg, { className: "tape-msg fail", textContent: "잰 값을 mm 로 넣어 주세요" });
+      return input.focus();
+    }
+    const before = conclusion(judging.verdict).label.split(" — ")[0];
+    const done = applyTape(s, value, state, (a) => alcoveRect(a, state.width, state.depth));
+    if (!done) return Object.assign(msg, { className: "tape-msg fail", textContent: "방 입력에서 이 항목을 찾지 못했어요. 자리 정하기에서 고쳐 주세요" });
+    if (done.shift && fridge) fridge.p = { ...fridge.p, x: fridge.p.x + done.shift[0], y: fridge.p.y + done.shift[1] };
+    measured = { step: s, value, before, pending: true };
+    showMeasured();
+    syncForm();
+    buildRows();
+    buildAlcoves();
+    buildRoute();
+    syncFridge();
+    refresh();
+    // 같은 값을 또 넣으면 다시 묻지 않는다 — 그때는 지금 결과로 바로 답한다
+    if (!judging.busy) renderFriendly();
+    $("measure-result").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  go.addEventListener("click", submit);
+  input.addEventListener("keydown", (e) => e.key === "Enter" && submit());
+  row.append(field, go);
+  li.append(why, row, msg);
+  return li;
 }
 
 // ② 자리 정하기 화면의 작은 판정 표시 — 끄는 대로 바뀐다

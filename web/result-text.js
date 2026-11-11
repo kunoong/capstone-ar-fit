@@ -196,10 +196,3 @@ export function fixes(verdict) {
   }
   return [...byAction].map(([action, doors]) => `${action} — ${doors.join("·")} 문이 끝까지 열려요`);
 }
-
-// 경계일 때 "줄자로 여기만 재 주세요" — 판정기가 기준값(need, limit)을 준 항목
-export function measures(verdict) {
-  return (verdict?.checks ?? []).filter((c) => c.outcome === "경계" && c.need != null && c.limit)
-    .map((c) => ({ rule: c.rule, need: Math.round(c.need), limit: c.limit,
-      what: `바닥 → ${c.limit} 아랫면`, text: `${Math.round(c.need)}mm 넘으면 들어가요 (냉장고 높이 + 위 여유)` }));
-}

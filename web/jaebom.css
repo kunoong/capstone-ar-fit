@@ -251,6 +251,58 @@ input::placeholder { color: var(--placeholder); font-weight: 400; }
 .fix-list { padding: 0; margin: 0; list-style: none; counter-reset: fix; display: grid; gap: 8px; }
 .fix-list li { counter-increment: fix; display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--card); border: var(--card-border); border-radius: var(--r-m); box-shadow: var(--shadow); font-size: 15px; line-height: 1.5; }
 .fix-list li::before { content: counter(fix); flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--fg); color: var(--on-fg); font-weight: 700; font-size: 14px; }
+/* ④ 줄자 안내 — 잴 곳마다 번호 단계. 치수선·눈금은 확인(주황) 색 */
+.tape-card { margin: 20px 0 0; padding: 18px 16px 6px; border-radius: var(--r-l); background: var(--warn-bg); }
+.tape-card h3 { margin: 0 0 4px; color: var(--warn); }
+.tape-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.tape-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.tape-step { padding: 14px; border-radius: var(--r-m); background: var(--card); border: var(--card-border); }
+.tape-head { display: flex; gap: 12px; align-items: flex-start; }
+.tape-no { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--warn); color: var(--on-verdict); font-size: 14px; font-weight: 700; }
+.tape-head b { display: block; font-size: 16px; line-height: 1.35; letter-spacing: -0.02em; }
+.tape-head p { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tape-body { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; margin: 12px 0 0; }
+.tape-pic { width: 104px; height: auto; border-radius: var(--r-s); background: var(--field); }
+.tape-pic .tp-line, .tape-pic .tp-wall { fill: none; stroke: var(--wall); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tape-pic .tp-line { stroke-width: 2; }
+.tape-pic .tp-solid { fill: var(--obstacle); stroke: var(--obstacle-line); stroke-width: 1; }
+.tape-pic .tp-fridge { fill: var(--fridge-b); }
+.tape-pic .tp-dim line { stroke: var(--warn); stroke-width: 2.4; stroke-linecap: round; }
+.tape-pic .tp-dim .tk { stroke-width: 1.2; }
+.tape-facts { display: grid; gap: 6px; margin: 0; font-size: 14px; line-height: 1.4; }
+.tape-facts div { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: baseline; }
+.tape-facts dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.tape-facts dd { margin: 0; font-weight: 700; font-family: var(--font-num); }
+.tape-facts div:first-child { grid-template-columns: 1fr; gap: 0; margin-bottom: 2px; }
+.tape-facts div:first-child dd { font-size: 20px; letter-spacing: -0.02em; }
+.tape-facts .pass dt, .tape-facts .pass dd { color: var(--pass); font-size: 14px; }
+.tape-facts .fail dt, .tape-facts .fail dd { color: var(--fail); font-size: 14px; font-weight: 600; }
+.tape-facts .busy dt, .tape-facts .busy dd { color: var(--muted); font-weight: 500; }
+.tape-why { margin: 8px 0 0; }
+.tape-why summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.tape-why summary::-webkit-details-marker { display: none; }
+.tape-why p { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.tape-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 4px; }
+.tape-field { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: var(--r-m); background: var(--field); }
+.tape-field:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent); }
+.tape-field input { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font-size: 18px; font-weight: 700; font-family: var(--font-num); outline: none; box-shadow: none; }
+.tape-field span { color: var(--muted); font-size: 14px; }
+.tape-input button { min-height: 48px; padding: 0 16px; border-radius: var(--r-m); font-weight: 700; }
+.tape-msg:empty { display: none; }
+.tape-msg { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tape-msg.pass { color: var(--pass); } .tape-msg.warn { color: var(--warn); } .tape-msg.fail { color: var(--fail); }
+.tape-go { justify-self: start; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--field); border: 0; font-size: 14px; font-weight: 600; }
+.tape-result { --v: var(--pass); --v-bg: var(--pass-bg); display: flex; gap: 12px; align-items: flex-start; margin: 20px 0 0; padding: 16px; border-radius: var(--r-l); background: var(--v-bg);
+  border: 1.5px solid var(--v); animation: tape-pop .35s cubic-bezier(.3, .75, .1, 1); }
+.tape-result.warn { --v: var(--warn); --v-bg: var(--warn-bg); }
+.tape-result.fail { --v: var(--fail); --v-bg: var(--fail-bg); }
+.tape-result.busy { align-items: center; border-color: var(--line); background: var(--field); color: var(--muted); font-size: 14px; animation: none; }
+.tape-result .mark { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--v); color: var(--on-verdict); font-weight: 700; }
+.tape-result-text { display: grid; gap: 2px; }
+.tape-result-text small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.tape-result-text b { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; color: var(--v); }
+.tape-result-text span { font-size: 13px; line-height: 1.5; color: var(--muted); }
+@keyframes tape-pop { from { opacity: 0; transform: scale(.97); } }
 .plan-title { margin-top: 28px; }
 .caption { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
