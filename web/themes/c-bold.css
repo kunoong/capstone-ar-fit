@@ -1,0 +1,14 @@
+/* 후보 테마 C — 딱 (docs/11_브랜드.md "후보 테마"). 검정과 흰색, 굵은 테두리, 그림자 없음, 아주 큰 숫자.
+   room.html?theme=c 로 열면 tokens.css 뒤에 이 파일이 걸려 값을 덮는다. 밝은 화면만 정했다. */
+:root, :root:not([data-theme="light"]) {
+  --bg: #ffffff; --card: #ffffff; --fg: #0b0b0c; --muted: #55585e; --line: #e2e2df;
+  --field: #efefec; --field-line: #e2e2df; --placeholder: #55585e; --tick: #0b0b0c; --focus: #0b0b0c;
+  --on-fg: #ffffff; --scrim: rgba(11, 11, 12, .5); --desk: #e2e2df;
+  --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #ad5317; --warn-bg: #fcefe6; --fail: #7f1d1d; --fail-bg: #f9e7e7; --on-verdict: #ffffff;
+  --room: #efefec; --wall: #0b0b0c; --obstacle: #d9d9d5; --obstacle-line: #55585e;
+  --fridge-a: #2a2a2c; --fridge-b: #151516; --fridge-c: #0b0b0c; --on-fridge: #ffffff;
+  --display-weight: 900; --display-tracking: -0.045em; --hero-size: 96px; --hero-weight: 900;
+  --r-s: 12px; --r-m: 16px; --r-l: 20px; --r-btn: 999px;
+  --card-border: 2px solid var(--fg);
+  --shadow: none; --shadow-pop: 0 10px 40px rgba(11, 11, 12, .3);
+}

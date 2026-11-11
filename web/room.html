@@ -2,33 +2,46 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>재봄 — 사기 전에 재 봄</title>
+<meta name="description" content="냉장고를 사기 전에 우리 집 자리에 재 봐요. 들어가는지, 문이 끝까지 열리는지 알려 드려요.">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="icon" href="jaebom.svg">
-<link rel="stylesheet" href="style.css">
+<!-- 색·글꼴·모서리는 tokens.css 한 곳에. 후보 테마는 주소에 ?theme=a / ?theme=b / ?theme=c (docs/11_브랜드.md) -->
+<link rel="stylesheet" href="tokens.css">
+<script>
+  (function () {
+    var t = new URLSearchParams(location.search).get("theme");
+    var file = { a: "themes/a-tape.css", b: "themes/b-home.css", c: "themes/c-bold.css" }[t];
+    if (file) document.write('<link rel="stylesheet" href="' + file + '">');
+  })();
+</script>
+<link rel="stylesheet" href="jaebom.css">
 </head>
 <body class="app">
 <p class="desk-note">휴대폰 화면에 맞춘 서비스예요 — 휴대폰으로 열면 AR 까지 볼 수 있어요</p>
-<!-- 단계 흐름 (#59 화면 시안): ① 모델 고르기 → ② 자리 정하기 → ③ 결과. 한 화면에 할 일 하나, 아래에 큰 버튼 하나 -->
+<!-- 흐름: 모델부터(① 모델 → ② 자리 → ③ 결과) 또는 자리부터(① 자리 → ② 고르기 → ③ 결과). 한 화면에 할 일 하나, 아래에 큰 버튼 하나 -->
 <header class="app-bar">
   <button id="back" class="icon-btn" type="button" aria-label="이전 단계" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <span class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v16h16"/><path d="M5 8h2.6M5 12.5h2.6M9.5 19.5v-2.6M14 19.5v-2.6M18.5 19.5v-2.6" stroke-width="1.4"/><rect x="10.5" y="4.5" width="9.5" height="10.5" rx="2" fill="currentColor" stroke="none"/></svg>재봄</span>
+  <span class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v16h16"/><path class="ticks" d="M5 8h2.6M5 12.5h2.6M9.5 19.5v-2.6M14 19.5v-2.6M18.5 19.5v-2.6"/><rect x="10.5" y="4.5" width="9.5" height="10.5" rx="2"/></svg>재봄</span>
   <span id="step-count" class="step-count" aria-live="polite">1 / 3</span>
 </header>
-<ol class="stepbar" aria-label="단계">
-  <li data-step="1"><span class="sr">모델 고르기</span></li>
-  <li data-step="2"><span class="sr">자리 정하기</span></li>
-  <li data-step="3"><span class="sr">결과</span></li>
+<ol id="stepbar" class="stepbar" aria-label="단계">
+  <li><span>모델</span></li>
+  <li><span>자리</span></li>
+  <li><span>결과</span></li>
 </ol>
 
 <main>
-  <!-- ① 모델 고르기 -->
-  <section id="step-model" class="step" data-step="1" aria-labelledby="h-model">
-    <h2 id="h-model">어떤 냉장고를<br>들이려고 하세요?</h2>
-    <p class="lead">모델명을 넣으면 제조사 설치 도면에서 읽은 크기와 문 열리는 각도로 판정해요.</p>
-    <label class="field-label" for="search-open">모델명</label>
+  <!-- ① 처음 — 모델부터 / 자리부터 -->
+  <section id="step-model" class="step" data-view="home" aria-labelledby="h-model">
+    <p class="eyebrow">사기 전에 재 봄</p>
+    <h2 id="h-model">그 냉장고,<br>우리 집에 들어갈까요?</h2>
+    <p class="lead">모델명을 넣으면 제조사 설치 도면에서 읽은 크기와 문 열리는 각도로 재 봐요.</p>
+    <label class="field-label" for="search-open">살 모델이 정해졌다면</label>
     <button id="search-open" class="search search-open" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span id="search-open-text">모델명을 검색해 주세요</span>
     </button>
@@ -39,179 +52,53 @@
       <p class="field-label">많이 찾는 모델</p>
       <div id="quick-list" class="chips" aria-busy="true"><span class="chip skeleton"></span><span class="chip skeleton"></span><span class="chip skeleton"></span><span class="chip skeleton"></span></div>
     </div>
-
-    <!-- 검색 패널에서 기능을 합침 -->
-    <!-- <details class="more">
-      <summary>목록에서 고르기</summary>
-      <label class="field-label">제품 <select id="product" disabled><option value="">제품 목록을 불러오는 중…</option></select></label>
-    </details> -->
-    
-    <div id="search-panel" class="search-panel search-sheet" role="dialog" aria-modal="true" aria-label="모델 검색" hidden>
-      <button id="search-close" class="icon-btn" type="button" aria-label="검색 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-      <input id="model-search" type="search" placeholder="예: RM70F90M2D" aria-label="모델명 검색" autocomplete="off" autocapitalize="characters" enterkeyhint="search" spellcheck="false">
-      </div>
-      <p class="hint">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요.</p>
-      <ul id="model-results" class="results" aria-label="찾은 모델" aria-live="polite"></ul>
-    </div>
     <div class="bottom-bar"><button id="to-place" class="big primary" type="button" disabled>다음</button></div>
   </section>
 
   <!-- ② 자리 정하기 -->
-  <section id="step-place" class="step" data-step="2" aria-labelledby="h-place" hidden>
+  <section id="step-place" class="step" data-view="place" aria-labelledby="h-place" hidden>
     <h2 id="h-place">놓을 자리를 알려 주세요</h2>
     <p class="lead">냉장고를 끌어서 놓을 자리에 두세요. ↻ 를 끌면 돌아가요.<br>가구와 들어오는 길은 추가 버튼으로 넣어요.</p>
-    <input id="scan-file" type="file" accept=".json,application/json" hidden>
-    <div class="layout">
-      <div class="plan-col">
-        <div class="pos-row">
-          <p id="fridge-pos" class="fridge-pos" hidden></p>
-          <button id="add-open" class="add-btn" type="button">+ 추가</button>
-        </div>
-        <div class="card plan-card">
-          <div id="plan-slot-place">
-            <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
-          </div>
-          <p id="live-chip" class="live-chip" role="status" hidden></p>
-        </div>
-        <button id="room-open" class="link-btn" type="button">방 크기 수정하기 ›</button>
-      </div>
-
-      <div class="form-col">
-        <ul id="problems" class="problems" aria-live="polite"></ul>
-
-        <details class="more">
-          <summary>파일로 저장 · 불러오기</summary>
-          <div class="row actions">
-            <button id="save" type="button" class="primary">room.json 저장</button>
-            <button id="save-placement" type="button" disabled>placement.json 저장</button>
-            <label class="button">불러오기<input id="open" type="file" accept=".json,application/json" hidden></label>
-            <button id="example" type="button">예시 불러오기</button>
-            <button id="reset" type="button">새로 시작</button>
-          </div>
-          <details><summary>room.json 미리 보기</summary><pre id="preview"></pre></details>
-          <details><summary>placement 미리 보기</summary><pre id="placement-preview">냉장고를 놓으면 여기에 나옵니다.</pre></details>
-        </details>
-      </div>
+    <div class="pos-row">
+      <p id="fridge-pos" class="fridge-pos" hidden></p>
+      <button id="add-open" class="add-btn" type="button">+ 추가</button>
     </div>
-    <div id="room-panel" class="search-panel has-bar" role="dialog" aria-modal="true" aria-labelledby="h-room" hidden>
-      <button id="room-close" class="icon-btn" type="button" aria-label="방 크기 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2 id="h-room">방 크기를 알려주세요</h2>
-      <p class="lead">단위는 mm 예요.</p>
-      <div class="size-fields">
-        <label>가로 <input id="width" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 3500"></label>
-        <label>세로 <input id="depth" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 4500"></label>
-        <label>천장 높이 (선택) <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 2600"></label>
+    <div class="card plan-card">
+      <div id="plan-slot-place">
+        <svg id="plan" role="img" aria-labelledby="plan-title"><title id="plan-title">방 평면도</title></svg>
       </div>
-      <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
-      <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요.</p>
-      <h4>어떻게 쟀나요</h4>
-      <div id="methods" class="row"></div>
-      <p id="error-note" class="hint"></p>
-      <p id="room-error" class="field-error" role="alert" hidden></p>
-      <div class="link-row">
-        <button id="room-scan" class="link-btn" type="button">스캔한 파일을 사용하기 ›</button>
-        <button id="room-example" class="link-btn" type="button">예시 주방 불러오기 ›</button>
-      </div>
-      <div id="scan-card" class="card scan-card" hidden aria-live="polite">
-        <div class="scan-head">
-          <p id="scan-status" class="scan-status"></p>
-          <button id="room-manual" class="icon-btn" type="button" aria-label="스캔한 방 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        </div>
-        <p id="scan-detail" class="scan-detail"></p>
-        <p class="hint">스캔 파일은 저장하지 않아요.</p>
-        <details class="more"><summary>변환하면서 알게 된 것</summary><ul id="scan-notes" class="notes"></ul></details>
-      </div>
-      <div class="bottom-bar">
-        <button id="room-done" class="big primary" type="button">다음</button>
-      </div>
+      <p id="live-chip" class="live-chip" role="status" hidden></p>
     </div>
-    <div id="add-panel" class="search-panel" role="dialog" aria-modal="true" aria-labelledby="h-add" hidden>
-      <div class="panel-bar">
-        <button id="add-close" class="icon-btn" type="button" aria-label="추가 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h2 id="h-add">추가</h2>
+    <button id="room-open" class="link-btn" type="button">방 크기 수정하기 ›</button>
+    <ul id="problems" class="problems" aria-live="polite"></ul>
+    <details class="more">
+      <summary>파일로 저장 · 불러오기</summary>
+      <div class="row actions">
+        <button id="save" type="button" class="primary">room.json 저장</button>
+        <button id="save-placement" type="button" disabled>placement.json 저장</button>
+        <label class="button">불러오기<input id="open" type="file" accept=".json,application/json" hidden></label>
+        <button id="example" type="button">예시 불러오기</button>
+        <button id="reset" type="button">새로 시작</button>
       </div>
-      <div class="sheet-tabs" role="tablist" aria-label="추가할 것">
-        <button id="tab-btn-furniture" type="button" role="tab" aria-selected="true" aria-controls="room-details" data-tab="room-details">가구</button>
-        <button id="tab-btn-alcove" type="button" role="tab" aria-selected="false" aria-controls="tab-alcove" data-tab="tab-alcove">냉장고장</button>
-        <button id="tab-btn-route" type="button" role="tab" aria-selected="false" aria-controls="tab-route" data-tab="tab-route">들어오는 길</button>
-      </div>
-      <div id="room-details" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-furniture">
-        <div class="add-form">
-          <label>가구 이름 <input id="new-name" type="text" placeholder="예: 식탁, 책상, 침대, 상부장 등"></label>
-          <p class="form-label">규격 (가로 × 세로)</p>
-          <div class="pair">
-            <input id="new-w" type="number" min="1" step="10" inputmode="numeric" placeholder="가로 (mm)" aria-label="가로 (mm)">
-            <input id="new-d" type="number" min="1" step="10" inputmode="numeric" placeholder="세로 (mm)" aria-label="세로 (mm)">
-          </div>
-          <button id="add" class="add-btn" type="button">+ 추가</button>
-        </div>
-        <h3 id="room-summary" class="list-title">목록</h3>
-        <ul id="obstacles" class="item-list" data-empty="아직 넣은 가구가 없어요."></ul>
-      </div>
-      <section id="tab-alcove" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-alcove" hidden>
-        <p class="hint">벽보다 뒤로 들어간 냉장고 자리예요. 줄자로 잰 가로·깊이를 넣어 주세요.</p>
-        <p id="alcove-scan-note" class="scan-hint" hidden></p>
-        <div class="add-form">
-          <label>이름 <input id="new-alcove-name" type="text" placeholder="예: 냉장고장, 세탁기 자리 등"></label>
-          <p class="form-label">규격 (가로 × 깊이)</p>
-          <div class="pair">
-            <input id="new-alcove-w" type="number" min="1" step="10" inputmode="numeric" placeholder="가로 (mm)" aria-label="가로 (mm)">
-            <input id="new-alcove-d" type="number" min="1" step="10" inputmode="numeric" placeholder="깊이 (mm)" aria-label="깊이 (mm)">
-          </div>
-          <button id="add-alcove" class="add-btn" type="button">+ 추가</button>
-        </div>
-        <h3 class="list-title">냉장고장 목록</h3>
-        <ul id="alcoves" class="item-list" data-empty="아직 넣은 냉장고장이 없어요."></ul>
-      </section>
-      <section id="tab-route" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-route" hidden>
-        <div class="add-form">
-          <p class="form-label">경로 유형</p>
-          <div class="type-chips" role="group" aria-label="경로 유형">
-            <button type="button" data-route-kind="door" aria-pressed="true">문</button>
-            <button type="button" data-route-kind="hall" aria-pressed="false">복도</button>
-            <button type="button" data-route-kind="corner" aria-pressed="false">꺾이는 길</button>
-          </div>
-          <label>경로 이름 <input id="new-route-name" type="text" placeholder="예: 현관문, 복도 등"></label>
-          <p id="new-route-label" class="form-label">문 규격</p>
-          <div class="pair">
-            <input id="new-route-a" type="number" min="1" step="10" inputmode="numeric" placeholder="폭 (mm)" aria-label="폭 (mm)">
-            <input id="new-route-b" type="number" min="1" step="10" inputmode="numeric" placeholder="높이 (mm, 선택)" aria-label="높이 (mm, 선택)">
-          </div>
-          <button id="add-route" class="add-btn" type="button">+ 추가</button>
-        </div>
-        <div id="scan-doors" class="row" hidden></div>
-        <h3 class="list-title">진입 경로</h3>
-        <p class="hint">현관에서 이 방까지 지나가는 순서대로예요.</p>
-        <ol id="route" class="item-list" data-empty="아직 넣은 길이 없어요. 비워 두면 들어오는 길은 판정하지 않아요."></ol>
-      </section>
-    </div>
-    <div id="item-panel" class="item-panel" hidden>
-      <div class="item-sheet" role="dialog" aria-modal="true" aria-labelledby="item-title">
-        <div class="item-sheet-head">
-          <h2 id="item-title"></h2>
-          <button id="item-close" class="icon-btn" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        </div>
-        <p class="hint">단위는 mm 예요.</p>
-        <div id="item-body"></div>
-      </div>
-    </div>
+      <details><summary>room.json 미리 보기</summary><pre id="preview"></pre></details>
+      <details><summary>placement 미리 보기</summary><pre id="placement-preview">냉장고를 놓으면 여기에 나옵니다.</pre></details>
+    </details>
     <div class="bottom-bar"><button id="to-result" class="big primary" type="button" disabled>결과 보기</button></div>
   </section>
 
-  <!-- ③ 결과 -->
-  <section id="step-result" class="step" data-step="3" aria-labelledby="verdict-sentence" hidden>
+  <!-- ③ 결과 — 고른 냉장고, 결론(큰 숫자 + 한 문장), 이렇게 하면 돼요, 줄자 안내, 평면도 -->
+  <section id="step-result" class="step" data-view="result" aria-labelledby="verdict-sentence" hidden>
     <div id="result" class="result" aria-live="polite">
       <p id="judge-status" class="hint" role="status"></p>
-      <!-- 고른 냉장고: 목록 카드와 같은 패널 색 (docs/design/소개영상) -->
-      <div id="result-hero" class="result-hero panel-navy" hidden>
+      <div id="result-hero" class="result-hero" hidden>
         <small id="rh-kind"></small>
         <strong id="rh-model"></strong>
         <span id="rh-dims"></span>
       </div>
       <div id="verdict-head" class="verdict-head" hidden>
+        <p class="verdict-eyebrow">재 보니</p>
         <p class="verdict-label"><span id="verdict-mark" class="mark" aria-hidden="true"></span><span id="verdict-label"></span></p>
+        <p id="verdict-figure" class="verdict-figure" hidden><strong id="verdict-figure-value"></strong><span id="verdict-figure-caption"></span></p>
         <h2 id="verdict-sentence"></h2>
         <p id="verdict-sub" class="verdict-sub"></p>
         <div class="verdict-foot">
@@ -220,47 +107,158 @@
         </div>
         <ul id="items" class="items" hidden></ul>
       </div>
-      <div class="layout">
-        <div class="plan-col">
-          <div id="plan-slot-result" class="card plan-card"></div>
-          <p class="caption">위에서 본 모습 · 빨간 점이 문이 닿는 곳</p>
-          <ul class="legend" aria-label="범례">
-            <li><i class="sw clearance"></i>설치 여유</li>
-            <li><i class="sw pass"></i>문이 도는 영역 · 통과</li>
-            <li><i class="sw warn"></i>제한 / 확인</li>
-            <li><i class="sw fail"></i>실패</li>
-          </ul>
-        </div>
-        <div class="form-col">
-          <section id="measure" class="card tape-card" hidden aria-labelledby="h-measure">
-            <h3 id="h-measure">줄자로 여기만 재 주세요</h3>
-            <div id="measure-list"></div>
-          </section>
-          <p id="measure-result" class="measure-out" hidden></p>
-          <section id="fixes" hidden aria-labelledby="h-fixes">
-            <h3 id="h-fixes">이렇게 하면 돼요</h3>
-            <ol id="fix-list" class="fix-list"></ol>
-          </section>
-          
-          <details id="ar-more" class="more" hidden>
-            <summary>AR 에는 무엇이 나오나요</summary>
-            <ul id="ar-note" class="notes"></ul>
-          </details>
-          <ul id="plain-notes" class="notes"></ul>
-          <details class="more">
-            <summary>판정기 원문</summary>
-            <ul id="notes" class="notes"></ul>
-            <div id="overall" class="overall" hidden></div>
-            <ul id="checks" class="checks"></ul>
-          </details>
-        </div>
-      </div>
+      <section id="fixes" hidden aria-labelledby="h-fixes">
+        <h3 id="h-fixes">이렇게 하면 돼요</h3>
+        <ol id="fix-list" class="fix-list"></ol>
+      </section>
+      <section id="measure" class="tape-card" hidden aria-labelledby="h-measure">
+        <h3 id="h-measure">줄자로 여기만 재 주세요</h3>
+        <div id="measure-list"></div>
+      </section>
+      <p id="measure-result" class="measure-out" hidden></p>
+      <h3 class="plan-title">위에서 본 모습</h3>
+      <div id="plan-slot-result" class="card plan-card"></div>
+      <p class="caption">빨간 점이 문이 닿는 곳이에요.</p>
+      <ul class="legend" aria-label="범례">
+        <li><i class="sw clearance"></i>설치 여유</li>
+        <li><i class="sw pass"></i>문이 도는 영역 · 통과</li>
+        <li><i class="sw warn"></i>제한 / 확인</li>
+        <li><i class="sw fail"></i>실패</li>
+      </ul>
+      <ul id="plain-notes" class="notes"></ul>
+      <details id="ar-more" class="more" hidden>
+        <summary>AR 에는 무엇이 나오나요</summary>
+        <ul id="ar-note" class="notes"></ul>
+      </details>
+      <details class="more">
+        <summary>판정기 원문</summary>
+        <ul id="notes" class="notes"></ul>
+        <div id="overall" class="overall" hidden></div>
+        <ul id="checks" class="checks"></ul>
+      </details>
     </div>
     <div class="bottom-bar">
       <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
-      <a id="ar-link" class="ar-link big" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+      <a id="ar-link" class="ar-link big primary" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
     </div>
   </section>
+
+  <!-- 전체 화면 패널들 — 어느 단계에서나 열 수 있게 단계 밖에 둔다 -->
+  <div id="search-panel" class="search-panel search-sheet" role="dialog" aria-modal="true" aria-label="모델 검색" hidden>
+    <button id="search-close" class="icon-btn" type="button" aria-label="검색 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="model-search" type="search" placeholder="예: RM70F90M2D" aria-label="모델명 검색" autocomplete="off" autocapitalize="characters" enterkeyhint="search" spellcheck="false">
+    </div>
+    <p class="hint">냉장고 문 안쪽이나 옆면 스티커에 적혀 있어요.</p>
+    <ul id="model-results" class="results" aria-label="찾은 모델" aria-live="polite"></ul>
+  </div>
+
+  <input id="scan-file" type="file" accept=".json,application/json" hidden>
+  <div id="room-panel" class="search-panel has-bar" role="dialog" aria-modal="true" aria-labelledby="h-room" hidden>
+    <button id="room-close" class="icon-btn" type="button" aria-label="방 크기 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="h-room">방 크기를 알려 주세요</h2>
+    <p class="lead">단위는 mm 예요.</p>
+    <div class="size-fields">
+      <label>가로 <input id="width" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 3500"></label>
+      <label>세로 <input id="depth" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 4500"></label>
+      <label>천장 높이 (선택) <input id="ceiling" type="number" min="1" step="10" inputmode="numeric" placeholder="예: 2600"></label>
+    </div>
+    <p class="hint">천장 높이는 비워도 돼요. 적으면 냉장고 위쪽 여유를 판정해요.</p>
+    <p id="outline-note" class="hint" hidden>스캔한 방 모양(꺾인 벽)을 그대로 써요 — 가로·세로는 방을 감싸는 크기라 바꿀 수 없어요.</p>
+    <h4>어떻게 쟀나요</h4>
+    <div id="methods" class="row"></div>
+    <p id="error-note" class="hint"></p>
+    <p id="room-error" class="field-error" role="alert" hidden></p>
+    <div class="link-row">
+      <button id="room-scan" class="link-btn" type="button">스캔한 파일을 사용하기 ›</button>
+      <button id="room-example" class="link-btn" type="button">예시 주방 불러오기 ›</button>
+    </div>
+    <div id="scan-card" class="card scan-card" hidden aria-live="polite">
+      <div class="scan-head">
+        <p id="scan-status" class="scan-status"></p>
+        <button id="room-manual" class="icon-btn" type="button" aria-label="스캔한 방 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p id="scan-detail" class="scan-detail"></p>
+      <p class="hint">스캔 파일은 저장하지 않아요.</p>
+      <details class="more"><summary>변환하면서 알게 된 것</summary><ul id="scan-notes" class="notes"></ul></details>
+    </div>
+    <div class="bottom-bar">
+      <button id="room-done" class="big primary" type="button">다음</button>
+    </div>
+  </div>
+
+  <div id="add-panel" class="search-panel" role="dialog" aria-modal="true" aria-labelledby="h-add" hidden>
+    <div class="panel-bar">
+      <button id="add-close" class="icon-btn" type="button" aria-label="추가 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="h-add">추가</h2>
+    </div>
+    <div class="sheet-tabs" role="tablist" aria-label="추가할 것">
+      <button id="tab-btn-furniture" type="button" role="tab" aria-selected="true" aria-controls="room-details" data-tab="room-details">가구</button>
+      <button id="tab-btn-alcove" type="button" role="tab" aria-selected="false" aria-controls="tab-alcove" data-tab="tab-alcove">냉장고장</button>
+      <button id="tab-btn-route" type="button" role="tab" aria-selected="false" aria-controls="tab-route" data-tab="tab-route">들어오는 길</button>
+    </div>
+    <div id="room-details" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-furniture">
+      <div class="add-form">
+        <label>가구 이름 <input id="new-name" type="text" placeholder="예: 식탁, 책상, 침대, 상부장 등"></label>
+        <p class="form-label">규격 (가로 × 세로)</p>
+        <div class="pair">
+          <input id="new-w" type="number" min="1" step="10" inputmode="numeric" placeholder="가로 (mm)" aria-label="가로 (mm)">
+          <input id="new-d" type="number" min="1" step="10" inputmode="numeric" placeholder="세로 (mm)" aria-label="세로 (mm)">
+        </div>
+        <button id="add" class="add-btn" type="button">+ 추가</button>
+      </div>
+      <h3 id="room-summary" class="list-title">목록</h3>
+      <ul id="obstacles" class="item-list" data-empty="아직 넣은 가구가 없어요."></ul>
+    </div>
+    <section id="tab-alcove" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-alcove" hidden>
+      <p class="hint">벽보다 뒤로 들어간 냉장고 자리예요. 줄자로 잰 가로·깊이를 넣어 주세요.</p>
+      <p id="alcove-scan-note" class="scan-hint" hidden></p>
+      <div class="add-form">
+        <label>이름 <input id="new-alcove-name" type="text" placeholder="예: 냉장고장, 세탁기 자리 등"></label>
+        <p class="form-label">규격 (가로 × 깊이)</p>
+        <div class="pair">
+          <input id="new-alcove-w" type="number" min="1" step="10" inputmode="numeric" placeholder="가로 (mm)" aria-label="가로 (mm)">
+          <input id="new-alcove-d" type="number" min="1" step="10" inputmode="numeric" placeholder="깊이 (mm)" aria-label="깊이 (mm)">
+        </div>
+        <button id="add-alcove" class="add-btn" type="button">+ 추가</button>
+      </div>
+      <h3 class="list-title">냉장고장 목록</h3>
+      <ul id="alcoves" class="item-list" data-empty="아직 넣은 냉장고장이 없어요."></ul>
+    </section>
+    <section id="tab-route" class="sheet-tab" role="tabpanel" aria-labelledby="tab-btn-route" hidden>
+      <div class="add-form">
+        <p class="form-label">경로 유형</p>
+        <div class="type-chips" role="group" aria-label="경로 유형">
+          <button type="button" data-route-kind="door" aria-pressed="true">문</button>
+          <button type="button" data-route-kind="hall" aria-pressed="false">복도</button>
+          <button type="button" data-route-kind="corner" aria-pressed="false">꺾이는 길</button>
+        </div>
+        <label>경로 이름 <input id="new-route-name" type="text" placeholder="예: 현관문, 복도 등"></label>
+        <p id="new-route-label" class="form-label">문 규격</p>
+        <div class="pair">
+          <input id="new-route-a" type="number" min="1" step="10" inputmode="numeric" placeholder="폭 (mm)" aria-label="폭 (mm)">
+          <input id="new-route-b" type="number" min="1" step="10" inputmode="numeric" placeholder="높이 (mm, 선택)" aria-label="높이 (mm, 선택)">
+        </div>
+        <button id="add-route" class="add-btn" type="button">+ 추가</button>
+      </div>
+      <div id="scan-doors" class="row" hidden></div>
+      <h3 class="list-title">진입 경로</h3>
+      <p class="hint">현관에서 이 방까지 지나가는 순서대로예요.</p>
+      <ol id="route" class="item-list" data-empty="아직 넣은 길이 없어요. 비워 두면 들어오는 길은 판정하지 않아요."></ol>
+    </section>
+  </div>
+
+  <div id="item-panel" class="item-panel" hidden>
+    <div class="item-sheet" role="dialog" aria-modal="true" aria-labelledby="item-title">
+      <div class="item-sheet-head">
+        <h2 id="item-title"></h2>
+        <button id="item-close" class="icon-btn" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p class="hint">단위는 mm 예요.</p>
+      <div id="item-body"></div>
+    </div>
+  </div>
 </main>
 <script>
   // file:// 로 열면 브라우저가 모듈 읽기를 막아 화면이 움직이지 않는다 — 그때는 안내를 띄운다

@@ -7,7 +7,7 @@ import {
   initialPlacement, toPlacementJson, fromPlacementJson, checkPlacement, sizeFromVerdict, alcoveRects, validAlcoves, placeAtScan,
 } from "./placement-data.js";
 import { el, drawVerdictShapes, drawDoorSwings, renderResult, arNotes } from "./verdict-view.js";
-import { conclusion, items as friendlyItems, fixes, measures, plain, josa } from "./result-text.js";
+import { conclusion, keyFigure, items as friendlyItems, fixes, measures, plain, josa } from "./result-text.js";
 
 const SNAP = 10;
 const DRAFT_KEY = "arfit.room.draft";
@@ -133,7 +133,8 @@ function drawFridge(svg, [x0, y0, x1, y1]) {
   const { p, box } = fridge;
   const g = el("g", { class: "fridge" });
   const grad = el("linearGradient", { id: "fridge-panel", x1: 0, y1: 0, x2: 1, y2: 1 });
-  grad.append(el("stop", { offset: 0, "stop-color": "#3d5f9e" }), el("stop", { offset: 0.55, "stop-color": "#26396a" }), el("stop", { offset: 1, "stop-color": "#1a2a4d" }));
+  // 색은 tokens.css 의 --fridge-a/b/c — 테마를 바꾸면 평면도의 냉장고도 같이 바뀐다
+  grad.append(el("stop", { offset: 0, style: "stop-color: var(--fridge-a)" }), el("stop", { offset: 0.55, style: "stop-color: var(--fridge-b)" }), el("stop", { offset: 1, style: "stop-color: var(--fridge-c)" }));
   const defs = el("defs");
   defs.append(grad);
   g.append(defs);
@@ -777,24 +778,21 @@ async function loadCatalog() {
 }
 
 // 처음 화면이 비어 보이지 않게 — 사람이 도면과 대조한 모델부터 넷을 바로 고를 수 있게 둔다
-// 고른 모델은 네이비(결과 헤더·평면도의 냉장고와 같은 색), 나머지는 차례로 다른 패널 색
-const OTHER_PANELS = ["panel-beige", "panel-charcoal", "panel-sand"];
+// 고른 모델은 먹색(결과 머리·평면도의 냉장고와 같은 색)
 function renderQuickPicks() {
   const seen = new Set();
   const picks = [...catalog.items].sort((a, b) => b.human_checked - a.human_checked)
     .filter((it) => it.model && !seen.has(squash(it.model)) && seen.add(squash(it.model))).slice(0, 4);
-  // 카드는 냉장고 문 패널 색 — 고른 모델은 결과 화면 헤더와 평면도에서도 같은 색 (docs/design/소개영상)
-  let k = 0;
   $("quick-list").replaceChildren(...picks.map((it) => {
     const picked = fridge && squash(fridge.box.model) === squash(it.model);
-    const b = Object.assign(document.createElement("button"), { type: "button", className: `chip ${picked ? "panel-navy picked" : OTHER_PANELS[k++ % OTHER_PANELS.length]}` });
+    const b = Object.assign(document.createElement("button"), { type: "button", className: `chip${picked ? " picked" : ""}` });
     b.setAttribute("aria-pressed", !!picked);
     b.append(Object.assign(document.createElement("b"), { textContent: it.model }),
       Object.assign(document.createElement("small"), { textContent: it.maker || "" }));
     b.addEventListener("click", () => pickModel(it));
     return b;
   }));
-  // 고른 뒤에도 그대로 둔다 — 고른 모델이 네이비로 바뀌고, 다른 모델로 바로 바꿀 수 있게
+  // 고른 뒤에도 그대로 둔다 — 고른 모델이 먹색으로 바뀌고, 다른 모델로 바로 바꿀 수 있게
   $("quick").hidden = !catalog.fromDb || !picks.length;
 }
 
@@ -1066,17 +1064,31 @@ $("room-manual").addEventListener("click", () => {
   replaceState(newRoom());
 });
 
-// ── 단계 흐름 (#59 화면 시안): ① 모델 고르기 → ② 자리 정하기 → ③ 결과 ──
-let step = 1;
+// ── 흐름 — 모델부터(① 모델 → ② 자리 → ③ 결과) 또는 자리부터(① 자리 → ② 고르기 → ③ 결과) ──
+const PATHS = { model: ["home", "place", "result"], spot: ["spot", "fit", "result"] };
+const STEP_LABELS = { model: ["모델", "자리", "결과"], spot: ["자리", "고르기", "결과"] };
+let path = "model";
+let view = "home";
+const PANELS = ["search-panel", "add-panel", "room-panel"];
 
-function showStep(n) {
-  step = n;
-  for (const s of document.querySelectorAll(".step")) s.hidden = Number(s.dataset.step) !== n;
-  for (const li of document.querySelectorAll(".stepbar li")) li.classList.toggle("done", Number(li.dataset.step) <= n);
+function showView(name, nextPath = path) {
+  path = nextPath;
+  view = name;
+  for (const s of document.querySelectorAll(".step")) s.hidden = s.dataset.view !== name;
+  // 처음 화면은 어느 흐름에서도 첫 단계로 보인다
+  const n = name === "home" ? 1 : PATHS[path].indexOf(name) + 1;
+  [...$("stepbar").children].forEach((li, i) => {
+    li.classList.toggle("done", i < n);
+    li.classList.toggle("now", i === n - 1);
+    li.firstElementChild.textContent = STEP_LABELS[path][i];
+    if (i === n - 1) li.setAttribute("aria-current", "step");
+    else li.removeAttribute("aria-current");
+  });
   $("step-count").textContent = `${n} / 3`;
-  $("back").hidden = n === 1;
+  $("back").hidden = name === "home";
   // 평면도는 하나 — 자리 정하기와 결과 화면 사이를 옮겨 다닌다
-  $(n === 3 ? "plan-slot-result" : "plan-slot-place").append($("plan"));
+  const slot = { result: "plan-slot-result", place: "plan-slot-place" }[name];
+  if (slot) $(slot).append($("plan"));
   drawPlan();
   window.scrollTo({ top: 0 });
 }
@@ -1086,31 +1098,38 @@ function updateStepButtons() {
   $("to-result").disabled = !(fridge && judging.verdict);
 }
 
-// 휴대폰의 뒤로 가기(버튼·화면 가장자리 쓸기)가 페이지를 떠나지 않고 앞 단계로 가게 — 단계를 방문 기록에 쌓는다
-function goStep(n) {
-  if (n > step) history.pushState({ step: n }, "");
-  showStep(n);
+// 휴대폰의 뒤로 가기(버튼·화면 가장자리 쓸기)가 페이지를 떠나지 않고 앞 화면으로 가게 — 화면을 방문 기록에 쌓는다
+function goView(name, nextPath = path) {
+  if (name !== view) history.pushState({ view: name, path: nextPath }, "");
+  showView(name, nextPath);
 }
-history.replaceState({ step: 1 }, "");
+// 그 화면을 보여 줄 수 있는 상태인가 — 아니면 한 단계 앞으로
+function reachable(name) {
+  if (name === "result") return fridge && judging.verdict ? name : reachable("place");
+  if (name === "place") return fridge ? name : "home";
+  return name;
+}
+history.replaceState({ view: "home", path: "model" }, "");
 window.addEventListener("popstate", (e) => {
   closeItem();
-  for (const id of ["search-panel", "add-panel", "room-panel"]) $(id).hidden = true;
-  let n = Math.min(Math.max(Number(e.state?.step) || 1, 1), 3);
-  if (n === 3 && !judging.verdict) n = 2;
-  if (n >= 2 && !fridge) n = 1;
-  if (n !== step) showStep(n);
+  for (const id of PANELS) $(id).hidden = true;
+  const want = ["home", "place", "result"].includes(e.state?.view) ? e.state.view : "home";
+  const name = reachable(want);
+  const nextPath = e.state?.path in PATHS ? e.state.path : "model";
+  if (name !== view || nextPath !== path) showView(name, name === want ? nextPath : "model");
 });
 $("back").addEventListener("click", () => {
-  if (step > 1 && history.state?.step === step && !history.state.panel) history.back();
-  else showStep(Math.max(1, step - 1));
+  if (view !== "home" && history.state?.view === view && !history.state.panel) return history.back();
+  const i = PATHS[path].indexOf(view);
+  showView(i > 0 ? reachable(PATHS[path][i - 1]) : "home");
 });
 $("to-place").addEventListener("click", () => {
   if (!fridge) return;
-  goStep(2);
+  goView("place", "model");
   $("room-error").hidden = true;
   openPanel("room-panel");
 });
-$("to-result").addEventListener("click", () => fridge && judging.verdict && goStep(3));
+$("to-result").addEventListener("click", () => fridge && judging.verdict && goView("result"));
 // 전체 화면 패널 — 열면 닫기 버튼으로, 닫으면 열었던 버튼으로 초점을 돌려준다 (키보드·화면 낭독기)
 const openers = new Map();
 // 손가락으로 닫았을 때는 초점 테두리가 엉뚱한 곳에 뜨지 않게, 키보드로 닫았을 때만 돌려준다
@@ -1120,7 +1139,7 @@ document.addEventListener("pointerdown", () => { byKeyboard = false; }, true);
 function openPanel(id, focus) {
   openers.set(id, document.activeElement);
   // 패널도 방문 기록에 — 휴대폰 뒤로 가기가 단계를 건너뛰지 않고 패널만 닫는다
-  if ($(id).hidden) history.pushState({ step, panel: id }, "");
+  if ($(id).hidden) history.pushState({ view, path, panel: id }, "");
   $(id).hidden = false;
   $(id).scrollTop = 0;
   (focus ?? $(id).querySelector(".icon-btn"))?.focus({ preventScroll: true });
@@ -1161,7 +1180,7 @@ $("add-close").addEventListener("click", () => closePanel("add-panel"));
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("item-panel").hidden) return closeItem();
-  for (const id of ["search-panel", "add-panel", "room-panel"]) if (!$(id).hidden) return closePanel(id);
+  for (const id of PANELS) if (!$(id).hidden) return closePanel(id);
 });
 $("item-close").addEventListener("click", closeItem);
 $("item-panel").addEventListener("click", (e) => {
@@ -1250,7 +1269,7 @@ function renderProductCard() {
   text.append(Object.assign(document.createElement("small"), { textContent: [box.maker || "제조사 모름", doors ? `${doors}도어` : ""].filter(Boolean).join(" · ") }),
     Object.assign(document.createElement("strong"), { textContent: box.model }),
     Object.assign(document.createElement("span"), { className: "dims", textContent: `폭 ${box.w} · 높이 ${box.height ?? "모름"} · 깊이 ${box.d}mm` }));
-  const head = Object.assign(document.createElement("div"), { className: "product-head panel-navy" });
+  const head = Object.assign(document.createElement("div"), { className: "product-head" });
   head.append(icon, text);
   const lines = [];
   if (raw?.provenance?.source) lines.push(["ok", "제조사 설치 도면에서 문·여유 공간을 읽었어요"]);
@@ -1306,14 +1325,22 @@ function renderFriendly() {
   $("verdict-label").textContent = c.label.split(" — ")[0];
   $("verdict-sentence").textContent = c.sentence;
   $("verdict-sub").textContent = c.sub;
+  // 핵심 숫자 하나를 가장 크게 — "13°" (docs/11_브랜드.md)
+  const fig = keyFigure(v);
+  $("verdict-figure").hidden = !fig;
+  $("verdict-figure-value").textContent = fig?.value ?? "";
+  $("verdict-figure-caption").textContent = fig?.caption ?? "";
 
   // 문제부터 위로(실패 → 확인 → 통과). 문제가 있으면 통과한 것은 한 줄로 접는다 — 볼 것만 펼쳐 둔다
   const ORDER = { fail: 0, warn: 1, pass: 2 };
   const all = friendlyItems(v).sort((a, b) => ORDER[a.level] - ORDER[b.level]);
   const passed = all.filter((it) => it.level === "pass");
   const problems = all.filter((it) => it.level !== "pass");
-  $("verdict-score").replaceChildren(Object.assign(document.createElement("strong"), { textContent: passed.length }),
-    Object.assign(document.createElement("span"), { textContent: ` / ${all.length} 항목 통과` }));
+  // 항목 수만큼의 눈금 — 나쁜 것부터, 색과 길이로 (글자로도 "N / M 항목 통과")
+  const ticks = html("span", { className: "score-ticks" });
+  ticks.setAttribute("aria-hidden", "true");
+  ticks.append(...all.map((it) => html("i", { className: it.level })));
+  $("verdict-score").replaceChildren(html("strong", { textContent: passed.length }), html("span", { textContent: `/ ${all.length} 항목 통과` }), ticks);
   const itemLi = (it) => {
     const li = Object.assign(document.createElement("li"), { className: `item ${it.level}` });
     const d = document.createElement("details");
@@ -1470,7 +1497,7 @@ refresh();
 
 // 제품 목록을 받은 뒤, 저장해 둔 냉장고가 있으면 다시 놓는다.
 // 예전 임시 저장은 { file: "product_s836.json" } 모양이라 id 로 바꿔 읽는다
-showStep(1);
+showView("home");
 loadCatalog().then(async () => {
   const id = placementDraft?.id ?? placementDraft?.file?.replace(/^product_|\.json$/g, "");
   if (!id || !catalog.items.some((it) => it.id === id)) return;
@@ -1480,7 +1507,7 @@ loadCatalog().then(async () => {
     // 하던 것이 있으면 자리 정하기부터 — 모델 검색 칸에도 그 모델을
     if (fridge) {
       $("model-search").value = fridge.box.model;
-      goStep(2);
+      goView("place", "model");
     }
   } catch {}
 });
