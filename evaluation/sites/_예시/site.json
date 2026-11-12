@@ -4,5 +4,6 @@
  "model": "LG S836",
  "product": "examples/samples/product_s836.json",
  "tight": true,
- "photos": "이슈 #15 에 첨부 (저장소에 올리지 않음)"
+ "photos": "이슈 #15 에 첨부 (저장소에 올리지 않음)",
+ "knew_before_buying": "몰랐음"
 }
