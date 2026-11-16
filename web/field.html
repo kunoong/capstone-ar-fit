@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arfit 실측 기록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="icon" href="ar.svg">
+<link rel="stylesheet" href="field.css">
+</head>
+<body>
+<!-- 실측 20곳 기록 화면 (evaluation/README.md "실측 나가서 할 일"). 서버 없이 파일로 열어도 된다.
+     만드는 파일: <측정자>.json(evaluation/sites/_예시/건웅.json 모양 + spot_width), site.json -->
+<header class="top">
+  <h1>실측 기록 <small>냉장고 자리 하나에 15분쯤</small></h1>
+  <p class="hint">빈칸을 위에서부터 채우면 기록 파일이 만들어져요. 주소·사는 분 이름·연락처는 적지 않아요.</p>
+</header>
+
+<details id="plan-box" class="plan-box">
+  <summary><span>평면도 보기</span><span id="plan-status" class="plan-status"></span></summary>
+  <svg id="plan" viewBox="0 0 100 100" role="img" aria-label="위에서 본 평면도"></svg>
+  <p class="hint">위에서 본 모습이에요. 진한 상자가 냉장고, 화살표가 문이 보는 쪽이에요. <span id="plan-size"></span></p>
+</details>
+
+<main id="form">
+  <section>
+    <h2>1. 자리</h2>
+    <div class="row2">
+      <label class="field">자리 번호<input id="site" data-bind="site" placeholder="S01" autocomplete="off" autocapitalize="characters"><span class="hint">S01부터 S20까지 순서대로요.</span></label>
+      <label class="field">날짜<input id="date" type="date" data-bind="date"></label>
+    </div>
+    <fieldset class="field">
+      <legend>측정자</legend>
+      <div class="choices" id="measurer" data-radio="measurer">
+        <label><input type="radio" name="measurer" value="건웅">건웅</label>
+        <label><input type="radio" name="measurer" value="예건">예건</label>
+        <label><input type="radio" name="measurer" value="직접">직접 입력</label>
+      </div>
+      <input id="measurerOther" data-bind="measurerOther" placeholder="측정자 이름" hidden>
+      <span class="hint">두 사람이 각자 따로 재고, 각자 이 화면에서 기록해요.</span>
+    </fieldset>
+    <label class="field">자리 설명<input id="kind" data-bind="kind" placeholder="예: 집 주방"><span class="hint">어떤 곳인지만 짧게 적어요. 주소는 적지 않아요.</span></label>
+    <fieldset class="field">
+      <legend>빡빡한 자리인가요?</legend>
+      <div class="choices" id="tight" data-radio="tight">
+        <label><input type="radio" name="tight" value="yes">예</label>
+        <label><input type="radio" name="tight" value="no">아니요</label>
+      </div>
+      <span class="hint">냉장고 옆이나 앞 여유가 5cm 이하면 "예"예요.</span>
+    </fieldset>
+    <label class="field">냉장고 모델명<input id="model" data-bind="model" placeholder="예: LG M873GBB031" autocomplete="off" autocapitalize="characters"><span class="hint">문 안쪽이나 옆면 스티커 사진을 보고 적어요.</span></label>
+    <fieldset class="field">
+      <legend>살 때 알았나요?</legend>
+      <span class="hint">사는 분께 "문이 여기까지만 열린다는 걸 살 때 알았나요?" 하고 물어봐요. 두 측정자가 같은 답을 적어요.</span>
+      <div class="choices" id="knew" data-radio="knew">
+        <label><input type="radio" name="knew" value="알았음">알았음</label>
+        <label><input type="radio" name="knew" value="몰랐음">몰랐음</label>
+        <label><input type="radio" name="knew" value="기억 안 남">기억 안 남</label>
+        <label><input type="radio" name="knew" value="해당 없음">해당 없음</label>
+      </div>
+      <span class="hint">문이 모두 끝까지 열리면 "해당 없음"이에요.</span>
+    </fieldset>
+  </section>
+
+  <section>
+    <h2>2. 방</h2>
+    <p class="hint">좌표는 위에서 본 평면이고 단위는 mm예요. 냉장고 뒤 벽을 위쪽에 두면 편해요. <b>위쪽 벽이 y = 0, 왼쪽 벽이 x = 0</b>이고, 아래·오른쪽으로 갈수록 커져요.</p>
+    <fieldset class="field">
+      <legend>방 모양</legend>
+      <div class="choices" id="roomMode" data-radio="roomMode">
+        <label><input type="radio" name="roomMode" value="rect">직사각형</label>
+        <label><input type="radio" name="roomMode" value="poly">꺾인 방</label>
+      </div>
+    </fieldset>
+    <div id="room-rect" class="row2">
+      <label class="field">가로 (mm)<input id="W" type="number" inputmode="numeric" data-bind="W" placeholder="3200"><span class="hint">왼쪽 벽에서 오른쪽 벽까지</span></label>
+      <label class="field">세로 (mm)<input id="D" type="number" inputmode="numeric" data-bind="D" placeholder="2800"><span class="hint">위쪽 벽에서 아래쪽 벽까지</span></label>
+    </div>
+    <label id="room-poly" class="field" hidden>벽 꼭짓점<textarea id="points" data-bind="points" rows="6" placeholder="0,0&#10;3200,0&#10;3200,2800&#10;0,2800"></textarea><span class="hint">한 줄에 "x,y" 하나씩, 방을 한 바퀴 도는 순서로 적어요. 두 사람이 같은 꼭짓점에서 같은 방향으로 시작해야 비교돼요.</span></label>
+    <div class="row2">
+      <label class="field">천장 높이 (mm, 선택)<input id="ceiling" type="number" inputmode="numeric" data-bind="ceiling" placeholder="2400"><span class="hint">한 사람만 적으면 그 자리를 못 써요. 둘 다 재거나 둘 다 비워요.</span></label>
+      <fieldset class="field">
+        <legend>잰 방식</legend>
+        <div class="choices" id="method" data-radio="method">
+          <label><input type="radio" name="method" value="tape">줄자</label>
+          <label><input type="radio" name="method" value="scan">스캔</label>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 가구</h2>
+    <p class="hint">문이 닿을 수 있는 것만 넣어요(옆 벽장, 식탁, 기둥 같은 것). x, y는 가구의 왼쪽 위 모서리예요. 두 사람이 같은 이름을 써야 해요.</p>
+    <div id="furniture"></div>
+    <button type="button" id="add-furniture" class="ghost">+ 가구 추가</button>
+  </section>
+
+  <section>
+    <h2>4. 냉장고장</h2>
+    <fieldset class="field">
+      <legend>냉장고가 벽보다 뒤로 들어간 장 안에 있나요?</legend>
+      <div class="choices" id="hasAlcove" data-radio="hasAlcove">
+        <label><input type="radio" name="hasAlcove" value="no">없어요</label>
+        <label><input type="radio" name="hasAlcove" value="yes">있어요</label>
+      </div>
+    </fieldset>
+    <div id="alcove" hidden>
+      <fieldset class="field">
+        <legend>어느 벽 뒤로 들어갔나요?</legend>
+        <div class="choices" id="alcoveSide" data-radio="alcoveSide">
+          <label><input type="radio" name="alcoveSide" value="위쪽">위쪽</label>
+          <label><input type="radio" name="alcoveSide" value="아래쪽">아래쪽</label>
+          <label><input type="radio" name="alcoveSide" value="왼쪽">왼쪽</label>
+          <label><input type="radio" name="alcoveSide" value="오른쪽">오른쪽</label>
+          <label><input type="radio" name="alcoveSide" value="xy">좌표로</label>
+        </div>
+        <span class="hint">꺾인 방이면 "좌표로"를 골라 x, y, 폭, 깊이를 바로 적어요. 방 둘레에 붙어 있어야 해요.</span>
+      </fieldset>
+      <div id="alcove-side" class="row2">
+        <label class="field">벽을 따라 시작 (mm)<input id="alcovePos" type="number" inputmode="numeric" data-bind="alcovePos"><span class="hint">위·아래 벽이면 왼쪽 벽에서, 왼·오른 벽이면 위쪽 벽에서 장 시작까지</span></label>
+        <label class="field">안쪽 폭 (mm)<input id="alcoveWidth" type="number" inputmode="numeric" data-bind="alcoveWidth"></label>
+        <label class="field">들어간 깊이 (mm)<input id="alcoveDepth" type="number" inputmode="numeric" data-bind="alcoveDepth"><span class="hint">벽선에서 장 안쪽 벽까지</span></label>
+      </div>
+      <div id="alcove-xy" class="row2" hidden>
+        <label class="field">x<input id="alcoveX" type="number" inputmode="numeric" data-bind="alcoveX"></label>
+        <label class="field">y<input id="alcoveY" type="number" inputmode="numeric" data-bind="alcoveY"></label>
+        <label class="field">폭 (x 방향)<input id="alcoveW" type="number" inputmode="numeric" data-bind="alcoveW"></label>
+        <label class="field">깊이 (y 방향)<input id="alcoveD" type="number" inputmode="numeric" data-bind="alcoveD"></label>
+      </div>
+      <label class="field">위 장 아랫면 높이 (mm, 선택)<input id="alcoveTop" type="number" inputmode="numeric" data-bind="alcoveTop"><span class="hint">바닥에서 냉장고 위 장의 아랫면까지. 위가 트였으면 비워요.</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. 냉장고</h2>
+    <p class="hint">위에서 봤을 때 냉장고 <b>뒤쪽 왼쪽 모서리</b>의 좌표예요. 냉장고장 안에 들어가 있으면 음수일 수 있어요.</p>
+    <div class="row2">
+      <label class="field">x (mm)<input id="fx" type="number" inputmode="numeric" data-bind="fx"></label>
+      <label class="field">y (mm)<input id="fy" type="number" inputmode="numeric" data-bind="fy"></label>
+    </div>
+    <fieldset class="field">
+      <legend>문이 보는 쪽</legend>
+      <div class="choices dirs" id="rotation" data-radio="rotation">
+        <label><input type="radio" name="rotation" value="0"><span class="arrow" style="--r:0deg">↓</span>아래 (0)</label>
+        <label><input type="radio" name="rotation" value="90"><span class="arrow" style="--r:90deg">↓</span>왼쪽 (90)</label>
+        <label><input type="radio" name="rotation" value="180"><span class="arrow" style="--r:180deg">↓</span>위 (180)</label>
+        <label><input type="radio" name="rotation" value="270"><span class="arrow" style="--r:270deg">↓</span>오른쪽 (270)</label>
+      </div>
+      <span class="hint">평면도에서 냉장고 문이 어느 쪽을 보는지 골라요. 뒤 벽이 위쪽이면 "아래"예요.</span>
+    </fieldset>
+    <label class="field">자리 폭 (mm)<input id="spot" type="number" inputmode="numeric" data-bind="spot"><span class="hint">냉장고 왼쪽·오른쪽으로 가장 가까운 벽이나 가구 사이의 거리예요. 냉장고장 안이면 장의 안쪽 폭을 적어도 돼요.</span></label>
+    <button type="button" id="spot-from-alcove" class="ghost small" hidden>냉장고장 폭으로 채우기</button>
+    <div class="row2">
+      <label class="field">그림용 폭 (선택)<input id="boxW" type="number" inputmode="numeric" data-bind="boxW" placeholder="900"></label>
+      <label class="field">그림용 깊이 (선택)<input id="boxD" type="number" inputmode="numeric" data-bind="boxD" placeholder="700"></label>
+    </div>
+    <p class="hint">평면도에 그리는 크기일 뿐 기록에는 들어가지 않아요. 비우면 900×700으로 그려요(서버에 모델이 있으면 그 크기).</p>
+  </section>
+
+  <section>
+    <h2>6. 문과 서랍</h2>
+    <p class="hint">문마다 멈출 때까지 열어 봐요. 90도는 문을 본체 옆면과 직각으로 연 상태예요(아이폰 수준기를 문 면에 대 보면 돼요).</p>
+    <fieldset class="field">
+      <legend>문 개수</legend>
+      <div class="choices" id="doorCount" data-radio="doorCount">
+        <label><input type="radio" name="doorCount" value="1">1</label>
+        <label><input type="radio" name="doorCount" value="2">2</label>
+        <label><input type="radio" name="doorCount" value="3">3</label>
+        <label><input type="radio" name="doorCount" value="4">4</label>
+      </div>
+      <span class="hint">문 이름은 제품 기준이에요. 이름은 고쳐도 돼요.</span>
+    </fieldset>
+    <div id="doors"></div>
+    <h3>서랍</h3>
+    <p class="hint">문이 아니라 앞으로 빼는 서랍이 있을 때만 넣어요.</p>
+    <div id="drawers"></div>
+    <button type="button" id="add-drawer" class="ghost">+ 서랍 추가</button>
+  </section>
+
+  <section>
+    <h2>7. 메모</h2>
+    <label class="field">메모 (선택)<textarea id="note" data-bind="note" rows="3" placeholder="예: 왼쪽 문 손잡이가 옆벽장 모서리에 닿음"></textarea><span class="hint">사람·주소가 드러나는 말은 적지 않아요.</span></label>
+  </section>
+
+  <section class="out">
+    <h2>내보내기</h2>
+    <div id="summary" class="summary" role="status" aria-live="polite"></div>
+    <button type="button" id="export-measure" class="primary">측정 기록 내려받기</button>
+    <button type="button" id="export-site" class="primary alt">site.json 내려받기</button>
+    <div class="row2">
+      <button type="button" id="copy-measure" class="ghost">측정 기록 복사</button>
+      <button type="button" id="copy-site" class="ghost">site.json 복사</button>
+    </div>
+    <p id="out-msg" class="hint" role="status" aria-live="polite"></p>
+    <p class="hint">두 파일을 <code>evaluation/sites/자리번호/</code>에 넣어요. site.json은 한 사람 것만 넣으면 돼요. 사진은 저장소에 올리지 않고 #15 이슈에 첨부해요.</p>
+    <details class="preview"><summary>기록 미리 보기</summary><pre id="preview"></pre></details>
+    <button type="button" id="reset" class="ghost danger">새 자리 시작</button>
+    <p class="hint">적는 내용은 이 휴대폰에 자리·측정자별로 저장돼요. "새 자리 시작"은 화면만 비우고 저장된 초안은 남겨 둬요.</p>
+    <p id="draft-msg" class="hint" role="status"></p>
+    <button type="button" id="load-draft" class="ghost small" hidden>저장된 초안 불러오기</button>
+  </section>
+</main>
+<script src="field.js"></script>
+</body>
+</html>
