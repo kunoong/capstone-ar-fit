@@ -1,0 +1,6574 @@
+{
+ "note": "시뮬레이션 — 실측 아님. 제품 값은 사람 확인 전",
+ "measure_error": 10,
+ "cells": [
+  {
+   "W": 850,
+   "D": 600,
+   "top": null,
+   "counts": {
+    "pass": 9,
+    "warn": 1,
+    "fail": 20
+   },
+   "skipped": [],
+   "door_blocked": 1,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "본체": 5,
+    "설치 여유": 5,
+    "문 열림": 2
+   },
+   "protrude_min": 73,
+   "protrude_max": 353,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 125,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 73,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 198,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 353,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 850,
+   "D": 650,
+   "top": null,
+   "counts": {
+    "pass": 6,
+    "warn": 4,
+    "fail": 20
+   },
+   "skipped": [],
+   "door_blocked": 5,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 7,
+    "본체": 5,
+    "설치 여유": 5,
+    "서랍": 1
+   },
+   "protrude_min": 23,
+   "protrude_max": 303,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 75,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 23,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 61,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 148,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 61,
+     "door_blocked": true
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 71,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 303,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 141,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 850,
+   "D": 700,
+   "top": null,
+   "counts": {
+    "pass": 4,
+    "warn": 5,
+    "fail": 21
+   },
+   "skipped": [],
+   "door_blocked": 7,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 11,
+    "본체": 5,
+    "설치 여유": 5,
+    "서랍": 1
+   },
+   "protrude_min": -27,
+   "protrude_max": 253,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -27,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 11,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 25,
+     "door_blocked": true
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 21,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 11,
+     "door_blocked": true
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 21,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 253,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 98,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 91,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 850,
+   "D": 750,
+   "top": null,
+   "counts": {
+    "pass": 4,
+    "warn": 5,
+    "fail": 21
+   },
+   "skipped": [],
+   "door_blocked": 7,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 12,
+    "본체": 5,
+    "설치 여유": 5,
+    "서랍": 1
+   },
+   "protrude_min": -77,
+   "protrude_max": 203,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -77,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -39,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -25,
+     "door_blocked": true
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -29,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -39,
+     "door_blocked": true
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -29,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 203,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 48,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 41,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 850,
+   "D": 800,
+   "top": null,
+   "counts": {
+    "pass": 3,
+    "warn": 6,
+    "fail": 21
+   },
+   "skipped": [],
+   "door_blocked": 10,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 17,
+    "본체": 5,
+    "설치 여유": 5,
+    "서랍": 1
+   },
+   "protrude_min": -127,
+   "protrude_max": 153,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -127,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -75,
+     "door_blocked": true
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -79,
+     "door_blocked": true
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -79,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -79,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 153,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -2,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -9,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 900,
+   "D": 600,
+   "top": null,
+   "counts": {
+    "pass": 10,
+    "warn": 3,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 1,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "설치 여유": 4,
+    "본체": 1,
+    "문 열림": 2
+   },
+   "protrude_min": 73,
+   "protrude_max": 353,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 125,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 73,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 198,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 353,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 900,
+   "D": 650,
+   "top": null,
+   "counts": {
+    "pass": 9,
+    "warn": 4,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 2,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "설치 여유": 4,
+    "문 열림": 3,
+    "본체": 1
+   },
+   "protrude_min": 23,
+   "protrude_max": 303,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 75,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 23,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 303,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 148,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 141,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 900,
+   "D": 700,
+   "top": null,
+   "counts": {
+    "pass": 7,
+    "warn": 6,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 4,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 6,
+    "설치 여유": 4,
+    "본체": 1
+   },
+   "protrude_min": -27,
+   "protrude_max": 253,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 25,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -27,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 11,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 253,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 98,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 11,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 91,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 900,
+   "D": 750,
+   "top": null,
+   "counts": {
+    "pass": 5,
+    "warn": 8,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 6,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 10,
+    "설치 여유": 4,
+    "본체": 1
+   },
+   "protrude_min": -77,
+   "protrude_max": 203,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -77,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -39,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -25,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 203,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 48,
+     "door_blocked": true
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -29,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -39,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 41,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 900,
+   "D": 800,
+   "top": null,
+   "counts": {
+    "pass": 4,
+    "warn": 9,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "장 폭보다 넓음": 16,
+    "문 열림": 16,
+    "설치 여유": 4,
+    "본체": 1
+   },
+   "protrude_min": -127,
+   "protrude_max": 153,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -127,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -75,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 153,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -2,
+     "door_blocked": true
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -79,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -79,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -9,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 920,
+   "D": 600,
+   "top": null,
+   "counts": {
+    "pass": 13,
+    "warn": 0,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 1,
+   "reasons": {
+    "장 폭보다 넓음": 2,
+    "본체": 14,
+    "설치 여유": 15,
+    "문 열림": 2
+   },
+   "protrude_min": 73,
+   "protrude_max": 391,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 125,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 353,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 73,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 198,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 122,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 122,
+     "door_blocked": false
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 379,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 108,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 108,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 94,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 177,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 177,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 376,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 376,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 374,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 920,
+   "D": 650,
+   "top": null,
+   "counts": {
+    "pass": 12,
+    "warn": 1,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "장 폭보다 넓음": 2,
+    "문 열림": 16,
+    "본체": 14,
+    "설치 여유": 15,
+    "서랍": 1
+   },
+   "protrude_min": 23,
+   "protrude_max": 341,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 75,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 303,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 23,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 148,
+     "door_blocked": true
+    },
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 72,
+     "door_blocked": true
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 72,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 329,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 58,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 58,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 44,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 127,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 127,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 326,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 326,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 324,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 141,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 920,
+   "D": 700,
+   "top": null,
+   "counts": {
+    "pass": 12,
+    "warn": 1,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "장 폭보다 넓음": 2,
+    "문 열림": 22,
+    "본체": 14,
+    "설치 여유": 15,
+    "서랍": 1
+   },
+   "protrude_min": -27,
+   "protrude_max": 291,
+   "flush_10mm": 5,
+   "products": [
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 11,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 25,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 253,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -27,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 11,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 98,
+     "door_blocked": true
+    },
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 22,
+     "door_blocked": true
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 22,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 279,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 8,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 8,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -6,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 77,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 77,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 276,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 276,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 274,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 91,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 920,
+   "D": 750,
+   "top": null,
+   "counts": {
+    "pass": 10,
+    "warn": 3,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 11,
+   "reasons": {
+    "장 폭보다 넓음": 2,
+    "문 열림": 25,
+    "본체": 14,
+    "설치 여유": 15,
+    "서랍": 1
+   },
+   "protrude_min": -77,
+   "protrude_max": 241,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -25,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 203,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -77,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -39,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 48,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -39,
+     "door_blocked": true
+    },
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -28,
+     "door_blocked": true
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -28,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 229,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -42,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -42,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -56,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 27,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 27,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 226,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 226,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 224,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 41,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 920,
+   "D": 800,
+   "top": null,
+   "counts": {
+    "pass": 6,
+    "warn": 7,
+    "fail": 17
+   },
+   "skipped": [],
+   "door_blocked": 19,
+   "reasons": {
+    "장 폭보다 넓음": 2,
+    "문 열림": 48,
+    "본체": 14,
+    "설치 여유": 15,
+    "서랍": 1
+   },
+   "protrude_min": -127,
+   "protrude_max": 191,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 153,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "장에 안 들어감",
+     "protrude_mm": null,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -127,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -75,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -2,
+     "door_blocked": true
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -79,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -78,
+     "door_blocked": true
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -78,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 179,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -92,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -92,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -106,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -23,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -23,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 176,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 176,
+     "door_blocked": true
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 174,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -9,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 950,
+   "D": 600,
+   "top": null,
+   "counts": {
+    "pass": 18,
+    "warn": 1,
+    "fail": 11
+   },
+   "skipped": [],
+   "door_blocked": 1,
+   "reasons": {
+    "설치 여유": 12,
+    "문 열림": 2,
+    "본체": 11
+   },
+   "protrude_min": 73,
+   "protrude_max": 391,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 122,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 122,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 125,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 353,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 108,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 108,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 94,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 73,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 198,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 191,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 379,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 163,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 163,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 177,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 177,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 376,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 376,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 374,
+     "door_blocked": false
+    }
+   ]
+  },
+  {
+   "W": 950,
+   "D": 650,
+   "top": null,
+   "counts": {
+    "pass": 17,
+    "warn": 2,
+    "fail": 11
+   },
+   "skipped": [],
+   "door_blocked": 4,
+   "reasons": {
+    "문 열림": 8,
+    "설치 여유": 12,
+    "본체": 11
+   },
+   "protrude_min": 23,
+   "protrude_max": 341,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 72,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 72,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 75,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 303,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 58,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 58,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 23,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 148,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 44,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 141,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 329,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 113,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 113,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 127,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 127,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 326,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 326,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 324,
+     "door_blocked": false
+    }
+   ]
+  },
+  {
+   "W": 950,
+   "D": 700,
+   "top": null,
+   "counts": {
+    "pass": 14,
+    "warn": 1,
+    "fail": 15
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "문 열림": 23,
+    "본체": 11,
+    "설치 여유": 12
+   },
+   "protrude_min": -27,
+   "protrude_max": 291,
+   "flush_10mm": 5,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 22,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 22,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 11,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 25,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 253,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -27,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 11,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 98,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 279,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 8,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 8,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -6,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 63,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 63,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 77,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 77,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 276,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 276,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 274,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 91,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 950,
+   "D": 750,
+   "top": null,
+   "counts": {
+    "pass": 14,
+    "warn": 1,
+    "fail": 15
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "문 열림": 23,
+    "본체": 11,
+    "설치 여유": 12
+   },
+   "protrude_min": -77,
+   "protrude_max": 241,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -28,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -28,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -39,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -25,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 203,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -77,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -39,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 48,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 229,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -42,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -42,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -56,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 13,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 13,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 27,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 27,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 226,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 226,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 224,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 41,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 950,
+   "D": 800,
+   "top": null,
+   "counts": {
+    "pass": 8,
+    "warn": 7,
+    "fail": 15
+   },
+   "skipped": [],
+   "door_blocked": 19,
+   "reasons": {
+    "문 열림": 48,
+    "본체": 11,
+    "설치 여유": 12
+   },
+   "protrude_min": -127,
+   "protrude_max": 191,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -75,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 153,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -127,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -78,
+     "door_blocked": true
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -78,
+     "door_blocked": true
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 55,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -2,
+     "door_blocked": true
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -89,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 179,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -92,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -92,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -106,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -37,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -37,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -23,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -23,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 176,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 176,
+     "door_blocked": true
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 174,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -9,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 1000,
+   "D": 600,
+   "top": null,
+   "counts": {
+    "pass": 18,
+    "warn": 1,
+    "fail": 11
+   },
+   "skipped": [],
+   "door_blocked": 1,
+   "reasons": {
+    "문 열림": 2,
+    "설치 여유": 11
+   },
+   "protrude_min": 73,
+   "protrude_max": 391,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 122,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 122,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 125,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 353,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 108,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 108,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 94,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 255,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 99,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 73,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 198,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 111,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 121,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 191,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 379,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 391,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 163,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 163,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 177,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 177,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 376,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 376,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 374,
+     "door_blocked": false
+    }
+   ]
+  },
+  {
+   "W": 1000,
+   "D": 650,
+   "top": null,
+   "counts": {
+    "pass": 17,
+    "warn": 2,
+    "fail": 11
+   },
+   "skipped": [],
+   "door_blocked": 2,
+   "reasons": {
+    "문 열림": 6,
+    "설치 여유": 11
+   },
+   "protrude_min": 23,
+   "protrude_max": 341,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 72,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 72,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 75,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 303,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 58,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 58,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 205,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 49,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 23,
+     "door_blocked": false
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 148,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 61,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 71,
+     "door_blocked": false
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 44,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 141,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 329,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 341,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 113,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 113,
+     "door_blocked": false
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 127,
+     "door_blocked": false
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 127,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 326,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 326,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 324,
+     "door_blocked": false
+    }
+   ]
+  },
+  {
+   "W": 1000,
+   "D": 700,
+   "top": null,
+   "counts": {
+    "pass": 14,
+    "warn": 4,
+    "fail": 12
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "문 열림": 23,
+    "설치 여유": 11
+   },
+   "protrude_min": -27,
+   "protrude_max": 291,
+   "flush_10mm": 5,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 22,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 22,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 11,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 25,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 253,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 155,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -1,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -27,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 11,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 21,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 8,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 8,
+     "door_blocked": true
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": -6,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "경계",
+     "protrude_mm": 98,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 279,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 291,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 63,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 63,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 77,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 77,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 276,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 276,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 274,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 91,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 1000,
+   "D": 750,
+   "top": null,
+   "counts": {
+    "pass": 14,
+    "warn": 4,
+    "fail": 12
+   },
+   "skipped": [],
+   "door_blocked": 9,
+   "reasons": {
+    "문 열림": 23,
+    "설치 여유": 11
+   },
+   "protrude_min": -77,
+   "protrude_max": 241,
+   "flush_10mm": 0,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -28,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -28,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -39,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -25,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 203,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 105,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -51,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -77,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -39,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -29,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -42,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -42,
+     "door_blocked": true
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -56,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": 48,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 229,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 241,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 13,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 13,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 27,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 27,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 226,
+     "door_blocked": false
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 226,
+     "door_blocked": false
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 224,
+     "door_blocked": false
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": 41,
+     "door_blocked": true
+    }
+   ]
+  },
+  {
+   "W": 1000,
+   "D": 800,
+   "top": null,
+   "counts": {
+    "pass": 14,
+    "warn": 4,
+    "fail": 12
+   },
+   "skipped": [],
+   "door_blocked": 13,
+   "reasons": {
+    "문 열림": 35,
+    "설치 여유": 11
+   },
+   "protrude_min": -127,
+   "protrude_max": 191,
+   "flush_10mm": 2,
+   "products": [
+    {
+     "id": "D646GBB021",
+     "model": "D646GBB021",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -78,
+     "door_blocked": false
+    },
+    {
+     "id": "G646GBB341",
+     "model": "G646GBB341",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -78,
+     "door_blocked": false
+    },
+    {
+     "id": "Q405MEE133",
+     "model": "Q405MEE133",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -89,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F42F2X",
+     "model": "RK70F42F2X",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -75,
+     "door_blocked": false
+    },
+    {
+     "id": "RK70F49M1A",
+     "model": "RK70F49M1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 55,
+     "door_blocked": false
+    },
+    {
+     "id": "RK80F58B1A",
+     "model": "RK80F58B1A",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 153,
+     "door_blocked": false
+    },
+    {
+     "id": "RQ49DB9411AP",
+     "model": "RQ49DB9411AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": 55,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C7905AP",
+     "model": "RR40C7905AP",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "RR40C9981APG",
+     "model": "RR40C9981APG",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -101,
+     "door_blocked": false
+    },
+    {
+     "id": "X324SS7SK",
+     "model": "X324SS7SK",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Z135MEE123",
+     "model": "Z135MEE123",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -127,
+     "door_blocked": false
+    },
+    {
+     "id": "Z334GBB122",
+     "model": "Z334GBB122",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "Z386MEE221",
+     "model": "Z386MEE221",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -89,
+     "door_blocked": false
+    },
+    {
+     "id": "Z484GBB152",
+     "model": "Z484GBB152",
+     "level": "pass",
+     "overall": "들어감",
+     "protrude_mm": -79,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70F63M2A",
+     "model": "RM70F63M2A",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -92,
+     "door_blocked": true
+    },
+    {
+     "id": "RM80F64L2A",
+     "model": "RM80F64L2A",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -92,
+     "door_blocked": true
+    },
+    {
+     "id": "RM90H64P2W",
+     "model": "RM90H64P2W",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -106,
+     "door_blocked": true
+    },
+    {
+     "id": "Z330MEEF11",
+     "model": "Z330MEEF11",
+     "level": "warn",
+     "overall": "들어감 — 문 제한",
+     "protrude_mm": -2,
+     "door_blocked": true
+    },
+    {
+     "id": "M876GBB231",
+     "model": "M876GBB231",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 179,
+     "door_blocked": true
+    },
+    {
+     "id": "RM70F90M2D",
+     "model": "RM70F90M2D",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM70H91RMA",
+     "model": "RM70H91RMA",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RM80F91H1W",
+     "model": "RM80F91H1W",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 191,
+     "door_blocked": false
+    },
+    {
+     "id": "RP22C3111Z1",
+     "model": "RP22C3111Z1",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -37,
+     "door_blocked": true
+    },
+    {
+     "id": "RP22C3231Z3",
+     "model": "RP22C3231Z3",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -37,
+     "door_blocked": true
+    },
+    {
+     "id": "RS70F65Q2F",
+     "model": "RS70F65Q2F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -23,
+     "door_blocked": true
+    },
+    {
+     "id": "RS80F64J3F",
+     "model": "RS80F64J3F",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": -23,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DB5002CW",
+     "model": "RS84DB5002CW",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 176,
+     "door_blocked": true
+    },
+    {
+     "id": "RS84DG5202B4",
+     "model": "RS84DG5202B4",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 176,
+     "door_blocked": true
+    },
+    {
+     "id": "S836MDS002",
+     "model": "S836MDS002",
+     "level": "fail",
+     "overall": "안 들어감",
+     "protrude_mm": 174,
+     "door_blocked": true
+    },
+    {
+     "id": "Z509MEEF33",
+     "model": "Z509MEEF33",
+     "level": "fail",
+     "overall": "놓을 수는 있지만 쓸 수 없음",
+     "protrude_mm": -9,
+     "door_blocked": true
+    }
+   ]
+  }
+ ]
+}
