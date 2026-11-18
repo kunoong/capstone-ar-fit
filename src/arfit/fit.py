@@ -122,6 +122,15 @@ def _worst(checks: list[dict]) -> dict | None:
     return max(checks, key=lambda c: SEVERITY.index(c["outcome"]), default=None)
 
 
+def alcove_too_narrow(spot: dict, width: float, room_raw: dict) -> dict | None:
+    """자리가 냉장고장 안인데 제품 폭이 장 폭(여는 쪽)보다 넓으면 그 냉장고장, 아니면 None."""
+    for a in room_raw.get("alcoves") or []:
+        rx, ry, rw, rd = a["rect"]
+        if rx - SPOT_TOL <= spot["x"] <= rx + rw + SPOT_TOL and ry - SPOT_TOL <= spot["y"] <= ry + rd + SPOT_TOL:
+            return a if width > (rw if spot["rotation"] in (0, 180) else rd) else None
+    return None
+
+
 def fit_one(pid: str, product: dict, room_raw: dict, spot: dict) -> dict:
     """제품 하나를 자리에 놓아 판정한 결과 — 목록 카드 한 장에 쓸 만큼."""
     p = normalize(product)
@@ -133,6 +142,15 @@ def fit_one(pid: str, product: dict, room_raw: dict, spot: dict) -> dict:
     worst = _worst(checks)
     passed = sum(c["outcome"] == PASS for c in checks)
     level = LEVEL[worst["outcome"]] if worst else "pass"
+    overall, headline = verdict["overall"], HEADLINE.get(verdict["overall"], verdict["overall"])
+    reason = f"{worst['rule']}: {worst['detail']}" if worst and worst["outcome"] != PASS else f"{passed}개 항목 모두 통과"
+    narrow = alcove_too_narrow(spot, p.width, room_raw)
+    if narrow:
+        # place_at_spot 은 장보다 넓은 제품을 장 밖(방 안)에 놓는다 — 사람이 물은 건 "이 장에 들어가나"라 그 판정은 쓰지 않는다
+        span = narrow["rect"][2] if spot["rotation"] in (0, 180) else narrow["rect"][3]
+        level, overall = "fail", "안 들어감"
+        headline = f"{narrow.get('name') or '냉장고장'}보다 넓어서 들어가지 않아요"
+        reason = f"냉장고장 폭: 제품 폭 {p.width:g}mm 가 장 폭 {span:g}mm 보다 넓음"
     return {
         "id": pid,
         "maker": product.get("maker") or "",
@@ -140,10 +158,10 @@ def fit_one(pid: str, product: dict, room_raw: dict, spot: dict) -> dict:
         "size": verdict["meta"]["product_size"],
         "human_checked": (product.get("provenance") or {}).get("human_checked") is True,
         "level": level,
-        "overall": verdict["overall"],
-        "headline": HEADLINE.get(verdict["overall"], verdict["overall"]),
+        "overall": overall,
+        "headline": headline,
         # 가장 나쁜 항목의 이유(판정기 원문). 다 통과면 통과 수
-        "reason": f"{worst['rule']}: {worst['detail']}" if worst and worst["outcome"] != PASS else f"{passed}개 항목 모두 통과",
+        "reason": reason,
         "passed": passed,
         "total": len(checks),
         "placement": placement,

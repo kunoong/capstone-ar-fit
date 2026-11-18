@@ -100,6 +100,15 @@ def test_자리가_냉장고장_안이면_냉장고장_안에_놓는다():
     assert r.status_code == 200 and r.json()["products"]
 
 
+def test_냉장고장보다_넓은_제품은_장_앞에_놓아_통과시키지_않고_안_들어감():
+    # 폭 850 장 — 폭 900 넘는 제품을 장 앞(방 안)에 놓고 "들어감"을 내면 사람이 물은 것과 다른 답이 된다
+    room = dict(KITCHEN, alcoves=[{"name": "냉장고장", "rect": [1000, -700, 850, 700]}])
+    products = fit(room, {"x": 1425, "y": -700, "rotation": 0}).json()["products"]
+    wide = [p for p in products if p["size"]["width"] > 850]
+    assert wide and all(p["level"] == "fail" and p["overall"] == "안 들어감" and "넓어서" in p["headline"] for p in wide)
+    assert any(p["level"] != "fail" for p in products if p["size"]["width"] <= 850)
+
+
 @pytest.mark.parametrize("spot, word", [
     (None, "spot"),
     ({"x": 1600}, "spot.y"),
