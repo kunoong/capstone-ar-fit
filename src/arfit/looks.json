@@ -1,0 +1,413 @@
+{
+ "_about": "AR 냉장고 겉모습 (#84). 색은 삼성 공식 색칩·LG 정면 사진에서 2026-11-23 조사. front 는 사진으로 본 앞면 칸 [문 개수, 높이 비율] (위에서부터)",
+ "models": {
+  "RK70F42F2X": {
+   "maker": "삼성",
+   "color": "새틴 화이트",
+   "rgb": "#FBFBFB",
+   "finish": "matte",
+   "handle": "hidden",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/kimchi-stand-rk70f42f2x-d2c-subscribe2-D2C-7/RK70F42F2X/"
+  },
+  "RK70F49M1A": {
+   "maker": "삼성",
+   "color": "코타 화이트",
+   "rgb": "#D0D3D4",
+   "finish": "matte",
+   "handle": "hidden",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/kimchi-stand-rk70f49m1a-d2c-subscribe2-d2c/RK70F49M1A/"
+  },
+  "RK80F58B1A": {
+   "maker": "삼성",
+   "color": "코타 화이트",
+   "rgb": "#D0D3D4",
+   "finish": "matte",
+   "handle": "hidden",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RK80F58B1ASET1-subscribe2-d2c/RK80F58B1ASET1/",
+   "note": "판매 코드는 RK80F58B1ASET1(김치통 포함 구성)"
+  },
+  "RM70F63M2A": {
+   "maker": "삼성",
+   "color": "코타 화이트",
+   "rgb": "#D0D3D4",
+   "finish": "matte",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/french-door-rm70f63m2a-d2c-N1-subscribe2-d2c/RM70F63M2A/",
+   "note": "왼쪽 위 문에 들여다보는 창(푸드 쇼케이스)"
+  },
+  "RM70F90M2D": {
+   "maker": "삼성",
+   "color": "에센셜 다크 메탈",
+   "rgb": "#5C5D61",
+   "finish": "metal",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/refrigerators/french-door-rm70f90m2d-d2c/RM70F90M2D/",
+   "note": "색 값은 색칩 이미지에서 뽑음. 같은 모델에 다른 색 있음(클린 화이트, 새틴 화이트 등)"
+  },
+  "RM70H91RMA": {
+   "maker": "삼성",
+   "color": "코타 화이트",
+   "rgb": "#D0D3D4",
+   "finish": "matte",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RM70H91RMA-subscribe2-d2c/RM70H91RMA/",
+   "note": "다른 색 있음(새틴 화이트+새틴 베이지)"
+  },
+  "RM80F64L2A": {
+   "maker": "삼성",
+   "color": "코타 화이트",
+   "rgb": "#D0D3D4",
+   "finish": "matte",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RM80F64L2A-subscribe2-d2c/RM80F64L2A/",
+   "note": "왼쪽 위 문에 들여다보는 창(푸드 쇼케이스)"
+  },
+  "RM80F91H1W": {
+   "maker": "삼성",
+   "color": "클린 화이트",
+   "rgb": "#EAEAEA",
+   "finish": "glass",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RM80F91H1W-subscribe2-d2c/RM80F91H1W/",
+   "note": "색 값은 색칩 이미지에서 뽑음. 왼쪽 위 문에 들여다보는 창"
+  },
+  "RM90H64P2W": {
+   "maker": "삼성",
+   "color": "클린 화이트",
+   "rgb": "#EAEAEA",
+   "finish": "glass",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RM90H64P2W-subscribe2-d2c/RM90H64P2W/",
+   "note": "색 값은 색칩 이미지에서 뽑음. 오른쪽 위 문에 화면(패밀리허브)"
+  },
+  "RP22C3231Z3": {
+   "maker": "삼성",
+   "color": "파인 실버",
+   "rgb": "#C0C0C0",
+   "finish": "metal",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RP22C3231Z3-subscribe2-d2c/RP22C3231Z3/",
+   "note": "뚜껑형 김치냉장고"
+  },
+  "RQ49DB9411AP": {
+   "maker": "삼성",
+   "color": "패널 선택형",
+   "rgb": "#E9E9E8",
+   "finish": "matte",
+   "handle": "hidden",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.samsung.com/sec/kimchi-refrigerators/kimchi-stand-rq49db9411ap-d2c/RQ49DB9411AP/",
+   "note": "패널을 따로 고르는 모델. 색 값은 대표 사진(흰색)에서 뽑음"
+  },
+  "RR40C7905AP": {
+   "maker": "삼성",
+   "color": "패널 선택형",
+   "rgb": "#EDEDED",
+   "finish": "matte",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/refrigerators/one-door-rr40c7805ap-d2c/RR40C7905AP/",
+   "note": "패널을 따로 고르는 모델. 색 값은 대표 사진(흰색)에서 뽑음"
+  },
+  "RR40C9981APG": {
+   "maker": "삼성",
+   "color": "패널 선택형",
+   "rgb": "#B6AFAA",
+   "finish": "matte",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/refrigerators/one-door-rr40c9981apg-d2c/RR40C9981APG/",
+   "note": "패널을 따로 고르는 모델. 대표 사진은 세로 줄무늬 베이지 패널"
+  },
+  "RS70F65Q2F": {
+   "maker": "삼성",
+   "color": "젠틀블랙",
+   "rgb": "#4B4F54",
+   "finish": "metal",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/side-by-side-rs70f65q2f-d2c-subscribe2-d2c/RS70F65Q2F/",
+   "note": "사진에서는 더 어둡게 보임(#3C3D43)"
+  },
+  "RS80F64J3F": {
+   "maker": "삼성",
+   "color": "젠틀블랙",
+   "rgb": "#4B4F54",
+   "finish": "metal",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/side-by-side-rs80f64j3f-d2c-subscribe2-d2c/RS80F64J3F/",
+   "note": "왼쪽 문에 정수기 디스펜서. 사진에서는 더 어둡게 보임(#2E2F34)"
+  },
+  "RS84DB5002CW": {
+   "maker": "삼성",
+   "color": "코타 PCM 화이트",
+   "rgb": "#D0D3D4",
+   "finish": "matte",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RS84DB5002CW-subscribe2-d2c/RS84DB5002CW/"
+  },
+  "RS84DG5202B4": {
+   "maker": "삼성",
+   "color": "젠틀블랙",
+   "rgb": "#4B4F54",
+   "finish": "metal",
+   "handle": "hidden",
+   "source": "https://www.samsung.com/sec/ai-subs-kitchen/RS84DG5202B4-subscribe2-d2c/RS84DG5202B4/",
+   "note": "사진에서는 더 어둡게 보임(#2A2B30)"
+  },
+  "D646GBB021": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F2EEE9",
+   "finish": "glass",
+   "handle": "pocket",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/refrigerators/d646gbb021",
+   "note": "색 값은 정면 사진에서 뽑음"
+  },
+  "G646GBB341": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F0ECE7",
+   "finish": "glass",
+   "handle": "pocket",
+   "source": "https://www.lge.co.kr/product/refrigerators/g646gbb341",
+   "note": "색 값은 정면 사진에서 뽑음. 오른쪽 위 문에 들여다보는 검은 창(노크온)"
+  },
+  "M876GBB231": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F2EEE9",
+   "finish": "glass",
+   "handle": "bar",
+   "source": "https://www.lge.co.kr/product/refrigerators/m876gbb231",
+   "note": "색 값은 정면 사진에서 뽑음. 아래 문 색 이름은 '베이지'(사진상 위와 같은 색)"
+  },
+  "Q405MEE133": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#EAE6E3",
+   "finish": "metal",
+   "handle": "bar",
+   "front": [
+    [
+     1,
+     0.62
+    ],
+    [
+     1,
+     0.38
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/refrigerators/q405mee133",
+   "note": "색 값은 정면 사진에서 뽑음"
+  },
+  "S836MDS002": {
+   "maker": "LG",
+   "color": "다크 그라파이트",
+   "rgb": "#7B7D81",
+   "finish": "metal",
+   "handle": "bar",
+   "source": "https://www.lge.co.kr/product/refrigerators/s836mds002",
+   "note": "색 값은 정면 사진에서 뽑음"
+  },
+  "X324SS7SK": {
+   "maker": "LG",
+   "color": "오브제컬렉션 실버",
+   "rgb": "#C7C9C9",
+   "finish": "steel",
+   "handle": "pocket",
+   "source": "https://www.lge.co.kr/product/convertible-refrigerators/x324ss7sk",
+   "note": "색 값은 정면 사진에서 뽑음. 스테인리스 결이 있어 사진 가운데가 밝게 나옴"
+  },
+  "Z135MEE123": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#E1D9D4",
+   "finish": "matte",
+   "handle": "none",
+   "source": "https://www.lge.co.kr/product/kimchi-refrigerators/z135mee123",
+   "note": "색 값은 정면 사진에서 뽑음. 뚜껑형 김치냉장고"
+  },
+  "Z330MEEF11": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#EDE9E6",
+   "finish": "metal",
+   "handle": "bar",
+   "front": [
+    [
+     1,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/kimchi-refrigerators/z330meef11",
+   "note": "색 값은 정면 사진에서 뽑음. 아래 문 색 이름은 '베이지'(사진상 위와 같은 색)"
+  },
+  "Z334GBB122": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F1EDE9",
+   "finish": "glass",
+   "handle": "bar",
+   "front": [
+    [
+     1,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/kimchi-refrigerators/z334gbb122",
+   "note": "색 값은 정면 사진에서 뽑음. 아래 문 색 이름은 '베이지'(사진상 위와 같은 색)"
+  },
+  "Z386MEE221": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F1EDE9",
+   "finish": "metal",
+   "handle": "bar",
+   "front": [
+    [
+     1,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/kimchi-refrigerators/z386mee221",
+   "note": "색 값은 정면 사진에서 뽑음"
+  },
+  "Z484GBB152": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F1EDE9",
+   "finish": "glass",
+   "handle": "bar",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/kimchi-refrigerators/z484gbb152",
+   "note": "색 값은 정면 사진에서 뽑음. 아래 문 색 이름은 '베이지'(사진상 위와 같은 색)"
+  },
+  "Z509MEEF33": {
+   "maker": "LG",
+   "color": "오브제컬렉션 베이지",
+   "rgb": "#F2EEEB",
+   "finish": "metal",
+   "handle": "bar",
+   "front": [
+    [
+     2,
+     0.5
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "source": "https://www.lge.co.kr/product/kimchi-refrigerators/z509meef33",
+   "note": "색 값은 정면 사진에서 뽑음. 아래 문 색 이름은 '베이지'(사진상 위와 같은 색)"
+  }
+ }
+}
