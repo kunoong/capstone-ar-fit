@@ -1,0 +1,93 @@
+/* 실측 기록 화면 — style.css 와 같은 색·글꼴, 휴대폰(390px) 기준 한 줄 */
+:root {
+  --bg: #fafaf8; --fg: #1a1d1f; --muted: #5c6166; --line: #d8d8d2; --card: #fff;
+  --accent: #1f5fae; --accent-bg: #e6effa;
+  --warn: #ad5317; --warn-bg: #fcefe6;
+  --fail: #7f1d1d; --fail-bg: #f9e7e7;
+  --room: #f0f0ec; --obstacle: #c9c9c4; --body: #1a1d1f; --wall: #4a4d52; --obstacle-line: #9a9ea3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --fg: #ececea; --muted: #a0a5aa; --line: #34383d; --card: #1d2024;
+    --accent: #7db2f2; --accent-bg: #1b2a3d;
+    --warn: #f5ba26; --warn-bg: #3a2f10;
+    --fail: #f0606a; --fail-bg: #3e1d1b;
+    --room: #23262a; --obstacle: #4a4d52; --body: #ececea; --wall: #9a9ea3; --obstacle-line: #6b6f75;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a; --fg: #ececea; --muted: #a0a5aa; --line: #34383d; --card: #1d2024;
+  --accent: #7db2f2; --accent-bg: #1b2a3d; --warn: #f5ba26; --warn-bg: #3a2f10; --fail: #f0606a; --fail-bg: #3e1d1b;
+  --room: #23262a; --obstacle: #4a4d52; --body: #ececea; --wall: #9a9ea3; --obstacle-line: #6b6f75;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto; max-width: 560px; background: var(--bg); color: var(--fg);
+  font: 16px/1.5 "Pretendard", system-ui, "Malgun Gothic", sans-serif; font-variant-numeric: tabular-nums;
+}
+.top { padding: 16px 16px 8px; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+h1 small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+h3 { margin: 16px 0 4px; font-size: 16px; }
+main { padding: 0 16px 48px; display: grid; gap: 16px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.hint { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin: 2px 0 0; }
+.field { display: block; margin: 12px 0 0; border: 0; padding: 0; min-width: 0; font-weight: 600; font-size: 15px; }
+fieldset.field legend { padding: 0; font-weight: 600; }
+input, textarea, select {
+  display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 400; font-size: 16px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+input[type="radio"] { display: inline; width: auto; margin: 0 6px 0 0; }
+textarea { resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.choices label {
+  display: flex; align-items: center; flex: 1 1 auto; min-height: 48px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 500; cursor: pointer;
+}
+.choices label:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+.choices.big label { flex: 1 1 100%; min-height: 52px; font-size: 17px; }
+.dirs .arrow { display: inline-block; transform: rotate(var(--r)); font-weight: 700; margin-right: 6px; }
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+.item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+.item .field { margin-top: 8px; }
+button { font: inherit; cursor: pointer; border-radius: 10px; }
+.ghost { margin-top: 12px; width: 100%; min-height: 44px; border: 1px dashed var(--line); background: none; color: var(--fg); }
+.ghost.small { width: auto; padding: 6px 12px; min-height: 36px; border-style: solid; font-size: 14px; }
+.ghost.danger { color: var(--fail); border-color: var(--fail); border-style: solid; }
+.remove { border: 1px solid var(--line); background: none; color: var(--muted); padding: 4px 10px; font-size: 14px; }
+.primary { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: 0; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 17px; }
+.primary.alt { background: var(--fg); }
+.err { display: block; color: var(--fail); font-size: 13px; font-weight: 600; margin-top: 4px; }
+.warn-msg { display: block; color: var(--warn); font-size: 13px; font-weight: 600; margin-top: 4px; }
+.has-err input:not([type="radio"]), .has-err textarea, .has-err select, input.has-err, textarea.has-err { border-color: var(--fail); background: var(--fail-bg); }
+.has-err .choices label { border-color: var(--fail); }
+.summary:empty { display: none; }
+.summary { border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.summary.bad { background: var(--fail-bg); color: var(--fail); }
+.summary.ok { background: var(--accent-bg); color: var(--accent); }
+.summary ul { margin: 4px 0 0; padding-left: 18px; }
+.summary .w { color: var(--warn); }
+code { font-size: 13px; }
+.preview pre { overflow-x: auto; font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 320px; }
+
+/* 평면도: 위에 붙어 있어 아래 칸을 채우면서 바로 본다 */
+.plan-box { position: sticky; top: 0; z-index: 5; margin: 0 16px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.plan-box summary { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.plan-status { font-weight: 500; font-size: 13px; color: var(--muted); }
+.plan-status.bad { color: var(--fail); }
+.plan-box svg { display: block; width: 100%; max-height: 30vh; background: var(--bg); border-radius: 8px; }
+.plan-box > .hint { padding-bottom: 8px; font-size: 12px; }
+svg .room { fill: var(--room); stroke: var(--wall); }
+svg .alcove { fill: var(--room); stroke: var(--wall); stroke-dasharray: 30 20; }
+svg .obstacle { fill: var(--obstacle); stroke: var(--obstacle-line); }
+svg .obstacle.float { fill-opacity: .45; stroke-dasharray: 20 14; }
+svg .fridge { fill: var(--body); fill-opacity: .85; }
+svg .fridge.out { fill: var(--fail); }
+svg .arrow { stroke: var(--accent); fill: var(--accent); }
+svg text { fill: var(--fg); font-family: "Pretendard", system-ui, sans-serif; }
+svg .axis { fill: var(--muted); }
