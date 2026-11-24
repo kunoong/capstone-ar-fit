@@ -36,3 +36,17 @@ def test_door_limit_counts_as_failure_with_door_reason():
     assert wo.level("들어감 — 문 제한") == "실패"
     v = {"checks": [{"rule": "문 열림 — 왼쪽", "outcome": "제한"}, {"rule": "본체", "outcome": "통과"}]}
     assert wo.reasons(v) == ["문"]
+
+
+def test_width_only_skip_flag_excludes_site(tmp_path):
+    import json
+    import shutil
+    src = REPO / "evaluation" / "sites" / "_예시"
+    dst = tmp_path / "_예시"
+    shutil.copytree(src, dst)
+    site = json.loads((dst / "site.json").read_text(encoding="utf-8"))
+    site["width_only_skip"] = "냉장고장 하나에 두 대 나란히"
+    (dst / "site.json").write_text(json.dumps(site, ensure_ascii=False), encoding="utf-8")
+    res = wo.run(tmp_path, REPO / "extraction" / "products", with_example=True, limit=1)
+    assert res["sites"] == []
+    assert any("두 대 나란히" in r for s in res["skipped"] for r in s["이유"])
