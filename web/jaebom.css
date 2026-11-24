@@ -266,6 +266,8 @@ svg .spot-arrow { fill: var(--fg); }
 .fit-badge { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: var(--r-pill); background: var(--v-bg); color: var(--v); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .fit-badge i { font-style: normal; }
 .fit-reason { font-size: 14px; line-height: 1.45; }
+.fit-protrude { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fit-protrude.out { color: var(--warn); font-weight: 600; }
 .fit-foot { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-family: var(--font-num); }
 .fit-card.skeleton { min-height: 112px; border: 0; box-shadow: none;
   background: linear-gradient(100deg, var(--field) 35%, color-mix(in srgb, var(--field) 55%, var(--card)) 50%, var(--field) 65%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }

@@ -131,6 +131,30 @@ def alcove_too_narrow(spot: dict, width: float, room_raw: dict) -> dict | None:
     return None
 
 
+def alcove_protrusion(spot: dict, placement: dict, width: float, depth: float, room_raw: dict) -> float | None:
+    """자리가 냉장고장 안이면, 놓인 제품의 앞면이 장 입구(방 벽선)보다 얼마나 앞으로 나오는지(mm, + 면 장 밖으로 나옴).
+    냉장고장 자리가 아니면 None. 장 깊이가 560 인데 제품 깊이가 700 이면 판정은 "통과"여도 14cm 가 장 밖으로 나온다(#81 리뷰)."""
+    for a in room_raw.get("alcoves") or []:
+        rx, ry, rw, rd = a["rect"]
+        if not (rx - SPOT_TOL <= spot["x"] <= rx + rw + SPOT_TOL and ry - SPOT_TOL <= spot["y"] <= ry + rd + SPOT_TOL):
+            continue
+        x0, y0, x1, y1 = _footprint(placement["x"], placement["y"], placement["rotation"], width, depth)
+        xs = [p[0] for p in room_raw["walls"]]
+        ys = [p[1] for p in room_raw["walls"]]
+        rot = placement["rotation"]
+        # 장이 방의 어느 벽 뒤에 붙었나에 따라 입구 선이 정해진다. 제품 앞면이 그 입구를 향할 때만 잰다
+        if ry + rd <= min(ys) + ALCOVE_GAP and rot == 0:
+            return round(y1 - (ry + rd), 1)
+        if ry >= max(ys) - ALCOVE_GAP and rot == 180:
+            return round(ry - y0, 1)
+        if rx + rw <= min(xs) + ALCOVE_GAP and rot == 270:
+            return round(x1 - (rx + rw), 1)
+        if rx >= max(xs) - ALCOVE_GAP and rot == 90:
+            return round(rx - x0, 1)
+        return None
+    return None
+
+
 def fit_one(pid: str, product: dict, room_raw: dict, spot: dict) -> dict:
     """제품 하나를 자리에 놓아 판정한 결과 — 목록 카드 한 장에 쓸 만큼."""
     p = normalize(product)
@@ -165,6 +189,8 @@ def fit_one(pid: str, product: dict, room_raw: dict, spot: dict) -> dict:
         "passed": passed,
         "total": len(checks),
         "placement": placement,
+        # 냉장고장 자리면 앞면이 장 입구보다 나오는 길이(mm, + 면 밖으로). 장보다 넓어 못 들어가면 의미가 없어 None
+        "protrude_mm": None if narrow else alcove_protrusion(spot, placement, p.width, p.depth_total, room_raw),
         # 화면이 결과 화면과 같은 말로 풀어 쓰도록 — 도형은 뺀 항목과 문 각도
         "checks": checks,
         "angles": verdict["meta"]["achievable_angles"],

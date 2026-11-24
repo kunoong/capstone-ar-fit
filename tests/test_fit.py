@@ -46,7 +46,9 @@ def test_예시_주방의_자리에_모든_제품을_놓아_본다(library_db):
     r = fit()
     assert r.status_code == 200, r.text
     body = r.json()
-    assert len(body["products"]) + len(body["skipped"]) == library_db.count() == 32
+    # DB 에는 샘플 두 개 + 실제 판매 모델 30개가 있지만, /fit 은 샘플을 뺀다(#81 리뷰)
+    assert library_db.count() == 32
+    assert len(body["products"]) + len(body["skipped"]) == 30
     assert sum(body["counts"].values()) == len(body["products"])
     # 식탁이 앞에 있는 자리라 되는 것과 안 되는 것이 섞여 나온다
     assert len({p["level"] for p in body["products"]}) >= 2
@@ -131,8 +133,31 @@ def test_방이_잘못되면_400_과_이유():
 def test_ids_를_주면_그_제품만_보고_결과는_전체에서_본_것과_같다():
     # 화면은 몇 개씩 나눠 물어 목록을 차례로 채운다 — 나눠 물어도 같은 답이어야 한다
     whole = {p["id"]: p for p in fit().json()["products"]}
-    r = client.post("/fit", json={"room": KITCHEN, "spot": SPOT, "ids": ["s836", "rm70f90", "없는것"]})
+    pick = sorted(whole)[:2]
+    r = client.post("/fit", json={"room": KITCHEN, "spot": SPOT, "ids": [*pick, "없는것"]})
     assert r.status_code == 200
     part = r.json()["products"]
-    assert sorted(p["id"] for p in part) == ["rm70f90", "s836"]
+    assert sorted(p["id"] for p in part) == pick
     assert all(p == whole[p["id"]] for p in part)
+
+
+def test_샘플_제품은_목록에서_뺀다():
+    # 샘플 rm70f90·s836 은 실제 RM70F90M2D·S836MDS002 의 옛 값 — rm70f90 은 높이 1830 으로 판정돼 틀린 "들어감"이 날 수 있다
+    ids = {p["id"] for p in fit().json()["products"]}
+    assert not ids & {"s836", "rm70f90"}
+    r = client.post("/fit", json={"room": KITCHEN, "spot": SPOT, "ids": ["s836", "rm70f90"]})
+    assert r.status_code == 200 and r.json()["products"] == []
+
+
+def test_냉장고장_자리면_장_밖으로_나오는_길이를_준다():
+    # 깊이 560 장(위쪽 벽 뒤) — 깊이 560 넘는 제품은 앞면이 장 입구(y=0)보다 나온다
+    room = dict(KITCHEN, alcoves=[{"name": "냉장고장", "rect": [1000, -560, 1230, 560], "top": 1935}])
+    products = fit(room, {"x": 1615, "y": -560, "rotation": 0}).json()["products"]
+    inside = [p for p in products if p["overall"] != "안 들어감" or "넓어서" not in p["headline"]]
+    assert inside and all(p["protrude_mm"] is not None for p in inside)
+    for p in inside:
+        front = p["placement"]["y"] + p["size"]["depth"]
+        assert p["protrude_mm"] == round(front - 0, 1)
+    assert any(p["protrude_mm"] > 50 for p in inside)
+    # 냉장고장이 아닌 자리는 None
+    assert all(p["protrude_mm"] is None for p in fit().json()["products"])

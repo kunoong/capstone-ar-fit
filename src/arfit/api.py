@@ -34,10 +34,17 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
+from . import scan as scan_mod
 from .fit import SpotError, fit_all
 from .judge import judge
-from . import scan as scan_mod
-from .productdb import DEFAULT_PATH, AlreadyExists, ProductDB, check_product, make_id
+from .productdb import (
+    DEFAULT_PATH,
+    SAMPLES,
+    AlreadyExists,
+    ProductDB,
+    check_product,
+    make_id,
+)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -233,7 +240,10 @@ def post_fit(req: FitRequest, db: ProductDB = Depends(get_db)):
     순서는 통과 → 확인 → 실패, 같은 등급 안에서는 모델명 순. 자리가 잘못되면 422, 방이 잘못되면 400.
     ids 를 주면 그 제품만 본다.
     아무것도 저장하지 않는다."""
-    ids = [s["id"] for s in db.search()]
+    # 샘플(examples/samples: s836, rm70f90)은 실제 판매 모델과 같은 냉장고의 옛 값이라 목록에서 뺀다 — rm70f90 은 높이를
+    # 제품 페이지 값(1853) 없이 도면 값(1830)으로 판정해, 위 장 1840 같은 자리에서 틀린 "들어감"이 나올 수 있다 (#81 리뷰)
+    samples = {f.stem.removeprefix("product_") for f in SAMPLES.glob("product_*.json")}
+    ids = [s["id"] for s in db.search() if s["id"] not in samples]
     if req.ids is not None:
         want = set(req.ids)
         ids = [i for i in ids if i in want]       # 없는 id 는 그냥 빠진다

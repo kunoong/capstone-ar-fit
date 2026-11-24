@@ -1342,7 +1342,9 @@ async function runFit() {
     if (catalog.loading) await catalogReady;
     if (seq !== fitting.seq) return;
     if (!catalog.fromDb) throw new Error("모델 목록을 받지 못해서 찾을 수 없어요. 잠시 뒤 다시 해 주세요.");
-    const ids = uniqueModels(catalog.items).map((it) => it.id);
+    // 샘플(s836·rm70f90)은 실제 판매 모델의 옛 값이라 빼고 묻는다 — 서버(/fit)도 뺀다 (#81 리뷰)
+    const samples = new Set(SAMPLE_PRODUCTS.map((f) => f.replace(/^product_|\.json$/g, "")));
+    const ids = uniqueModels(catalog.items).filter((it) => !samples.has(it.id)).map((it) => it.id);
     fitting.total = ids.length;
     renderFit();
     const room = toRoomJson(state);
@@ -1386,8 +1388,13 @@ function fitCard(p) {
   const foot = html("span", { className: "fit-foot" });
   foot.append(html("span", { textContent: `${Math.round(s.width)} × ${s.height != null ? Math.round(s.height) : "?"} × ${Math.round(s.depth)}mm` }),
     html("span", { textContent: `${p.passed} / ${p.total} 항목 통과` }));
-  b.append(head, html("span", { className: "fit-reason", textContent: sentence }), foot);
-  b.setAttribute("aria-label", `${p.model}, ${meta.title}. ${sentence}`);
+  // 냉장고장 자리면 앞면이 장 입구보다 얼마나 나오는지 — "통과"끼리도 줄 맞춤이 다르다 (#81 리뷰)
+  const out = p.protrude_mm;
+  const line = out == null ? "" : out > 10 ? `장 밖으로 약 ${Math.round(out / 10)}cm 나와요` : out >= -10 ? "장 입구와 줄이 맞아요" : `장 안으로 약 ${Math.round(-out / 10)}cm 들어가요`;
+  const parts = [head, html("span", { className: "fit-reason", textContent: sentence })];
+  if (line) parts.push(html("span", { className: `fit-protrude${out > 10 ? " out" : ""}`, textContent: line }));
+  b.append(...parts, foot);
+  b.setAttribute("aria-label", `${p.model}, ${meta.title}. ${sentence}${line ? `. ${line}` : ""}`);
   b.addEventListener("click", () => pickFit(p));
   return b;
 }
