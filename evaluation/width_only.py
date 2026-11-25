@@ -107,6 +107,10 @@ def run(sites_dir: pathlib.Path, products_dir: pathlib.Path, with_example: bool 
         if not site.get("product"):
             skipped.append({"site": site["site"], "이유": [f"지금 냉장고 도면이 없다 (모델 {site.get('model')})"]})
             continue
+        if site.get("width_only_skip"):
+            # 자리 폭을 한 대 기준으로 정할 수 없는 자리(예: 냉장고장 하나에 두 대 나란히) — 이유는 로그에 적는다
+            skipped.append({"site": site["site"], "이유": [f"폭만 재기에서 뺌: {site['width_only_skip']}"]})
+            continue
         m = merged(site["measures"])
         W, why = spot_width(site, m["room"])
         if W is None:
