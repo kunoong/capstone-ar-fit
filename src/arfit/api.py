@@ -328,9 +328,18 @@ def ar_usdz(req: str, request: Request, db: ProductDB = Depends(get_db)):
     return Response(data, media_type="model/vnd.usdz+zip", headers=headers)
 
 
+# 첫 화면은 재봄(room.html). 1주차 샘플 보기(index.html)는 /web/index.html 로 직접 열 때만
+APP_PAGE = "/web/room.html"
+
+
 @app.get("/", include_in_schema=False)
 def home():
-    return RedirectResponse("/web/")
+    return RedirectResponse(APP_PAGE)
+
+
+@app.get("/web/", include_in_schema=False)
+def web_home():
+    return RedirectResponse(APP_PAGE)
 
 
 for _name in ("web", "examples"):
