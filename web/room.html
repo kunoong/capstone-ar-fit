@@ -195,6 +195,8 @@
     <div class="bottom-bar">
       <!-- 아이폰 AR Quick Look: rel="ar" 이고 첫 자식이 img 여야 Safari 가 AR 로 연다 -->
       <a id="ar-link" class="ar-link big primary" rel="ar" hidden><img src="ar.svg" alt="" width="20" height="20"><span id="ar-label">실제 자리에 AR로 보기</span></a>
+      <!-- 홈 화면 앱(아이폰)에서 AR Quick Look 이 안 열릴 때를 대비 — AR 파일 주소를 Safari 에 붙여 넣으면 바로 AR 로 열린다 -->
+      <p id="ar-standalone" class="ar-standalone" hidden>앱에서 AR 이 안 열리면 <button id="ar-copy" class="link-btn" type="button">AR 주소 복사</button> 후 Safari 주소창에 붙여 넣어 주세요.</p>
       <!-- ② 설치 점검표 — 결과 한 장을 이미지로 만들어 보낸다 -->
       <button id="sheet-open" class="big ghost" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19M10 12.5l1.6 1.6 3-3.2M10 17.5h5"/></svg>점검표 보내기</button>
     </div>
