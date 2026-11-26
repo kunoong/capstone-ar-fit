@@ -1,0 +1,16 @@
+/* 후보 테마 B — 집들이 (docs/11_브랜드.md "후보 테마"). 크림 바탕, 명조 제목, 넉넉히 둥근 카드.
+   room.html?theme=b 로 열면 tokens.css 뒤에 이 파일이 걸려 값을 덮는다. 밝은 화면만 정했다. */
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap");
+:root, :root:not([data-theme="light"]) {
+  --bg: #fbf7f0; --card: #ffffff; --fg: #33271f; --muted: #6b5d52; --line: #e9dfcf;
+  --field: #efe4d2; --field-line: #e3d6c0; --placeholder: #6b5d52; --tick: #cdbfa8; --focus: #33271f;
+  --on-fg: #fbf7f0; --scrim: rgba(51, 39, 31, .45); --desk: #ece4d6;
+  --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #ad5317; --warn-bg: #fcefe6; --fail: #7f1d1d; --fail-bg: #f9e7e7; --on-verdict: #ffffff;
+  --room: #fffdf9; --wall: #6b5d52; --obstacle: #efe4d2; --obstacle-line: #b7a58d;
+  --fridge-a: #4a3a2f; --fridge-b: #3b2d24; --fridge-c: #33271f; --on-fridge: #ffffff;
+  --font-display: "Gowun Batang", "Pretendard", serif;
+  --display-weight: 700; --display-tracking: -0.02em; --hero-size: 56px; --hero-weight: 700;
+  --r-s: 14px; --r-m: 20px; --r-l: 24px; --r-btn: 27px;
+  --card-border: 1px solid transparent;
+  --shadow: 0 8px 24px rgba(51, 39, 31, .08); --shadow-pop: 0 12px 44px rgba(51, 39, 31, .22);
+}

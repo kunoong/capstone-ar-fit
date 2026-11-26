@@ -9,6 +9,7 @@
 - PUT  /products/{id}    product.json 넣거나 바꾸기
   (ARFIT_READONLY=1 이면 두 쓰기는 403 — 공개 시연 서버)
 - GET  /ar.usdz?req=     판정 결과를 아이폰 AR Quick Look 용 USDZ 로 (#33, usd-core 필요)
+- POST /fit              {room, spot} → 그 자리에 제품 DB 의 모든 제품을 놓아 판정한 목록 (자리부터 찾기)
 - POST /scan             아이폰 LiDAR 스캔(RoomPlan JSON) → {room, notes, hints} (#59). 저장하지 않는다
 - /web/, /examples/      화면과 샘플 파일도 같이 내보낸다 — 화면과 API 가 같은 주소라 따로 설정할 게 없다
 
@@ -33,9 +34,17 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
-from .judge import judge
 from . import scan as scan_mod
-from .productdb import DEFAULT_PATH, AlreadyExists, ProductDB, check_product, make_id
+from .fit import SpotError, fit_all
+from .judge import judge
+from .productdb import (
+    DEFAULT_PATH,
+    SAMPLES,
+    AlreadyExists,
+    ProductDB,
+    check_product,
+    make_id,
+)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -201,6 +210,52 @@ def _run_judge(product: dict, req: JudgeRequest) -> dict:
 @app.post("/judge", summary="판정")
 def post_judge(req: JudgeRequest, db: ProductDB = Depends(get_db)):
     return _run_judge(_product_of(req, db), req)
+
+
+class FitRequest(BaseModel):
+    room: dict[str, Any] = Field(description="room.json")
+    # 모양 검사는 직접 한다 — 자리가 잘못되면 400 이 아니라 422 와 이유로 답하려고
+    spot: Any = Field(default=None, description='{"x": 1600, "y": 0, "rotation": 0} — 자리 뒷면 가운데와 놓는 방향(placement 의 rotation 과 같음)')
+
+    ids: list[str] | None = Field(default=None, max_length=500, description="이 id 의 제품만 본다(GET /products 의 id). 없으면 전부. "
+                                  "제품 하나에 0.3~0.5초쯤 걸려서, 화면은 몇 개씩 나눠 물어 목록을 차례로 채운다")
+
+    model_config = {
+        "json_schema_extra": {
+            "examples": [{
+                "room": {"walls": [[0, 0], [3200, 0], [3200, 2800], [0, 2800]],
+                         "obstacles": [{"name": "식탁", "rect": [1500, 1250, 900, 800], "height": 740}], "measure_error": 30},
+                "spot": {"x": 1600, "y": 0, "rotation": 0},
+            }]
+        }
+    }
+
+
+@app.post("/fit", summary="자리에 맞는 제품 찾기")
+def post_fit(req: FitRequest, db: ProductDB = Depends(get_db)):
+    """방과 자리 하나를 받아, 제품 DB 의 모든 제품을 그 자리에 놓고 판정한다(판정은 POST /judge 와 같은 판정기).
+
+    제품마다 id·제조사·모델·크기(판정기가 쓴 값), 등급(level: pass / warn / fail), 한 줄 결과(headline)와 이유(reason),
+    통과한 항목 수(passed / total), 놓은 위치(placement — 그대로 POST /judge 에 보내면 같은 결과)를 돌려준다.
+    순서는 통과 → 확인 → 실패, 같은 등급 안에서는 모델명 순. 자리가 잘못되면 422, 방이 잘못되면 400.
+    ids 를 주면 그 제품만 본다.
+    아무것도 저장하지 않는다."""
+    # 샘플(examples/samples: s836, rm70f90)은 실제 판매 모델과 같은 냉장고의 옛 값이라 목록에서 뺀다 — rm70f90 은 높이를
+    # 제품 페이지 값(1853) 없이 도면 값(1830)으로 판정해, 위 장 1840 같은 자리에서 틀린 "들어감"이 나올 수 있다 (#81 리뷰)
+    samples = {f.stem.removeprefix("product_") for f in SAMPLES.glob("product_*.json")}
+    ids = [s["id"] for s in db.search() if s["id"] not in samples]
+    if req.ids is not None:
+        want = set(req.ids)
+        ids = [i for i in ids if i in want]       # 없는 id 는 그냥 빠진다
+    products = [(i, db.get_by_id(i)) for i in ids]
+    try:
+        return fit_all([(pid, p) for pid, p in products if p is not None], req.room, req.spot)
+    except SpotError as e:
+        raise HTTPException(422, str(e)) from e
+    except KeyError as e:
+        raise HTTPException(400, f"필요한 칸이 없습니다: {e.args[0]}") from e
+    except (ValueError, TypeError, OverflowError) as e:
+        raise HTTPException(400, str(e)) from e
 
 
 @app.post("/scan", summary="LiDAR 스캔 → room.json")

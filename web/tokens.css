@@ -1,0 +1,58 @@
+/* 재봄 디자인 토큰 — 색·글꼴·모서리·그림자는 여기 한 곳에만 둔다 (docs/11_브랜드.md).
+   화면 CSS(jaebom.css)는 이 값만 쓴다. 후보 테마(themes/b-home.css, themes/c-bold.css)는 이 값들을 덮어쓴다.
+   브랜드에는 채도 있는 색이 없다 — 화면에서 색이 보이면 판정이다 (통과 파랑 · 확인 주황 · 실패 진한 빨강). */
+:root {
+  /* 바탕과 글자 */
+  --bg: #f6f3ec;            /* 종이 */
+  --card: #ffffff;
+  --fg: #1e1b18;            /* 먹 */
+  --muted: #625c54;
+  --line: #e3ddd1;
+  --field: #efebe2;
+  --field-line: #ddd6c8;
+  --placeholder: #6b655c;
+  --tick: #b9ae9a;          /* 눈금 — 장식에만 */
+  --focus: #1e1b18;
+  --accent: var(--fg);      /* 지금 단계 · 고른 것 표시. 재봄은 먹 그대로(색은 판정에만) */
+  --on-accent: var(--on-fg);
+  --on-fg: #f6f3ec;         /* 먹 위의 글자 */
+  --scrim: rgba(30, 27, 24, .45);
+  --desk: #e6e1d6;          /* 컴퓨터에서 휴대폰 폭 바깥 */
+
+  /* 판정 — 색약에서도 구분되는 세 색. 브랜드 색으로 쓰지 않는다 */
+  --pass: #1d4ed8; --pass-bg: #eaf0fe;
+  --warn: #ad5317; --warn-bg: #fcefe6;
+  --fail: #7f1d1d; --fail-bg: #f9e7e7;
+  --on-verdict: #ffffff;    /* 판정색 면 위의 글자 */
+
+  /* 평면도 */
+  --room: #ffffff; --wall: #3b3732; --obstacle: #dcd6c9; --obstacle-line: #a39b8c;
+  --fridge-a: #4a443d; --fridge-b: #2b2723; --fridge-c: #1e1b18; --on-fridge: #ffffff;
+
+  /* 글꼴 */
+  --font: "Pretendard", system-ui, "Malgun Gothic", sans-serif;
+  --font-display: var(--font);
+  --font-num: var(--font);  /* 치수·모델명 숫자 */
+  --display-weight: 800;
+  --display-tracking: -0.035em;
+  --hero-size: 64px;        /* 결과 머리의 핵심 숫자 */
+  --hero-weight: 800;
+
+  /* 모서리 · 테두리 · 그림자 */
+  --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-btn: 16px; --r-pill: 999px;
+  --card-border: 1px solid var(--line);
+  --shadow: 0 1px 2px rgba(30, 27, 24, .05), 0 6px 20px rgba(30, 27, 24, .06);
+  --shadow-pop: 0 10px 40px rgba(30, 27, 24, .22);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141311; --card: #1e1c19; --fg: #eeeae2; --muted: #a9a398; --line: #312e29;
+    --field: #26231f; --field-line: #3a362f; --placeholder: #9c968b; --tick: #5a5449; --focus: #eeeae2;
+    --on-fg: #141311; --scrim: rgba(0, 0, 0, .6); --desk: #0a0908;
+    --pass: #8fb0ff; --pass-bg: #19233b; --warn: #f5ba26; --warn-bg: #352812; --fail: #f0606a; --fail-bg: #3a1c1a;
+    --on-verdict: #141311;
+    --room: #1e1c19; --wall: #a39b8c; --obstacle: #3a362f; --obstacle-line: #6b655c;
+    --fridge-a: #6b655c; --fridge-b: #4a443d; --fridge-c: #3b3732; --on-fridge: #ffffff;
+    --shadow: none; --shadow-pop: 0 10px 40px rgba(0, 0, 0, .5);
+  }
+}

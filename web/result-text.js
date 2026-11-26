@@ -48,6 +48,34 @@ export function conclusion(verdict) {
   return { level, label, sentence: sentenceOf(worst, verdict), sub };
 }
 
+// 결과 머리에 가장 크게 세울 숫자 하나 — 판정기가 준 값만 쓴다. 마땅한 숫자가 없으면 null
+export function keyFigure(verdict) {
+  const checks = verdict?.checks ?? [];
+  const worst = worstOf(checks);
+  if (!worst) return null;
+  const passed = checks.filter((c) => c.outcome === "통과").length;
+  if (worst.outcome === "통과") return { value: `${passed}/${checks.length}`, caption: "항목 모두 통과" };
+  const { kind, name } = parse(worst.rule);
+  const d = worst.detail ?? "";
+  if (worst.outcome === "경계") {
+    const err = Number(d.match(/측정 오차 (\d+)mm/)?.[1] ?? verdict?.meta?.measure_error);
+    return Number.isFinite(err) ? { value: `±${err}mm`, caption: "재는 오차 안이라 줄자로 확인이 필요해요" } : null;
+  }
+  if (kind === "문") {
+    const angle = worst.contact?.angle ?? verdict?.meta?.achievable_angles?.[name];
+    return angle != null ? { value: `${angle}°`, caption: `${name} 문이 열리는 각도` } : null;
+  }
+  if (kind === "위 여유") {
+    const short = d.match(/(\d+)mm 모자람/)?.[1];
+    return short ? { value: `${short}mm`, caption: `${worst.limit ?? "위"} 아래로 모자라는 높이` } : null;
+  }
+  if (kind === "반입") {
+    const margin = Number(d.match(/여유 (-\d+)mm/)?.[1]);
+    return margin < 0 ? { value: `${-margin}mm`, caption: `${name}에서 모자라는 폭` } : null;
+  }
+  return null;
+}
+
 // 판정기 원문의 "이(가)", "와(과)" 를 앞 낱말에 맞는 조사로 — "벽와(과)" → "벽과"
 export function plain(text) {
   const pairs = { "이(가)": ["이", "가"], "을(를)": ["을", "를"], "와(과)": ["과", "와"], "은(는)": ["은", "는"] };
@@ -167,11 +195,4 @@ export function fixes(verdict) {
     byAction.set(action, doors);
   }
   return [...byAction].map(([action, doors]) => `${action} — ${doors.join("·")} 문이 끝까지 열려요`);
-}
-
-// 경계일 때 "줄자로 여기만 재 주세요" — 판정기가 기준값(need, limit)을 준 항목
-export function measures(verdict) {
-  return (verdict?.checks ?? []).filter((c) => c.outcome === "경계" && c.need != null && c.limit)
-    .map((c) => ({ rule: c.rule, need: Math.round(c.need), limit: c.limit,
-      what: `바닥 → ${c.limit} 아랫면`, text: `${Math.round(c.need)}mm 넘으면 들어가요 (냉장고 높이 + 위 여유)` }));
 }

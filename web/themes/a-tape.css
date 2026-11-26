@@ -1,0 +1,18 @@
+/* 후보 테마 A — 줄자 (docs/11_브랜드.md "후보 테마"). 먹과 종이에 줄자 노랑 하나, 치수는 고정폭 숫자, 각진 모서리.
+   room.html?theme=a 로 열면 tokens.css 뒤에 이 파일이 걸려 값을 덮는다. 밝은 화면만 정했다.
+   노랑은 "지금 단계·고른 것"에만 쓴다 — 넓게 쓰면 주의 표시로 읽힌다. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap");
+:root, :root:not([data-theme="light"]) {
+  --bg: #f4f5f1; --card: #ffffff; --fg: #16181d; --muted: #5b616b; --line: #d9dbd6;
+  --field: #eceee8; --field-line: #d9dbd6; --placeholder: #5b616b; --tick: #9aa0a8; --focus: #16181d;
+  --accent: #ffd43b; --on-accent: #16181d;
+  --on-fg: #ffffff; --scrim: rgba(22, 24, 29, .45); --desk: #e3e4e0;
+  --pass: #1d4ed8; --pass-bg: #eaf0fe; --warn: #ad5317; --warn-bg: #fcefe6; --fail: #7f1d1d; --fail-bg: #f9e7e7; --on-verdict: #ffffff;
+  --room: #ffffff; --wall: #16181d; --obstacle: #e3e4e0; --obstacle-line: #5b616b;
+  --fridge-a: #2c3038; --fridge-b: #1d2026; --fridge-c: #16181d; --on-fridge: #ffffff;
+  --font-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --display-weight: 800; --display-tracking: -0.03em; --hero-size: 60px; --hero-weight: 600;
+  --r-s: 4px; --r-m: 6px; --r-l: 8px; --r-btn: 6px;
+  --card-border: 1.5px solid var(--fg);
+  --shadow: none; --shadow-pop: 0 10px 40px rgba(22, 24, 29, .25);
+}
