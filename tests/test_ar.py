@@ -271,3 +271,98 @@ def test_코드가_바뀌면_같은_주소라도_ETag_가_바뀐다(monkeypatch)
     second = client.get("/ar.usdz", params={"req": req})
     assert second.headers["etag"] != first
     assert client.get("/ar.usdz", params={"req": req}, headers={"If-None-Match": first}).status_code == 200
+
+
+# ---- 실물처럼 (#84): looks.json 의 색·마감·앞면 칸 ----
+
+from arfit.arscene import FINISH, HANDLES, front_rows, linear, load_looks, look_of
+
+
+def look_stage(verdict, model="RM70F90M2D", product=None, rotation=0):
+    product = product or json.loads((REPO / "extraction" / "products" / f"{model}.json").read_text(encoding="utf-8"))
+    return open_usdz(build_usdz(verdict, 1830, rotation, look_of(product)))
+
+
+def test_겉모습_표는_칸이_다_맞다():
+    looks = load_looks()
+    assert len(looks) >= 29
+    for model, look in looks.items():
+        assert len(look["rgb"]) == 7 and int(look["rgb"][1:], 16) >= 0, model
+        assert look["finish"] in FINISH and look["handle"] in HANDLES, model
+        assert look["source"].startswith("https://"), model
+        if "front" in look:
+            assert sum(w for _, w in look["front"]) == pytest.approx(1.0), model
+
+
+def test_앞면_칸은_문_이름과_서랍으로():
+    four = {"doors": [{"name": n} for n in ("상단 왼쪽", "상단 오른쪽", "하단 왼쪽", "하단 오른쪽")]}
+    assert front_rows(four) == [[2, 0.55], [2, 0.45]]
+    assert front_rows({"doors": [{"name": "왼쪽"}, {"name": "오른쪽"}]}) == [[2, 1.0]]
+    assert front_rows({"doors": [{"name": "문"}], "drawers": [{"name": "서랍"}]}) == [[1, 0.75], [1, 0.25]]
+
+
+def test_모르는_모델은_예전처럼_반투명_상자():
+    assert look_of({"model": "NOPE123", "doors": []}) is None
+
+
+def test_실물처럼이면_본체는_제품_색으로_불투명하고_크기는_그대로():
+    stage = look_stage(kitchen_verdict())
+    root = stage.GetDefaultPrim()
+    names = [p.GetName() for p in root.GetChildren()]
+    assert {"Status", "Body", "Seams"} <= set(names)
+    rgb, alpha = color_of(stage, "Body")
+    assert alpha == 1.0 and rgb == tuple(round(v, 2) for v in linear(load_looks()["RM70F90M2D"]["rgb"]))
+    lo, hi = UsdGeom.Mesh(root.GetChild("Body")).GetExtentAttr().Get()
+    assert lo == pytest.approx((-0.456, 0, -0.461), abs=1e-3) and hi == pytest.approx((0.456, 1.83, 0.461), abs=1e-3)
+
+
+def test_실물처럼이면_판정_색은_바닥_테두리에():
+    room = dict(load("room_kitchen.json"), obstacles=[])
+    ok = judge(load("product_rm70f90.json"), room, {"x": 1000, "y": 100, "rotation": 0})
+    tight = judge(load("product_rm70f90.json"), room, {"x": 0, "y": 0, "rotation": 0})
+    assert color_of(look_stage(ok), "Status")[0] == tuple(round(v, 2) for v in COLORS["통과"][0])
+    assert color_of(look_stage(tight), "Status")[0] == tuple(round(v, 2) for v in COLORS["실패"][0])
+    stage = look_stage(ok)                                      # stage 를 붙잡아 둔다
+    lo, hi = UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Status")).GetExtentAttr().Get()
+    assert hi[1] < 0.003 and hi[0] == pytest.approx(0.456 + 0.04, abs=2e-3)       # 문 판보다 낮게, 본체보다 40mm 넓게
+
+
+def test_4도어는_가로_틈과_세로_틈():
+    stage = look_stage(kitchen_verdict())                       # RM70F90M2D: 상단·하단 각 2문
+    lo, hi = UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Seams")).GetExtentAttr().Get()
+    assert hi[2] == pytest.approx(0.461 + 0.002, abs=1e-4)     # 앞면에 붙어 있다
+    assert lo[1] < 0.1 and hi[1] > 1.7                          # 아래 칸부터 위 칸까지 세로 틈
+
+
+def test_스퀘어_핸들만_손잡이를_그린다():
+    lg_stage, ss_stage = look_stage(kitchen_verdict(), "M876GBB231"), look_stage(kitchen_verdict(), "RM70F90M2D")
+    lg, ss = lg_stage.GetDefaultPrim(), ss_stage.GetDefaultPrim()
+    assert lg.GetChild("Handles") and not ss.GetChild("Handles")
+    lo, hi = UsdGeom.Mesh(lg.GetChild("Handles")).GetExtentAttr().Get()
+    assert lo[2] > 0.461                                        # 앞면보다 앞으로 나온다
+
+
+def test_뚜껑형은_윗면에_뚜껑_틈():
+    product = json.loads((REPO / "extraction" / "products" / "RP22C3231Z3.json").read_text(encoding="utf-8"))
+    room = dict(load("room_kitchen.json"), obstacles=[])
+    v = judge(product, room, {"x": 1000, "y": 100, "rotation": 0})
+    stage = open_usdz(build_usdz(v, 973, 0, look_of(product)))
+    lo, hi = UsdGeom.Mesh(stage.GetDefaultPrim().GetChild("Seams")).GetExtentAttr().Get()
+    assert hi[1] == pytest.approx(0.975, abs=1e-3)              # 윗면 위로 2mm
+
+
+@pytest.mark.parametrize("model", ["RM70F90M2D", "M876GBB231", "Z334GBB122", "RP22C3231Z3"])
+def test_실물처럼도_USD_검사를_통과하고_이름은_영문(model):
+    product = json.loads((REPO / "extraction" / "products" / f"{model}.json").read_text(encoding="utf-8"))
+    room = dict(load("room_kitchen.json"), obstacles=[])
+    v = judge(product, room, {"x": 1000, "y": 100, "rotation": 0})
+    stage = open_usdz(build_usdz(v, product["body"]["height"], 0, look_of(product)))
+    reg = UsdValidation.ValidationRegistry()
+    validators = [reg.GetOrLoadValidatorByName(m.name) for m in reg.GetAllValidatorMetadata() if not m.isSuite]
+    assert UsdValidation.ValidationContext(validators).Validate(stage) == []
+    assert all(str(p.GetPath()).isascii() for p in stage.Traverse())
+
+
+def test_AR_주소로_받으면_아는_모델은_실물처럼():
+    stage = open_usdz(client.get("/ar.usdz", params={"req": req_of(body_of())}).content)
+    assert stage.GetDefaultPrim().GetChild("Status")             # 샘플 rm70f90 = RM70F90M2D

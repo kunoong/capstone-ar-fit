@@ -300,7 +300,9 @@ def ar_usdz(req: str, request: Request, db: ProductDB = Depends(get_db)):
     except (ValueError, ValidationError) as e:
         raise HTTPException(400, "req 를 읽지 못했습니다 — POST /judge 몸통 JSON 을 base64url 로 감싸 주세요") from e
     product = _product_of(body, db)
-    key = hashlib.sha256(json.dumps([CODE_VERSION, product, body.room, body.placement], sort_keys=True,
+    from .arscene import look_of
+    look = look_of(product)          # 겉모습을 아는 모델은 실물처럼 (#84). looks.json 이 바뀌어도 새 파일이 나오게 열쇠에 넣는다
+    key = hashlib.sha256(json.dumps([CODE_VERSION, product, body.room, body.placement, look], sort_keys=True,
                                     ensure_ascii=False).encode()).hexdigest()[:32]
     headers = {"ETag": f'"{key}"', "Cache-Control": "no-cache",
                "Content-Disposition": 'inline; filename="arfit.usdz"'}
@@ -317,7 +319,7 @@ def ar_usdz(req: str, request: Request, db: ProductDB = Depends(get_db)):
         except ImportError as e:
             raise HTTPException(503, "AR 파일을 만들 도구(usd-core)가 서버에 없습니다 — pip install usd-core") from e
         # 판정기가 실제로 쓴 크기(도면과 제품 페이지 중 큰 값)로 세운다 — 원본 높이를 쓰면 판정과 AR 이 달라진다
-        data = build_usdz(verdict, verdict["meta"]["product_size"]["height"], float(body.placement.get("rotation", 0) or 0))
+        data = build_usdz(verdict, verdict["meta"]["product_size"]["height"], float(body.placement.get("rotation", 0) or 0), look)
         with _ar_lock:
             _ar_cache[key] = data
             _ar_cache.move_to_end(key)
