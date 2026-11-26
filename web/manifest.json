@@ -1,0 +1,17 @@
+{
+  "name": "재봄 — 사기 전에 재 봄",
+  "short_name": "재봄",
+  "description": "냉장고를 사기 전에 우리 집 자리에 재 봐요. 들어가는지, 문이 끝까지 열리는지 알려 드려요.",
+  "lang": "ko",
+  "start_url": "/web/room.html",
+  "scope": "/web/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1e1b18",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -471,3 +471,12 @@ svg .contact .bubble { fill: var(--fail); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   button:active:not(:disabled), .big:active { transform: none; }
 }
+
+/* 홈 화면에 추가 안내 (PWA) */
+.install-hint { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; margin: 4px 0 16px; padding: 12px 8px 12px 12px; border: 1px solid var(--card-border); border-radius: var(--r-card, 14px); background: var(--card); }
+.install-hint[hidden] { display: none; }
+.install-hint img { border-radius: 10px; }
+.install-hint p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--fg); }
+.install-hint b { font-weight: 700; }
+.install-go { grid-column: 2; justify-self: start; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill, 999px); background: var(--fg); color: var(--on-fg); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.install-close { grid-row: 1; grid-column: 3; align-self: start; width: 44px; height: 44px; }
