@@ -111,7 +111,9 @@ def test_제품_목록과_하나_가져오기():
 
 def test_화면도_같은_주소에서_열린다():
     assert client.get("/web/room.html").status_code == 200
-    assert client.get("/", follow_redirects=False).headers["location"] == "/web/"
+    assert client.get("/", follow_redirects=False).headers["location"] == "/web/room.html"
+    assert client.get("/web/", follow_redirects=False).headers["location"] == "/web/room.html"
+    assert client.get("/web/index.html").status_code == 200   # 샘플 보기는 직접 열면 그대로
 
 
 def test_제품_찾기는_제조사와_모델명_일부로():
