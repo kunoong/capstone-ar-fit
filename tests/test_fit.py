@@ -22,7 +22,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def library_db(tmp_path):
-    # 샘플 두 개 + 실제 판매 모델 30개 — data/products.db 는 건드리지 않는다
+    # 샘플 두 개 + 실제 모델 32개 — data/products.db 는 건드리지 않는다
     db = ProductDB(tmp_path / "products.db")
     db.seed_samples()
     db.seed_library()
@@ -46,9 +46,9 @@ def test_예시_주방의_자리에_모든_제품을_놓아_본다(library_db):
     r = fit()
     assert r.status_code == 200, r.text
     body = r.json()
-    # DB 에는 샘플 두 개 + 실제 판매 모델 30개가 있지만, /fit 은 샘플을 뺀다(#81 리뷰)
-    assert library_db.count() == 32
-    assert len(body["products"]) + len(body["skipped"]) == 30
+    # DB 에는 샘플 두 개 + 실제 모델 32개가 있지만, /fit 은 샘플을 뺀다(#81 리뷰)
+    assert library_db.count() == 34
+    assert len(body["products"]) + len(body["skipped"]) == 32
     assert sum(body["counts"].values()) == len(body["products"])
     # 식탁이 앞에 있는 자리라 되는 것과 안 되는 것이 섞여 나온다
     assert len({p["level"] for p in body["products"]}) >= 2

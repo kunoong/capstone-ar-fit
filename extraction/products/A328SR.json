@@ -1,0 +1,34 @@
+{
+ "model": "A328SR",
+ "maker": "LG",
+ "body": {
+  "width": 595.0,
+  "depth_total": 673.0,
+  "depth_without_door": 590.0,
+  "height": 1850.0
+ },
+ "doors": [
+  {
+   "name": "문",
+   "hinge": "left",
+   "width": 595.0,
+   "thickness": 53.0
+  }
+ ],
+ "drawers": [],
+ "result_values": {},
+ "clearance": {
+  "rear": 30.0
+ },
+ "unused": {
+  "depth_open_unspecified": 1120.0,
+  "width_open_unspecified": 870.0
+ },
+ "provenance": {
+  "source": "extraction/manuals/A328SR_치수.png",
+  "extracted_by": "사람(설명서 치수표)",
+  "human_checked": false,
+  "defaults_used": [],
+  "note": "LG 사용설명서 12쪽 '제품 치수와 주변 공간' 표(extraction/manuals/A328SR_치수.png, #91)를 사람이 옮김. 설치 도면은 제조사 페이지에 없음. A 폭 595, B 높이 1850(실측 1845), C 깊이 673(손잡이 포함으로 보여 depth_total 에 — 큰 값 쪽), E 본체 깊이 590(문 제외), F 문 앞면까지 643 → 문 두께 53, D 뒷벽 30 → clearance.rear. G 문 열었을 때 깊이 1120 은 각도·기준(D 포함 여부)이 없어 판정에 안 씀(unused). H 문 열었을 때 옆으로 필요한 폭 870 도 각도가 없어 안 씀(unused). 문 최대 각도·옆·위 여유는 설명서 이 쪽에 없음 → 판정기 기본값(최대 각도 90°). 경첩 방향은 실제 설치(예건 실측)를 따름."
+ }
+}
