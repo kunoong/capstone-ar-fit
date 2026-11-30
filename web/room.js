@@ -719,8 +719,23 @@ function base64url(text) {
 // 아이폰 Safari 는 rel="ar" 링크를 AR Quick Look 으로 연다. 다른 기기에서는 USDZ 파일을 내려받는다
 const AR_QUICK_LOOK = document.createElement("a").relList.supports?.("ar") ?? false;
 
+// 아이폰 홈 화면 앱(PWA)으로 열었는지 — 이때는 AR Quick Look 이 안 열릴 수 있어 Safari 로 여는 길을 함께 보인다
+const IOS_STANDALONE = window.navigator.standalone === true;
+let arCopyHref = "";
+$("ar-copy")?.addEventListener("click", async () => {
+  const url = new URL(arCopyHref, location.href).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    $("ar-copy").textContent = "복사했어요";
+  } catch {
+    window.prompt("이 주소를 복사해 Safari 에 붙여 넣어 주세요", url);
+  }
+});
+
 function showArLink(href) {
   const a = $("ar-link");
+  arCopyHref = href || "";
+  if ($("ar-standalone")) $("ar-standalone").hidden = !(href && IOS_STANDALONE);
   a.hidden = !href;
   $("sheet-open").hidden = !judging.verdict;
   $("ar-more").hidden = !href;
