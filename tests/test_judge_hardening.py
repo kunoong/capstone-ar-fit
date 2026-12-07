@@ -65,7 +65,8 @@ def test_제조사_표기를_맞춘다(raw, canon):
     assert canonical_maker(raw) == canon
 
 
-def test_제품_목록은_실제_모델_30개이고_제조사가_맞춰져_있다():
+def test_제품_목록은_실제_모델_32개이고_제조사가_맞춰져_있다():
+    # 30개는 도면 자동 추출, A328SR·R328S 2개는 실측 S01·S02 용으로 설명서 치수표에서 옮김(#91)
     files = list((REPO / "extraction" / "products").glob("*.json"))
     makers = {json.loads(f.read_text(encoding="utf-8"))["maker"] for f in files}
-    assert len(files) == 30 and makers == {"LG", "삼성"}
+    assert len(files) == 32 and makers == {"LG", "삼성"}

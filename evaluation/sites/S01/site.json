@@ -2,8 +2,9 @@
  "site": "S01",
  "kind": "집 주방 — 냉장고장에 두 대 나란히 중 냉동고",
  "model": "LG A328SR",
- "product": null,
+ "product": "extraction/products/A328SR.json",
  "tight": true,
  "photos": "이슈 #15 에 첨부 (저장소에 올리지 않음)",
- "knew_before_buying": "해당 없음"
+ "knew_before_buying": "해당 없음",
+ "width_only_skip": "냉장고장 하나에 두 대 나란히 — 자리 폭(장 전체 1230)이 한 대 기준이 아님 (docs/09_로그.md 2026-11-24)"
 }

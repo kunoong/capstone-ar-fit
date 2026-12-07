@@ -8,8 +8,11 @@ wo = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wo)
 
 
-def test_example_site_runs_and_counts_every_pair():
-    res = wo.run(REPO / "evaluation" / "sites", REPO / "extraction" / "products", with_example=True, limit=3)
+def test_example_site_runs_and_counts_every_pair(tmp_path):
+    # 실측 자리(S01…)가 늘어도 이 테스트는 예시 자리 하나만 본다
+    import shutil
+    shutil.copytree(REPO / "evaluation" / "sites" / "_예시", tmp_path / "_예시")
+    res = wo.run(tmp_path, REPO / "extraction" / "products", with_example=True, limit=3)
     s = res["summary"]
     assert s["제품 수"] == 3
     table = s["나. 표 (쌍 수)"]
